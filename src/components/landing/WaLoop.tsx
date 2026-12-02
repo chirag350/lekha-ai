@@ -28,19 +28,19 @@ export function WaLoop() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
   const shown = paused ? 3 : step;
-  const show = (n: number) => `transition-[opacity,transform] duration-300 ${shown >= n ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"}`;
+  const show = (n: number) => `transition-[opacity,transform] duration-300 ${shown >= n ? "opacity-100 translate-y-0" : "opacity-30"}`;
   return (
     <div className="relative overflow-hidden rounded-lg bg-[#efeae2] shadow-[var(--shadow-lg)] ring-1 ring-black/5" onMouseEnter={() => !paused && run()}>
       <div className="flex items-center gap-2.5 bg-wa-deep px-3.5 py-2.5 text-white">
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white"><LogoMark size={32} /></span>
-        <div className="leading-tight"><div className="text-[14px] font-semibold">{t("phone.name")}</div><div className="text-[12px] text-white/75">{t("phone.status")}</div></div>
+        <div className="leading-tight"><div className="text-[14px] font-semibold">{t("phone.name")}</div><div className="text-[12px] text-white/90">{t("phone.status")}</div></div>
       </div>
-      <div className="space-y-2 px-3 pb-12 pt-3 text-[13px] leading-snug">
+      <div className="space-y-2 px-3 pb-11 pt-3 text-[13px] leading-snug">
         <div className={`ml-auto w-fit rounded-lg rounded-tr-sm bg-[var(--wa-out)] px-2.5 py-1.5 ${show(1)}`}>📄 SCD-1184.jpg</div>
         <div className={`w-fit max-w-[90%] rounded-lg rounded-tl-sm bg-white px-2.5 py-1.5 ${show(2)}`}>{t("phone.reading")}</div>
         <div className={`w-fit max-w-[92%] rounded-lg rounded-tl-sm bg-white px-2.5 py-2 ${show(3)}`}>
           <div className="font-semibold">{t("phone.credit")}</div>
-          <div className="mt-0.5 text-[#0a7342]">✓ {t("phone.filed")}</div>
+          <div className="mt-0.5 text-ink">✓ {t("phone.filed")}</div>
         </div>
       </div>
       <button onClick={() => setPaused((p) => !p)} aria-label={paused ? t("lp.wa_play") : t("lp.wa_pause")}

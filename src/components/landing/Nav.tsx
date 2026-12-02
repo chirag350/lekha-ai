@@ -21,7 +21,7 @@ export async function Nav() {
     { href: "#features", title: t("agents.rules"), d: t("ask.title") },
   ];
   return (
-    <header className="fixed inset-x-0 top-0 z-40 h-[72px] border-b border-line bg-ground">
+    <header className="nav fixed inset-x-0 top-0 z-40 h-[72px] border-b border-line bg-ground">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-band-ink">{t("nav.skip")}</a>
       <div className="mx-auto flex h-full max-w-[1248px] items-center gap-6 px-4 sm:px-6">
         <Link href="#top" aria-label="Lekha.ai" className="shrink-0"><Wordmark /></Link>

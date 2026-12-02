@@ -98,6 +98,7 @@ html[data-lang="kn"] :is(.display, .headline), html[data-lang="hi"] :is(.display
 
 ::selection { background: var(--amber-soft); color: var(--ink); }
 :focus-visible { outline: 2.5px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+.dark-ground :focus-visible { outline-color: #ffffff; }
 a { text-underline-offset: 0.22em; text-decoration-thickness: 1.5px; }
 * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
 input, textarea, select { caret-color: var(--blue); font-size: max(16px, 1em); }

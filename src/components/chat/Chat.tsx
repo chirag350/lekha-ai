@@ -140,7 +140,7 @@ export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boole
         <div className="flex gap-2 overflow-x-auto border-t border-line px-3 pb-1 pt-3">
           {[["sample-purchase-bill.pdf", t("sample1")], ["sample-sale-bill.pdf", t("sample2")]].map(([f, label]) => (
             <button key={f} onClick={() => sendSample(f)} disabled={busy}
-              className="press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3.5 text-[0.9rem] font-medium hover:border-ink-3 disabled:opacity-50">
+              className="press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3.5 text-[0.9rem] font-medium hover:border-ink-3 disabled:opacity-50">
               <FileText className="size-4 text-band" />{label}
             </button>
           ))}

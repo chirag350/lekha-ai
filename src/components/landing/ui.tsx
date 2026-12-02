@@ -18,7 +18,7 @@ export function ArrowBtn({ href, children, external, tone = "solid", className =
 export function Section({ id, children, className = "", dark = false, h = 1 }: { id?: string; children: React.ReactNode; className?: string; dark?: boolean; h?: 1 | 2 }) {
   return (
     <section id={id} className={`relative ${h === 2 ? "lg:min-h-[200svh]" : "lg:min-h-[100svh]"} px-4 pb-16 pt-24 sm:px-6 lg:pt-[120px] ${dark ? "dark-ground bg-band text-band-ink" : ""} ${className}`}>
-      <div className="mx-auto max-w-[1200px]">{children}</div>
+      <div className="wrap mx-auto max-w-[1200px]">{children}</div>
     </section>
   );
 }

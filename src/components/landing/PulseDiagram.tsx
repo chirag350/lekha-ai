@@ -62,7 +62,7 @@ export function PulseDiagram({ input, router: r, lanes: ls, out: o, pause, play 
         </button>
       </div>
       {/* phone and tablet: the same flow as a list */}
-      <ol className="space-y-2 lg:hidden">
+      <ol className="space-y-2 lg:hidden" data-visual>
         <li className="flex items-center gap-3 rounded-md border border-white/12 bg-band-2 px-4 py-3"><FileText className="size-4" />{input}</li>
         <li className="rounded-md border border-[#8fa0ff]/50 bg-band-2 px-4 py-3"><div className="flex items-center gap-2 font-medium"><router.Icon className="size-4 text-[#8fa0ff]" />{router.label}</div><p className="mt-1 text-[14px] text-band-ink/60">{router.d}</p></li>
         <li className="grid grid-cols-2 gap-2">{lanes.map((l) => <span key={l.label} className="flex items-center gap-2 rounded-md border border-white/12 bg-band-2 px-3 py-2.5 text-[14px]"><l.Icon className="size-4 shrink-0 text-band-ink/60" />{l.label}</span>)}</li>

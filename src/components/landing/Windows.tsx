@@ -9,7 +9,7 @@ export function Chrome({ children, title, className = "" }: { children: React.Re
       <div className="flex h-10 items-center gap-2.5 border-b border-line bg-[#f7f8fa] px-4">
         <LogoMark size={20} />
         <span className="text-[13px] font-medium">Lekha.ai</span>
-        <span className="text-[13px] text-ink-3">· {title}</span>
+        <span className="truncate text-[13px] text-ink-2">· {title}</span>
       </div>
       {children}
     </div>
@@ -46,8 +46,7 @@ export async function AppWindow() {
                   <span className="block truncate text-[14px] font-medium">{r.a}</span>
                   {r.m && <span className="mono block truncate text-[12px] text-ink-3">{r.m}</span>}
                 </span>
-                <span className={`amount hidden text-[14px] sm:block ${r.risk ? "text-risk" : ""}`}>{r.b}</span>
-                <span className="hidden md:block">{r.chip}</span>
+                <span className="hidden shrink-0 md:block">{r.chip}</span>
               </li>
             ))}
           </ul>
@@ -78,7 +77,7 @@ export async function BillsWindow() {
               <li key={r.no} className={`flex items-center gap-3 px-4 py-3 ${r.on ? "bg-blue-soft/60" : ""}`}>
                 <span className={`grid size-8 shrink-0 place-items-center rounded-md ${r.sale ? "bg-blue-soft text-blue" : "bg-ground text-ink-2"}`}>{r.sale ? <ArrowUpRight className="size-4" /> : <ArrowDownLeft className="size-4" />}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-medium">{r.n}</span><span className="mono block text-[12px] text-ink-3">{r.no}</span></span>
-                <span className="flex flex-col items-end gap-1"><span className="amount text-[14px]">{r.v}</span><Chip tone={r.tone}>{r.s}</Chip></span>
+                <span className="hidden shrink-0 flex-col items-end gap-1 min-[400px]:flex"><span className="amount text-[14px]">{r.v}</span><Chip tone={r.tone}>{r.s}</Chip></span>
               </li>
             ))}
           </ul>
@@ -158,7 +157,7 @@ export async function SendWindow() {
     <div className="w-full overflow-hidden rounded-lg bg-[#efeae2] shadow-[var(--shadow-lg)] ring-1 ring-black/10">
       <div className="flex items-center gap-2.5 bg-wa-deep px-4 py-3 text-white">
         <span className="grid size-8 place-items-center overflow-hidden rounded-full bg-white"><LogoMark size={32} /></span>
-        <div className="leading-tight"><div className="text-[14px] font-semibold">{t("phone.name")}</div><div className="text-[12px] text-white/75">{t("phone.status")}</div></div>
+        <div className="leading-tight"><div className="text-[14px] font-semibold">{t("phone.name")}</div><div className="text-[12px] text-white/90">{t("phone.status")}</div></div>
       </div>
       <div className="space-y-2 p-4 text-[14px] leading-snug">
         <div className="ml-auto w-fit rounded-lg bg-[var(--wa-out)] p-1.5">
@@ -167,7 +166,7 @@ export async function SendWindow() {
         <div className="w-fit max-w-[85%] rounded-lg bg-white px-3 py-2">{t("phone.reading")}</div>
         <div className="w-fit max-w-[90%] overflow-hidden rounded-lg bg-white">
           <div className="px-3 py-2"><div className="font-semibold">{t("phone.card_title")}</div><div className="text-ink-2">{t("phone.card_from")}</div><div className="mono text-[12px] text-ink-3">{t("phone.card_no")}</div><div className="mt-1 font-semibold">{t("phone.card_amount")}</div></div>
-          <div className="grid grid-cols-2 border-t border-black/5 text-center text-[13px] font-semibold text-[#027eb5]"><span className="py-2">{t("phone.yes")}</span><span className="border-l border-black/5 py-2">{t("phone.fix")}</span></div>
+          <div className="grid grid-cols-2 border-t border-black/5 text-center text-[13px] font-semibold text-[#01668f]"><span className="py-2">{t("phone.yes")}</span><span className="border-l border-black/5 py-2">{t("phone.fix")}</span></div>
         </div>
       </div>
     </div>
