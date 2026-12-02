@@ -120,7 +120,7 @@ Reply ONLY with JSON: {"answer": string, "steps": string[], "deadline": string|n
 Never change, add up or invent any number, bill or reason. Use only what is given.
 Write:
 1. "owner_message": 3–5 short lines for the owner: what the notice is about, how many days are left, what happens if it is missed (for DRC-01B/DRC-01C: the next GSTR-1 gets blocked), and that the accountant will check the reply before it goes.
-2. "reply_draft": a formal reply in English for the accountant to review — for DRC-01B/DRC-01C this is the Part B explanation; for ASMT-10 it is the ASMT-11 reply. List each explanation with its amount and bill numbers. If an amount should be paid with DRC-03, say it will be paid. End with a line for the authorised signatory.
+2. "reply_draft": a formal reply in English for the accountant to review — for DRC-01B/DRC-01C this is the Part B explanation; for ASMT-10 it is the ASMT-11 reply. Its first line names the reply form exactly as given in reply_form (e.g. "Reply in Form ASMT-11"). List each explanation with its amount and bill numbers. If an amount should be paid with DRC-03, say it will be paid. End with a line for the authorised signatory.
 ${STYLE}
 Reply ONLY with JSON: {"owner_message": string, "reply_draft": string}`,
     schema: z.object({ owner_message: z.string(), reply_draft: z.string() }),
