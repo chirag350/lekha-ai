@@ -67,6 +67,12 @@ Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Pre
 5. **Trucks**: a live consignment to Pune with **₹90,000 IGST** inside the **8-hour extension window** — **₹1,80,000 s.129 exposure**; the scheduler also sends the alert.
 6. `/demo?as=accountant` → **Notices**: a **DRC-01C** for an earlier month — ₹30,800 in the notice, ₹20,000 explained from the books (reverse charge + a timing difference), **₹10,800 via DRC-03**, 7-day clock and Rule 59(6) warning, Part B draft to sign.
 
+**JanAI Café (assisted mode, one click):** open `/demo?as=janai` — the demo café operator, helping the gauntlet owner. Demo **owner café PIN: `2468`** (the return PIN on the owner's own app stays `1234`).
+1. Consent screen in the owner's language (Kannada), **Listen** reads it aloud with Sarvam Bulbul (text only if `SARVAM_API_KEY` is not set) → owner agrees with their PIN.
+2. **Owner enters PIN to start** the visit (valid 12 hours for capturing bills) → **Photo / PDF / Voice** — offline captures wait on the phone and sync when the network is back.
+3. Fill the faded bill's number → **save with PIN**; **Approve and send** the supplier reminder (lands on the owner's phone to forward); **Approve and file** the return — each needs the owner's PIN again. Five wrong PINs lock the business for 15 minutes.
+4. The owner gets a receipt on their own WhatsApp/Telegram for every step (demo owner: in their Ask Lekha chat). Every row in `audit_log` names the operator (`janai_operator`), the owner (`on_behalf_of`), `owner_pin` and the time it was verified.
+
 **Failure recovery:** on `/mock-portal` (signed in as a demo user) press **Fail next portal call**, approve a return with PIN `1234` — Lekha says the portal didn't answer and keeps the approval — then press **Run scheduler now** (or wait ≤5 minutes): it's filed and the owner is told. Same from the terminal: `pnpm portal:fail` (`pnpm portal:fail 0` to clear). Set `DEMO_CONTROLS=on` to show the controls without a demo session.
 
 ## Honesty rules (see `docs/adr/0001-no-invented-data.md`)

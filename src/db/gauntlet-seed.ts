@@ -27,7 +27,8 @@ import { ewayCheck } from "@/engine/flows/eway";
 import { buildReturn, fileReturn, defaultPeriod } from "@/engine/flows/returns";
 import { triageNotice } from "@/engine/flows/notices";
 import { DEMO_PIN, seedDemo } from "./demo-seed";
-import { GAUNTLET_NAME } from "./demo-names";
+import { GAUNTLET_NAME, JANAI_OPERATOR_NAME, JANAI_DEMO_PIN } from "./demo-names";
+import { hashPin } from "@/lib/pin";
 
 const G = (s14: string) => s14 + gstinCheckChar(s14);
 const P = (rupees: number) => Math.round(rupees * 100);
@@ -78,6 +79,8 @@ export async function seedGauntlet() {
 
   // Reset ONLY the gauntlet business (the one path allowed to remove audit rows for demo data).
   const old = await findGauntlet();
+  const oldOp = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
+  if (oldOp) await eraseWithAudit((tx) => tx.delete(t.users).where(eq(t.users.id, oldOp.id)));
   if (old) {
     await deletePrefix(`bills/${old.id}`);
     await deletePrefix(`returns/${old.id}`);
@@ -89,7 +92,10 @@ export async function seedGauntlet() {
 
   const [owner] = await db.insert(t.users).values({ name: GAUNTLET_NAME, role: "owner", lang: "kn", consentAt: new Date(), pinHash: DEMO_PIN }).returning();
   const [biz] = await db.insert(t.businesses).values({ ownerId: owner.id, name: GAUNTLET_NAME, gstin: ME, stateCode: "29", isDemo: true,
-    referredBy: accountant!.id, address: "Demo address, Peenya Industrial Area, Bengaluru, Karnataka" }).returning();
+    referredBy: accountant!.id, address: "Demo address, Peenya Industrial Area, Bengaluru, Karnataka",
+    // JanAI Café: the owner's café PIN is set; consent is left for the live demo (consent screen + audio).
+    assistedPinHash: hashPin(JANAI_DEMO_PIN) }).returning();
+  await db.insert(t.users).values({ name: JANAI_OPERATOR_NAME, role: "janai_operator", lang: "en", consentAt: new Date() });
   await db.insert(t.accountantLinks).values({ accountantId: accountant!.id, businessId: biz.id, via: "referral" });
   const ctx = new Ctx(owner, biz, "web", null, {});
 

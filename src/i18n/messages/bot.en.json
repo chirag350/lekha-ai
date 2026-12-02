@@ -314,5 +314,16 @@
   "pf_rcm_check": "Check reverse charge on bill(s) {bills}.",
   "issue_second_read": "A second check read these differently: {fields}. Please check them.",
   "ca_answer": "💬 Your accountant {name} answered your question “{question}”:\n\n{answer}",
-  "supplier_reminder": "Hello {supplier}, this is about your invoice {no} dated {date} for {amount}. It does not show in our GSTR-2B yet, so we can't take the {credit} tax credit. Could you please file it (or correct it) in your GSTR-1 soon? Thank you!"
+  "supplier_reminder": "Hello {supplier}, this is about your invoice {no} dated {date} for {amount}. It does not show in our GSTR-2B yet, so we can't take the {credit} tax credit. Could you please file it (or correct it) in your GSTR-1 soon? Thank you!",
+  "janai_receipt": "🧾 *JanAI Café receipt*\n{cafe} — {what}\nYou approved with your PIN · {time}\n\nIf this wasn't you, reply *help* and don't share your PIN.",
+  "janai_code": "🔐 Your JanAI Café code: *{code}*\nGive it to {cafe} only if you are at the café right now. It works for 10 minutes.",
+  "janai_reminder_forward": "Your supplier reminder is approved. Tap to send it on WhatsApp:",
+  "janai_r_consent": "you agreed to assisted help at the café",
+  "janai_r_upload": "a bill was uploaded for you",
+  "janai_r_voice": "your voice note was sent to Lekha",
+  "janai_r_updated": "bill {no} was updated for you",
+  "janai_r_confirmed": "bill {no} ({party}) was saved",
+  "janai_r_reminder": "a supplier reminder was approved",
+  "janai_r_return": "your {month} return was approved and filed (ref {ref}, SIMULATED MOCK GST PORTAL)",
+  "janai_r_return_queued": "your {month} return was approved; the portal didn't answer, so it will be filed in a few minutes"
 }

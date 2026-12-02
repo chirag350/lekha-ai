@@ -403,3 +403,27 @@ describe("dated rule library", () => {
     for (const r of RULES) { expect(r.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(r.sourceUrl).toMatch(/^https:\/\//); expect(r.body.length).toBeGreaterThan(80); }
   });
 });
+
+describe("JanAI Café PIN and visit pass", () => {
+  it("PINs are 4 or 6 digits, hashed, and checked in constant time", async () => {
+    const { hashPin, checkPin, validPin } = await import("@/lib/pin");
+    expect([validPin("1234"), validPin("123456"), validPin("12345"), validPin("12a4")]).toEqual([true, true, false, false]);
+    const h = hashPin("2468");
+    expect(h).not.toContain("2468");
+    expect(checkPin("2468", h)).toBe(true);
+    expect(checkPin("2469", h)).toBe(false);
+    expect(checkPin("2468", null)).toBe(false);
+  });
+  it("visit pass is signed, bound to its values, and expires", async () => {
+    const { signGrant, verifyGrant } = await import("@/lib/pin");
+    const g = { op: "op1", biz: "b1", owner: "o1", v: 1_000, exp: 10_000 };
+    const tok = signGrant(g, "secret-secret-123");
+    expect(verifyGrant(tok, "secret-secret-123", 5_000)).toEqual(g);
+    expect(verifyGrant(tok, "secret-secret-123", 10_001)).toBeNull();
+    expect(verifyGrant(tok, "other-secret-xyz", 5_000)).toBeNull();
+    const [body, s] = tok.split(".");
+    const forged = Buffer.from(JSON.stringify({ ...g, biz: "b2" })).toString("base64url");
+    expect(verifyGrant(`${forged}.${s}`, "secret-secret-123", 5_000)).toBeNull();
+    expect(verifyGrant(`${body}.x`, "secret-secret-123", 5_000)).toBeNull();
+  });
+});

@@ -3,6 +3,7 @@ import { db, t } from "@/db";
 import type { Lang, Channel, AuditRole, VerificationMethod } from "@/db/schema";
 import type { Inbound, Outbound, Button } from "@/channels/types";
 import { tr, type BotKey } from "./i18n";
+import { assistContext } from "@/lib/assist-context";
 
 export type User = typeof t.users.$inferSelect;
 export type Business = typeof t.businesses.$inferSelect;
@@ -45,6 +46,14 @@ export type AuditOpts = { role?: AuditRole; verification?: VerificationMethod; o
 export async function audit(
   businessId: string | null, actorId: string | null, action: string, meta: Record<string, unknown> = {}, opts: AuditOpts = {},
 ) {
+  // A JanAI Café operator acting for a PIN-verified owner: the operator is the actor, the owner is on whose behalf.
+  const assisted = assistContext.getStore();
+  if (assisted) {
+    actorId = assisted.operatorId;
+    opts = { ...opts, role: "janai_operator", verification: "owner_pin", onBehalfOf: assisted.ownerId, verifiedAt: assisted.verifiedAt };
+    meta = { ...meta, businessId: businessId ?? assisted.businessId };
+    businessId = businessId ?? assisted.businessId;
+  }
   try {
     let role = opts.role;
     if (!role) role = actorId ? (await db.query.users.findFirst({ where: eq(t.users.id, actorId), columns: { role: true } }))?.role ?? "system" : "system";

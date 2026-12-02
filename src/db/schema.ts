@@ -64,7 +64,7 @@ export const accountantLinks = pgTable("accountant_links", {
 
 export const tokens = pgTable("tokens", {
   token: text("token").primaryKey(),
-  kind: text("kind").$type<"web_login" | "accountant_link" | "transporter" | "web_session">().notNull(),
+  kind: text("kind").$type<"web_login" | "accountant_link" | "transporter" | "web_session" | "janai_code">().notNull(),
   code: text("code"),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
   businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
@@ -318,7 +318,7 @@ export const agentRuns = pgTable("agent_runs", {
 }, (t) => [index("agent_runs_biz").on(t.businessId, t.createdAt)]);
 
 export type AuditRole = Role | "transporter" | "system";
-export type VerificationMethod = "none" | "session" | "chat" | "pin" | "owner_pin" | "signed_link";
+export type VerificationMethod = "none" | "session" | "chat" | "pin" | "owner_pin" | "signed_link" | "otp";
 /**
  * Append-only: a database trigger (src/db/guards.sql) blocks UPDATE, DELETE and TRUNCATE. The only exception is
  * a person's legal erasure of their own data, done through eraseWithAudit() in src/db/index.ts.
