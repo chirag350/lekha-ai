@@ -12,7 +12,7 @@ export async function speechToText(audio: { bytes: Buffer; mime: string }): Prom
   const form = new FormData();
   const ext = audio.mime.includes("ogg") ? "ogg" : audio.mime.includes("mpeg") ? "mp3" : audio.mime.includes("webm") ? "webm" : "wav";
   form.append("file", new Blob([new Uint8Array(audio.bytes)], { type: audio.mime.split(";")[0] }), `voice.${ext}`);
-  form.append("model", "saaras:v4");
+  form.append("model", env.SARVAM_STT_MODEL);
   form.append("mode", "transcribe");
   form.append("language_code", "unknown");
   const res = await fetch(`${BASE}/speech-to-text`, { method: "POST", headers: { "api-subscription-key": env.SARVAM_API_KEY }, body: form });
@@ -29,7 +29,7 @@ export async function textToSpeech(text: string, lang: Lang): Promise<Buffer> {
     method: "POST",
     headers: { "api-subscription-key": env.SARVAM_API_KEY, "content-type": "application/json" },
     body: JSON.stringify({
-      text: clean, language_code: lang === "en" ? "en-IN" : CODE[lang], model: "bulbul:v4-flash", speaker: SPEAKER[lang],
+      text: clean, language_code: lang === "en" ? "en-IN" : CODE[lang], model: env.SARVAM_TTS_MODEL, speaker: SPEAKER[lang],
       output_audio_codec: "mp3",
     }),
   });

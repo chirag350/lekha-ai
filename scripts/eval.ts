@@ -1,6 +1,6 @@
 /**
  * Lekha.ai evaluation suite (pitch-deck benchmarks).
- *   pnpm eval                    → every suite; AI suites run when GEMINI_API_KEY is set, otherwise SKIPPED
+ *   pnpm eval                    → every suite; AI suites run when LLM_BASE_URL or GEMINI_API_KEY is set, otherwise SKIPPED
  *   pnpm eval:offline            → only the suites that need no keys (gauntlet, notice maths, rule retrieval, bill key)
  *   pnpm eval -- --suite=rules.answers --limit=10 --fresh-gauntlet
  *   pnpm eval:promptfoo          → the same AI suites through Promptfoo (needs the dev server running)

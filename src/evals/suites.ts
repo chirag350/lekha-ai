@@ -5,7 +5,7 @@
 import { readFile, mkdir, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { db, t } from "@/db";
-import { env } from "@/lib/env";
+import { aiReady, embedReady } from "@/agents/llm";
 import { RULES } from "@/gst/rules-data";
 import { checkGstin } from "@/gst/gstin";
 import { noticeClock, reconcileNotice, NOTICE_RULES, type NoticeType, type Explanation } from "@/gst/notices";
@@ -29,11 +29,11 @@ type NoticeCase = { id: string; type: NoticeType; issuedOn: string; now: string;
   exp: { dueOn: string; daysLeft: number; overdue: boolean; gstr1Blocked: boolean; explained: number; drc03: number } };
 export const RULE_QS = rulesData as RuleQ[];
 export const NOTICE_CASES = noticesData as NoticeCase[];
-const aiReady = () => !!env.GEMINI_API_KEY;
+
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const skip = (suite: string, title: string, targets: Record<string, string>): SuiteResult =>
-  ({ suite, title, mode: "ai", status: "skipped", reason: "Needs GEMINI_API_KEY (and optionally LYZR_*) in .env.local", metrics: {}, targets, cases: [] });
+  ({ suite, title, mode: "ai", status: "skipped", reason: "Needs LLM_BASE_URL + LLM_MODEL or GEMINI_API_KEY (and optionally LYZR_*) in .env.local", metrics: {}, targets, cases: [] });
 
 // ── Gauntlet ────────────────────────────────────────────────────────────────
 export async function gauntletSuite(opts: { fresh?: boolean } = {}): Promise<SuiteResult> {
@@ -108,7 +108,7 @@ export async function ruleRetrievalSuite(): Promise<SuiteResult> {
   }
   const hits = cases.filter((c) => c.ok).length;
   return { suite: "rules.retrieval", title: "30 GST questions — rule library retrieval", mode: "offline", status: hits === cases.length ? "pass" : "fail",
-    metrics: { "hit@4": `${hits}/${cases.length}`, search: env.GEMINI_API_KEY ? "vector" : "full-text" }, targets: { "hit@4": `${cases.length}/${cases.length}` }, cases };
+    metrics: { "hit@4": `${hits}/${cases.length}`, search: embedReady() ? "vector" : "full-text" }, targets: { "hit@4": `${cases.length}/${cases.length}` }, cases };
 }
 
 export async function ruleAnswerCase(q: RuleQ) {

@@ -310,7 +310,7 @@ export const agentRuns = pgTable("agent_runs", {
   id: id(),
   businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
   agent: text("agent").notNull(),
-  provider: text("provider").$type<"lyzr" | "gemini" | "code">().notNull(),
+  provider: text("provider").$type<"lyzr" | "gemini" | "openai" | "code">().notNull(),
   ok: boolean("ok").notNull(),
   ms: integer("ms").notNull(),
   summary: text("summary"),

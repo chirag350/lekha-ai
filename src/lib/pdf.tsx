@@ -108,7 +108,7 @@ export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
   fonts();
   const pos = d.placeOfSupply ? `${d.placeOfSupply} - ${STATES[d.placeOfSupply] ?? ""}` : "—";
   const doc = (
-    <Document title={`Tax invoice ${d.invoiceNo}`} author={d.seller.name}>
+    <Document title={d.faded ? "Tax invoice" : `Tax invoice ${d.invoiceNo}`} author={d.seller.name}>
       <Page size={d.thermal ? [227, 680] : "A4"} style={[s.page, ...(d.thermal ? [{ padding: 12, fontSize: 7 }] : []), ...(d.faded ? [{ color: "#a8a29a", backgroundColor: "#f4efe4" }] : [])]}>
         {d.sample ? <Text fixed style={{ position: "absolute", top: 330, left: 90, fontSize: 90, color: "#f1e3e1", transform: "rotate(-30deg)", fontWeight: 700 }}>SAMPLE</Text> : null}
         <Text style={s.h1}>{d.title ?? "TAX INVOICE"}</Text>
@@ -120,7 +120,8 @@ export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
           </View>
           <View style={{ flex: 1 }}>
             <View>
-              <Text>Invoice no: {d.invoiceNo}</Text>
+              {/* Faded: the smudged characters are left out of the file too, so a reader can't lift them from the PDF text layer. */}
+              <Text>Invoice no: {d.faded ? d.invoiceNo.slice(0, 2) + "\u00a0".repeat(d.invoiceNo.length - 2) : d.invoiceNo}</Text>
               {d.faded ? <View style={{ position: "absolute", top: -1, left: 44, width: 64, height: 12, backgroundColor: "#cdc5b6", borderRadius: 5 }} /> : null}
             </View>
             <Text>Date: {d.invoiceDate}</Text><Text>Place of supply: {pos}</Text>

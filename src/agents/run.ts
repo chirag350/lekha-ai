@@ -3,13 +3,13 @@ import { env } from "@/lib/env";
 import { db, t } from "@/db";
 import { agents, type AgentName } from "./defs";
 import { lyzrChat, extractJson } from "./lyzr";
-import { geminiGenerate } from "./gemini";
+import { generate, llmProvider } from "./llm";
 
 type Out<N extends AgentName> = z.infer<(typeof agents)[N]["schema"]>;
 
 /**
  * Runs one of our agents. Lyzr Studio is the primary runtime; if an agent isn't configured there or the call fails,
- * the same instructions run on Gemini directly so the product keeps working. Every run is logged in agent_runs.
+ * the same instructions run on the LLM directly (OpenAI-compatible server or Gemini) so the product keeps working. Every run is logged in agent_runs.
  */
 export async function runAgent<N extends AgentName>(
   name: N,
@@ -35,22 +35,23 @@ export async function runAgent<N extends AgentName>(
   }
   const t0 = Date.now();
   try {
-    const text = await geminiGenerate({
+    const text = await generate({
       system: `${def.instructions}`,
       parts: [{ text: message }],
       jsonSchema: z.toJSONSchema(def.schema),
+      task: name === "noticeTriage" ? "draft" : "text",
     });
     const out = def.schema.parse(extractJson(text)) as Out<N>;
-    await log(name, "gemini", true, t0, ctx);
+    await log(name, llmProvider(), true, t0, ctx);
     return out;
   } catch (e) {
-    await log(name, "gemini", false, t0, { ...ctx, summary: String(e).slice(0, 200) });
+    await log(name, llmProvider(), false, t0, { ...ctx, summary: String(e).slice(0, 200) });
     throw e;
   }
 }
 
 export async function log(
-  agent: string, provider: "lyzr" | "gemini" | "code", ok: boolean, started: number,
+  agent: string, provider: "lyzr" | "gemini" | "openai" | "code", ok: boolean, started: number,
   ctx: { businessId?: string | null; summary?: string },
 ) {
   await db.insert(t.agentRuns).values({

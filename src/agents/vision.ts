@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { geminiGenerate } from "./gemini";
+import { generate, llmProvider } from "./llm";
 import { extractJson } from "./lyzr";
 import { log } from "./run";
 
@@ -37,6 +37,8 @@ export type Vision = z.infer<typeof visionSchema>;
 
 const SYSTEM = `You are an OCR engine for Indian business documents. Read the attached image or PDF and copy what is printed.
 - Copy values exactly as printed. Do NOT calculate, complete or correct anything. If a value is missing, cut off, blurry or you are not sure, return null and add its field name to low_confidence.
+- All or nothing: if even ONE character of a value is covered, smudged, faded, stained or hidden, the whole value is null and goes in low_confidence. Never rebuild it from the visible part or from a pattern (e.g. other invoice numbers, the date, a series like INV-0012). A wrong invoice number is far worse than asking the owner.
+- Tax lines that are simply not on the bill are 0, not null, and are NOT low_confidence: an IGST-only (inter-state) bill has cgst 0 and sgst 0; a CGST+SGST bill has igst 0. Use null only for a tax line that is printed but unreadable.
 - Amounts in rupees as plain numbers. Dates as YYYY-MM-DD (Indian bills print DD/MM/YYYY). GSTIN = 15 characters.
 - seller = the business that issued the bill; buyer = "Bill to"/"Billed to"/"M/s" party.
 - cgst/sgst/igst/cess are the TOTAL tax amounts on the bill.
@@ -49,17 +51,18 @@ const SYSTEM = `You are an OCR engine for Indian business documents. Read the at
 export async function readDocument(file: { bytes: Buffer; mime: string }, ctx: { businessId?: string | null }): Promise<Vision> {
   const started = Date.now();
   try {
-    const text = await geminiGenerate({
+    const text = await generate({
       system: SYSTEM,
       parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: "Read this document." }],
       jsonSchema: z.toJSONSchema(visionSchema),
       temperature: 0,
+      task: "vision",
     });
     const out = visionSchema.parse(extractJson(text));
-    await log("intake.read", "gemini", true, started, { ...ctx, summary: out.doc_type });
+    await log("intake.read", llmProvider(), true, started, { ...ctx, summary: out.doc_type });
     return out;
   } catch (e) {
-    await log("intake.read", "gemini", false, started, { ...ctx, summary: String(e).slice(0, 200) });
+    await log("intake.read", llmProvider(), false, started, { ...ctx, summary: String(e).slice(0, 200) });
     throw e;
   }
 }
@@ -79,19 +82,20 @@ export async function crossCheck(file: { bytes: Buffer; mime: string }, v: Visio
     taxable: v.taxable, cgst: v.cgst, sgst: v.sgst, igst: v.igst, total: v.total,
   };
   try {
-    const text = await geminiGenerate({
+    const text = await generate({
       system: `You are checking another reader's work on an Indian GST document. Compare each field below with what is printed.
-List a field in "mismatched" if the printed value is different, or if you cannot clearly see it while a value was given. null means the reader found nothing; only list it if the value is clearly printed.
+List a field in "mismatched" if the printed value is different, or if you cannot clearly see it while a value was given — including when any part of it is smudged, covered or faded (a value rebuilt from a partly hidden print is a mismatch). null means the reader found nothing; only list it if the value is clearly printed. A tax line given as 0 that is not printed on the bill (e.g. cgst/sgst on an IGST-only bill) is correct, not a mismatch.
 Dates are YYYY-MM-DD (bills print DD/MM/YYYY). Amounts are rupees. Do not do any arithmetic; compare printed values only. Reply ONLY with JSON.`,
       parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: JSON.stringify(fields) }],
       jsonSchema: z.toJSONSchema(crossSchema),
       temperature: 0,
+      task: "vision",
     });
     const out = crossSchema.parse(extractJson(text));
-    await log("intake.verify", "gemini", true, started, { ...ctx, summary: out.mismatched.join(",") || "all match" });
+    await log("intake.verify", llmProvider(), true, started, { ...ctx, summary: out.mismatched.join(",") || "all match" });
     return out.mismatched;
   } catch (e) {
-    await log("intake.verify", "gemini", false, started, { ...ctx, summary: String(e).slice(0, 200) });
+    await log("intake.verify", llmProvider(), false, started, { ...ctx, summary: String(e).slice(0, 200) });
     return [];
   }
 }
