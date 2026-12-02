@@ -155,7 +155,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
               <div className="grid gap-2">
                 <a href={`/api/returns/${r.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><Download className="size-4" />{t("download_pdf")}</a>
                 <a href={`/api/export/${business.id}/${period}/registers.xlsx`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileSpreadsheet className="size-4" />{t("export_xlsx")}</a>
-                {mode === "accountant" && <a href={`/api/export/${business.id}/${period}/scrutiny.zip`} className="press inline-flex items-center gap-2 rounded-xl bg-band px-4 py-2.5 font-medium text-band-ink"><FolderArchive className="size-4" />{t("export_zip")}</a>}
+                {mode === "accountant" && <a href={`/api/export/${business.id}/${period}/scrutiny.zip`} className="press inline-flex items-center gap-2 rounded-xl bg-blue hover:bg-blue-2 px-4 py-2.5 font-medium text-white"><FolderArchive className="size-4" />{t("export_zip")}</a>}
                 {business.gstin && <a href={`/api/returns/${r.id}/gstr1.json`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileJson className="size-4" />{t("download_json")}</a>}
               </div>
             </div>

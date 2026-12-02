@@ -1,39 +1,26 @@
-import { getTranslations } from "next-intl/server";
-import { Header } from "@/components/marketing/Header";
-import { Hero } from "@/components/marketing/Hero";
-import { Pain } from "@/components/marketing/Pain";
-import { How } from "@/components/marketing/How";
-import { CreditGuard } from "@/components/marketing/CreditGuard";
-import { TruckShield } from "@/components/marketing/TruckShield";
-import { ReturnDemo } from "@/components/marketing/ReturnDemo";
-import { AskNotice } from "@/components/marketing/AskNotice";
-import { TryIt, Agents, WhereAndBharat, Accountants, Pricing, FinalCta, Footer } from "@/components/marketing/Sections";
+import { Nav } from "@/components/landing/Nav";
+import { Hero } from "@/components/landing/Hero";
+import { Statement, AppFrame, How, Features, TryIt, Agents, Accountants, Pricing, Faq, Closing } from "@/components/landing/Sections";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const t = await getTranslations("nav");
+export default function Home() {
   return (
     <>
-      <Header />
+      <Nav />
       <main id="main">
         <Hero />
-        <Pain />
+        <Statement />
+        <AppFrame />
         <How />
-        <section id="features" aria-label={t("features")} className="space-y-28 py-28 sm:space-y-36 sm:py-36">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><CreditGuard /></div>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><TruckShield /></div>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><ReturnDemo /></div>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><AskNotice /></div>
-        </section>
+        <Features />
         <TryIt />
         <Agents />
-        <WhereAndBharat />
         <Accountants />
         <Pricing />
-        <FinalCta />
+        <Faq />
       </main>
-      <Footer />
+      <Closing />
     </>
   );
 }

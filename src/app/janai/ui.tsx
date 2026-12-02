@@ -58,7 +58,7 @@ export function NewOwner() {
         <input name="pin" required inputMode="numeric" type="password" pattern="\d{4}|\d{6}" placeholder={t("pin")} aria-label={t("pin")} className={`${input} tnum text-center tracking-[0.3em]`} />
         <input name="pin2" required inputMode="numeric" type="password" pattern="\d{4}|\d{6}" placeholder={t("pin_again")} aria-label={t("pin_again")} className={`${input} tnum text-center tracking-[0.3em]`} />
       </div>
-      <button disabled={pending} className={`${big} bg-band text-band-ink`}>{t("f_create")}</button>
+      <button disabled={pending} className={`${big} bg-blue text-white hover:bg-blue-2`}>{t("f_create")}</button>
     </form>
   );
 }
@@ -75,7 +75,7 @@ export function SetPin({ businessId }: { businessId: string }) {
       <h2 className="text-[1.15rem] font-semibold">{t("setpin_title")}</h2>
       <p className="text-ink-2">{t("setpin_sub")}</p>
       {!sent ? (
-        <button className={`${big} bg-band text-band-ink`} disabled={pending} onClick={() => start(async () => { const r = await sendSetupCode(businessId); if ("ok" in r) setSent(true); else toast.error(t(`err_${r.error}`)); })}>
+        <button className={`${big} bg-blue text-white hover:bg-blue-2`} disabled={pending} onClick={() => start(async () => { const r = await sendSetupCode(businessId); if ("ok" in r) setSent(true); else toast.error(t(`err_${r.error}`)); })}>
           <Send className="size-5" />{t("send_code")}</button>
       ) : (
         <form className="space-y-2.5" onSubmit={(e) => { e.preventDefault(); start(async () => {
@@ -87,7 +87,7 @@ export function SetPin({ businessId }: { businessId: string }) {
             <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" placeholder={t("pin")} aria-label={t("pin")} className={`${input} tnum text-center tracking-[0.3em]`} />
             <input value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" placeholder={t("pin_again")} aria-label={t("pin_again")} className={`${input} tnum text-center tracking-[0.3em]`} />
           </div>
-          <button disabled={pending || code.length !== 6} className={`${big} bg-band text-band-ink`}>{t("pin_save")}</button>
+          <button disabled={pending || code.length !== 6} className={`${big} bg-blue text-white hover:bg-blue-2`}>{t("pin_save")}</button>
         </form>
       )}
     </section>
@@ -118,7 +118,7 @@ export function Consent({ businessId, text, lang }: { businessId: string; text: 
       {audio === "none" ? <p className="text-[0.9rem] text-ink-3">{t("audio_none")}</p> : (
         <button onClick={play} className={`${big} bg-ground-2 text-ink ring-1 ring-line`}>{audio === "loading" ? <Loader2 className="size-5 animate-spin" /> : <Volume2 className="size-5" />}{t("listen")}</button>
       )}
-      <button onClick={() => setAsk(true)} className={`${big} bg-band text-band-ink`}><CheckCircle2 className="size-5" />{t("agree")}</button>
+      <button onClick={() => setAsk(true)} className={`${big} bg-blue text-white hover:bg-blue-2`}><CheckCircle2 className="size-5" />{t("agree")}</button>
       {ask && <PinModal title={t("agree")} onClose={() => setAsk(false)} onPin={async (pin) => { const r = await giveConsent(businessId, pin); if ("ok" in r) { toast.success(t("consent_saved")); router.refresh(); } return r; }} />}
     </section>
   );
@@ -193,7 +193,7 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
     <section className="space-y-3 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
       <h2 className="text-[1.15rem] font-semibold">{t("start_title")}</h2>
       <p className="text-ink-2">{t("start_sub")}</p>
-      <button className={`${big} bg-band text-band-ink`} onClick={() => setModal({ title: t("start_title"), run: async (pin) => { const r = await startVisitAction(businessId, pin); if ("ok" in r) router.refresh(); return r; } })}>
+      <button className={`${big} bg-blue text-white hover:bg-blue-2`} onClick={() => setModal({ title: t("start_title"), run: async (pin) => { const r = await startVisitAction(businessId, pin); if ("ok" in r) router.refresh(); return r; } })}>
         <Lock className="size-5" />{t("start_btn")}</button>
       {waiting > 0 && <p className="flex items-center gap-2 rounded-xl bg-amber-soft/50 px-3 py-2 text-[0.92rem]"><CloudOff className="size-4 text-band" />{t("waiting_pin", { count: waiting })}</p>}
       {modal && <PinModal title={modal.title} onClose={() => setModal(null)} onPin={modal.run} />}
@@ -207,7 +207,7 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
         <h2 className="text-[1.15rem] font-semibold">{t("capture_title")}</h2>
         <p className="text-[0.92rem] text-ink-2">{t("capture_sub")}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <button disabled={busy} onClick={() => photo.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-band py-4 font-semibold text-band-ink disabled:opacity-50"><Camera className="size-7" />{t("photo")}</button>
+          <button disabled={busy} onClick={() => photo.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-blue hover:bg-blue-2 py-4 font-semibold text-white disabled:opacity-50"><Camera className="size-7" />{t("photo")}</button>
           <button disabled={busy} onClick={() => pdf.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-ground-2 py-4 font-semibold ring-1 ring-line disabled:opacity-50"><FileText className="size-7" />{t("pdf")}</button>
           <button disabled={busy} onClick={voice} className={`press flex flex-col items-center gap-1 rounded-2xl py-4 font-semibold text-white disabled:opacity-50 ${recording ? "animate-pulse bg-risk" : "bg-wa"}`}>
             {recording ? <Square className="size-7 fill-white" /> : <Mic className="size-7" />}{recording ? t("stop") : t("voice")}</button>
@@ -236,7 +236,7 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
             <li key={r.id} className="space-y-2 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
               <p className="font-medium">{r.supplier}</p>
               <p className="max-h-32 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--wa-out)] px-3 py-2 text-[0.92rem]">{r.text}</p>
-              <button className={`${big} bg-band text-band-ink`} onClick={() => pinFor(t("rem_send"), (pin) => sendReminderAssisted(businessId, r.id, pin))}><Send className="size-5" />{t("rem_send")}</button>
+              <button className={`${big} bg-blue text-white hover:bg-blue-2`} onClick={() => pinFor(t("rem_send"), (pin) => sendReminderAssisted(businessId, r.id, pin))}><Send className="size-5" />{t("rem_send")}</button>
             </li>
           ))}</ul>
         </section>
@@ -247,7 +247,7 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
           <div className="flex items-baseline justify-between gap-3"><h2 className="text-[1.05rem] font-semibold">{t("ret_title", { month: ret.month })}</h2><span className="amount text-[1.5rem]">{ret.cash}</span></div>
           <p className="text-[0.92rem] text-ink-2">{t("ret_cash")}</p>
           {ret.status === "draft"
-            ? <button className={`${big} bg-band text-band-ink`} onClick={() => pinFor(t("ret_approve"), async (pin) => {
+            ? <button className={`${big} bg-blue text-white hover:bg-blue-2`} onClick={() => pinFor(t("ret_approve"), async (pin) => {
                 const r = await approveReturnAssisted(businessId, ret.period, pin);
                 if ("ok" in r && r.queued) toast.info(t("ret_queued"));
                 return r;
@@ -280,7 +280,7 @@ function BillRow({ b, businessId, onConfirm }: { b: Bill; businessId: string; on
         }); }}>
           <label className="sr-only" htmlFor={`f-${b.id}`}>{b.fieldLabel}</label>
           <input id={`f-${b.id}`} value={v} onChange={(e) => setV(e.target.value)} placeholder={b.fieldLabel} className="h-11 min-w-0 flex-1 rounded-xl bg-ground px-4 ring-1 ring-line" />
-          <button disabled={pending || !v.trim()} className="press rounded-xl bg-band px-4 font-medium text-band-ink disabled:opacity-50">{t("save")}</button>
+          <button disabled={pending || !v.trim()} className="press rounded-xl bg-blue hover:bg-blue-2 px-4 font-medium text-white disabled:opacity-50">{t("save")}</button>
         </form>
       ) : (
         <button onClick={onConfirm} className={`${big} bg-safe text-white`}><CheckCircle2 className="size-5" />{t("confirm_btn")}</button>

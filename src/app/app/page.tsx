@@ -7,6 +7,7 @@ import { formatINR } from "@/gst/money";
 import { monthName } from "@/engine/i18n";
 import type { Lang } from "@/db/schema";
 import { Panel } from "@/components/app/ui";
+import { Chip } from "@/components/brand";
 import { DropZone } from "@/components/app/DropZone";
 import { BillList } from "@/components/app/BillList";
 
@@ -24,10 +25,10 @@ export default async function Home() {
     { label: t("cash"), v: g3?.cashTotal ?? 0, cls: "text-ink" },
   ];
   const todo = [
-    ...(d.ret?.status === "draft" ? [{ href: `/app/return/${d.retPeriod}`, Icon: FileSpreadsheet, text: t("return_title", { month }), tag: t("approve"), dot: "bg-blue" }] : []),
-    ...d.toConfirm.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Receipt, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: t(`st_${r.b.status}`), dot: "bg-amber-bright" })),
-    ...d.toDecide.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Scale, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: `${t("rec")}: ${t(`rec_${r.dec!.recommendation}`)}`, dot: r.dec!.recommendation === "reject" ? "bg-risk" : "bg-amber-bright" })),
-    ...d.eways.map((e) => ({ href: "/app/trucks", Icon: Truck, text: t("trucks_title"), tag: t(e.status === "ready" ? "eway_ready" : e.status === "draft" ? "eway_draft" : "eway_waiting"), dot: "bg-amber-bright" })),
+    ...(d.ret?.status === "draft" ? [{ href: `/app/return/${d.retPeriod}`, Icon: FileSpreadsheet, text: t("return_title", { month }), tag: t("approve"), dot: "bg-blue", tone: "blue" as const }] : []),
+    ...d.toConfirm.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Receipt, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: t(`st_${r.b.status}`), dot: "bg-amber-bright", tone: "amber" as const })),
+    ...d.toDecide.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Scale, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: `${t("rec")}: ${t(`rec_${r.dec!.recommendation}`)}`, dot: r.dec!.recommendation === "reject" ? "bg-risk" : "bg-amber-bright", tone: r.dec!.recommendation === "reject" ? "risk" as const : "amber" as const })),
+    ...d.eways.map((e) => ({ href: "/app/trucks", Icon: Truck, text: t("trucks_title"), tag: t(e.status === "ready" ? "eway_ready" : e.status === "draft" ? "eway_draft" : "eway_waiting"), dot: "bg-amber-bright", tone: "amber" as const })),
   ];
   return (
     <>
@@ -59,7 +60,7 @@ export default async function Home() {
                   <Link href={x.href} className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-ground">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ground text-ink-2"><x.Icon className="size-[18px]" strokeWidth={1.75} /></span>
                     <span className="min-w-0 flex-1"><span className="block truncate">{x.text}</span><span className="mt-0.5 flex items-center gap-1.5 text-[0.82rem] text-ink-2 sm:hidden"><span className={`size-1.5 shrink-0 rounded-full ${x.dot}`} />{x.tag}</span></span>
-                    <span className="hidden max-w-[45%] items-center gap-2 truncate text-[0.875rem] text-ink-2 sm:inline-flex"><span className={`size-2 shrink-0 rounded-full ${x.dot}`} />{x.tag}</span>
+                    <span className="hidden max-w-[45%] truncate sm:inline-flex"><Chip tone={x.tone}>{x.tag}</Chip></span>
                     <ArrowRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.5} />
                   </Link>
                 </li>

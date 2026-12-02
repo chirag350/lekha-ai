@@ -19,9 +19,9 @@ export function AskDrawer({ label, variant }: { label: string; variant: "side" |
   return (
     <>
       {variant === "side" ? (
-        <button onClick={() => setOpen(true)} className="press flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-band px-4 font-medium text-band-ink hover:bg-band-2"><Sparkles className="size-[18px]" strokeWidth={1.75} />{label}</button>
+        <button onClick={() => setOpen(true)} className="press flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue px-4 font-medium text-white hover:bg-blue-2"><Sparkles className="size-[18px]" strokeWidth={1.75} />{label}</button>
       ) : (
-        <button onClick={() => setOpen(true)} aria-label={label} className="press fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 items-center gap-2 rounded-2xl bg-band pl-4 pr-5 font-medium text-band-ink shadow-[var(--shadow-lg)]"><Sparkles className="size-5" strokeWidth={1.75} />{label}</button>
+        <button onClick={() => setOpen(true)} aria-label={label} className="press fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-12 items-center gap-2 rounded-2xl bg-blue hover:bg-blue-2 pl-4 pr-5 font-medium text-white shadow-[var(--shadow-lg)]"><Sparkles className="size-5" strokeWidth={1.75} />{label}</button>
       )}
       <AnimatePresence>
         {open && (

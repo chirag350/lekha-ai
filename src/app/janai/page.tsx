@@ -33,7 +33,7 @@ export default async function Janai({ searchParams }: { searchParams: Promise<{ 
           <label htmlFor="q" className="sr-only">{t("find_ph")}</label>
           <input id="q" name="q" defaultValue={q} inputMode="text" placeholder={t("find_ph")} autoComplete="off"
             className="h-12 min-w-0 flex-1 rounded-xl bg-card px-4 text-[1.05rem] ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
-          <button className="press grid size-12 place-items-center rounded-full bg-band text-band-ink" aria-label={t("find")}><Search className="size-5" /></button>
+          <button className="press grid size-12 place-items-center rounded-full bg-blue hover:bg-blue-2 text-white" aria-label={t("find")}><Search className="size-5" /></button>
         </form>
         <p className="mt-2 text-[0.85rem] text-ink-3">{t("find_hint")}</p>
         {q.trim() && (

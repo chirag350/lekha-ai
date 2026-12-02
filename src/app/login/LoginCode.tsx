@@ -43,7 +43,7 @@ export function LoginCode({ expired: initialExpired }: { expired: boolean }) {
       {expired ? (
         <div className="mt-6">
           <p className="text-risk">{t("expired")}</p>
-          <button onClick={fresh} className="press mt-3 inline-flex items-center gap-2 rounded-xl bg-band px-5 py-3 font-semibold text-band-ink"><RefreshCw className="size-4" />{t("new")}</button>
+          <button onClick={fresh} className="press mt-3 inline-flex items-center gap-2 rounded-xl bg-blue hover:bg-blue-2 px-5 py-3 font-semibold text-white"><RefreshCw className="size-4" />{t("new")}</button>
         </div>
       ) : (
         <>

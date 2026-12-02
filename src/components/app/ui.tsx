@@ -38,7 +38,7 @@ export function ButtonLink({ href, children, tone = "ink" }: { href: string; chi
 
 const base = "press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-[0.95rem] font-medium disabled:pointer-events-none disabled:opacity-50";
 export const btn = {
-  ink: `${base} bg-band text-band-ink hover:bg-band-2`,
+  ink: `${base} bg-blue text-white hover:bg-blue-2`,
   ghost: `${base} border border-line-strong bg-card text-ink hover:border-ink-3`,
   safe: `${base} bg-safe text-white hover:brightness-110`,
   risk: `${base} bg-risk text-white hover:brightness-110`,

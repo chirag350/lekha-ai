@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // vendored design-taste moment modules, served as plain files
+    "public/assets/**",
   ]),
 ]);
 
