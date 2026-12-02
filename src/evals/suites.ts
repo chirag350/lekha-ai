@@ -16,7 +16,7 @@ import { cleanRead } from "@/engine/flows/bills";
 import { ruleAnswer } from "@/engine/flows/ask";
 import { checkGauntlet, findGauntlet, seedGauntlet } from "@/db/gauntlet-seed";
 import { saleInvoicePdf } from "@/lib/pdf";
-import { billCases, type BillCase } from "./bills";
+import { billCases, realCases, type BillCase } from "./bills";
 import rulesData from "../../evals/datasets/rules.json";
 import noticesData from "../../evals/datasets/notices.json";
 
@@ -178,7 +178,8 @@ const norm = (f: string, v: unknown) => v === null || v === undefined || v === "
 
 export async function billReadCase(c: BillCase) {
   const bytes = await readFile(c.file);
-  const file = { bytes, mime: "application/pdf" };
+  const ext = c.file.split(".").pop()?.toLowerCase();
+  const file = { bytes, mime: ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg" };
   const biz = { id: "00000000-0000-0000-0000-000000000000", name: c.buyer.name, gstin: c.buyer.gstin, stateCode: "29" };
   const started = Date.now();
   const v = await readDocument(file, {});
@@ -199,7 +200,7 @@ export async function billReadCase(c: BillCase) {
 export async function billReadSuite(limit?: number): Promise<SuiteResult> {
   const targets = { "field accuracy": "≥ 90%", "read time p95": "< 15 s", "wrong guesses": "0 on faded fields" };
   if (!aiReady()) return skip("bills.read", "50 sample bills — read time & field accuracy", targets);
-  const all = (await ensureBillFiles()).slice(0, limit ?? 50);
+  const all = [...(await ensureBillFiles()).slice(0, limit ?? 50), ...realCases()];
   const cases: Case[] = [];
   let correct = 0, total = 0, wrong = 0, fadedGuess = 0;
   const times: number[] = [];
@@ -221,7 +222,7 @@ export async function billReadSuite(limit?: number): Promise<SuiteResult> {
   return { suite: "bills.read", title: "50 sample bills — read time & field accuracy", mode: "ai",
     status: acc >= 90 && p(0.95) < 15000 && fadedGuess === 0 ? "pass" : "fail",
     metrics: { "field accuracy": `${acc}%`, "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`, "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
-      "wrong fields": wrong, "faded invoice no. guessed": fadedGuess, bills: all.length }, targets, cases };
+      "wrong fields": wrong, "faded invoice no. guessed": fadedGuess, bills: all.length, "real photos": all.filter((c) => c.variant === "real").length }, targets, cases };
 }
 
 // ── Storage ─────────────────────────────────────────────────────────────────

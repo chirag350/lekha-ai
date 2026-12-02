@@ -62,7 +62,8 @@ async function promptfooGen(s: typeof import("@/evals/suites")) {
   await writeFile("evals/promptfoo/notices.yaml", JSON.stringify(cfg("notices", "Lekha.ai — 10 notices: Part B / ASMT-11 drafts", s.NOTICE_CASES.map((c) => ({
     description: c.id, vars: { id: c.id }, assert: [{ type: "javascript", value: "output.ok === true" }],
   }))), null, 2));
-  const bills = (await s.ensureBillFiles());
+  const { realCases } = await import("@/evals/bills");
+  const bills = [...(await s.ensureBillFiles()), ...realCases()];
   await writeFile("evals/promptfoo/bills.yaml", JSON.stringify(cfg("bills", "Lekha.ai — 50 sample bills: field accuracy and read time", bills.map((c) => ({
     description: c.id, vars: { id: c.id },
     assert: [{ type: "javascript", value: "output.fields.filter((f) => f.verdict === 'correct').length >= 8" }, { type: "javascript", value: "output.ms < 15000" },

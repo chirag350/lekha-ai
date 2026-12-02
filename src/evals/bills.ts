@@ -3,9 +3,10 @@
  * answer key. Variants: standard A4, inter-state (IGST), faded print with a smudged invoice number, 80 mm thermal
  * receipt, and mixed-language (Kannada/Hindi + English) item names. Real shop photos can be added beside them.
  */
+import { readFileSync, existsSync } from "node:fs";
 import { gstinCheckChar } from "@/gst/gstin";
 
-export type Variant = "standard" | "igst" | "faded" | "thermal" | "mixed";
+export type Variant = "standard" | "igst" | "faded" | "thermal" | "mixed" | "real";
 export type BillCase = {
   id: string; variant: Variant; file: string;
   seller: { name: string; gstin: string }; buyer: { name: string; gstin: string };
@@ -61,4 +62,19 @@ export function billCases(): BillCase[] {
         taxable: round2(taxable), cgst, sgst, igst, total: round2(taxable + cgst + sgst + igst) },
     };
   });
+}
+
+/**
+ * Real shop bills: put photos/PDFs in evals/bills/real/ and list them in evals/bills/real/truth.json as
+ * [{ "file": "chai-stall.jpg", "truth": { "seller.gstin": "…", "buyer.gstin": "…", "invoice_no": "…" | null,
+ *    "invoice_date": "YYYY-MM-DD", "taxable": 0, "cgst": 0, "sgst": 0, "igst": 0, "total": 0 } }].
+ * Use null for anything that genuinely can't be read — the correct answer there is to ask, not guess.
+ */
+export function realCases(): BillCase[] {
+  const path = "evals/bills/real/truth.json";
+  if (!existsSync(path)) return [];
+  const rows = JSON.parse(readFileSync(path, "utf8")) as { file: string; truth: BillCase["truth"] }[];
+  return rows.map((r, i) => ({ id: `real-${String(i + 1).padStart(2, "0")}-${r.file.replace(/\.[^.]+$/, "")}`, variant: "real", file: `evals/bills/real/${r.file}`,
+    seller: { name: "", gstin: r.truth["seller.gstin"] }, buyer: { name: "Real bill buyer", gstin: r.truth["buyer.gstin"] }, invoiceNo: r.truth.invoice_no ?? "",
+    invoiceDate: r.truth.invoice_date, placeOfSupply: r.truth["buyer.gstin"]?.slice(0, 2) ?? "29", items: [], truth: r.truth }));
 }
