@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { embed } from "./gemini";
-import { env } from "@/lib/env";
+import { embed, embedReady } from "./llm";
 
 export type RuleHit = { code: string; title: string; body: string; sourceName: string; sourceUrl: string; effectiveFrom: string };
 
@@ -10,7 +9,7 @@ export async function findRules(query: string, k = 4): Promise<RuleHit[]> {
   const today = new Date().toISOString().slice(0, 10);
   const cols = sql`code, title, body, source_name as "sourceName", source_url as "sourceUrl", effective_from::text as "effectiveFrom"`;
   const inForce = sql`effective_from <= ${today} and (effective_to is null or effective_to > ${today})`;
-  if (env.GEMINI_API_KEY) {
+  if (embedReady()) {
     try {
       const [v] = await embed([query], "RETRIEVAL_QUERY");
       const vec = `[${v.join(",")}]`;

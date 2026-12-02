@@ -1,7 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db, t } from "@/db";
-import { embed } from "@/agents/gemini";
-import { env } from "@/lib/env";
+import { embed, embedReady } from "@/agents/llm";
 
 type BillLike = Pick<typeof t.bills.$inferSelect, "kind" | "docType" | "partyName" | "partyGstin" | "invoiceNo" | "invoiceDate" | "items" | "totalPaise">;
 
@@ -14,9 +13,9 @@ export function billText(b: BillLike): string {
   ].filter(Boolean).join(" · ");
 }
 
-/** Stores the bill's 768-dim Gemini embedding. Quietly skipped without a Gemini key. */
+/** Stores the bill's 768-dim embedding. Quietly skipped without an embedding model. */
 export async function embedBill(billId: string) {
-  if (!env.GEMINI_API_KEY) return;
+  if (!embedReady()) return;
   const b = await db.query.bills.findFirst({ where: eq(t.bills.id, billId) });
   if (!b) return;
   try {
@@ -31,7 +30,7 @@ export type BillHit = { id: string; partyName: string | null; invoiceNo: string 
 export async function searchBills(businessId: string, query: string, k = 5): Promise<BillHit[]> {
   const cols = { id: t.bills.id, partyName: t.bills.partyName, invoiceNo: t.bills.invoiceNo, invoiceDate: t.bills.invoiceDate, totalPaise: t.bills.totalPaise, kind: t.bills.kind };
   const mine = and(eq(t.bills.businessId, businessId), eq(t.bills.status, "confirmed"));
-  if (env.GEMINI_API_KEY) {
+  if (embedReady()) {
     try {
       const [v] = await embed([query], "RETRIEVAL_QUERY");
       const vec = `[${v.join(",")}]`;

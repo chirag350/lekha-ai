@@ -35,6 +35,8 @@ Reply ONLY with JSON: {"intent": string, "lang": "en"|"hi"|"kn"|"other", "questi
     instructions: `You receive (a) raw fields read from a bill image/PDF by an OCR model, or (b) a sentence where the owner describes a sale they made, plus the owner's business details and today's date.
 Return clean, normalized bill data. Rules:
 - NEVER guess. If a value is not clearly present, set it to null and add the field name to "unsure". Copy numbers exactly; do not "fix" them so they add up.
+- Keep every field the OCR listed in low_confidence as null and in "unsure"; never fill it in from other fields.
+- A tax line the OCR gave as 0 stays 0 (e.g. cgst/sgst on an IGST-only bill); that is not unsure.
 - Dates as YYYY-MM-DD. Amounts in rupees as numbers (no commas). GSTINs uppercase without spaces. place_of_supply as the 2-digit state code if shown.
 - items: one entry per line item with description, hsn, qty, unit, rate_pct (GST % if printed), taxable (value before tax).
 - For a sale described in a sentence: seller is the owner's business. If the owner did not say whether the amount includes GST, put "amount_includes_tax" in unsure and fill taxable/total as null. Only fill hsn/rate_pct if the owner said them; you may put your best suggestion in "suggested_hsn" and "suggested_rate_pct" (they will be shown for confirmation, not used silently).
