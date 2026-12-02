@@ -16,7 +16,10 @@
     "webhooks": "tsx scripts/set-webhooks.ts",
     "shots": "node scripts/shot.mjs",
     "db:guards": "tsx scripts/db-guards.ts",
-    "cron:schedule": "tsx scripts/qstash-schedule.ts"
+    "cron:schedule": "tsx scripts/qstash-schedule.ts",
+    "portal:fail": "tsx scripts/portal-fail.ts",
+    "gauntlet": "tsx scripts/seed-gauntlet.ts",
+    "gauntlet:check": "tsx scripts/seed-gauntlet.ts --check"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

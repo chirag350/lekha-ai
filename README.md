@@ -40,6 +40,7 @@ cp .env.example .env.local        # fill in keys (see below)
 pnpm db:push                       # create tables (Postgres with pgvector) + append-only audit_log trigger
 pnpm rules:seed                    # GST rule library (+ embeddings when GEMINI_API_KEY is set)
 pnpm db:seed                       # labelled demo businesses + sample bills
+pnpm gauntlet                      # second demo business with the 6-mistake gauntlet (+ 6/6 check)
 pnpm lyzr:setup                    # create the 7 Lyzr agents, writes their IDs to .env.local
 pnpm dev                           # http://localhost:3000
 pnpm webhooks                      # register Telegram webhook, print WhatsApp webhook settings
@@ -56,6 +57,17 @@ For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http:/
 4. **Return** → approve with demo PIN `1234` → simulated reference. **Trucks** → copy the driver's link, open it on a phone.
 5. `/demo?as=accountant` → clients, approve, **Earnings** (commission ledger).
 6. `/mock-portal` shows everything the government side did, all marked SIMULATED.
+
+## The 6-mistake gauntlet (live pitch)
+Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Precision Works* (a Peenya machine shop, 20 bills) and prints `6/6 planted mistakes caught`. Dates are relative to the moment you run it.
+1. `/demo?as=gauntlet` → **Ask Lekha**: a faded bill (Sri Ganesh Hardware) — the invoice number couldn't be read and a second check disagreed on CGST/SGST, so Lekha **asks** instead of guessing.
+2. **Tax credit**: Hosur Castings hasn't filed — **₹54,000 credit at risk**; the reminder (English + Kannada) waits for the owner's OK.
+3. Annapoorna Caterers' staff lunch — **blocked credit, CGST Act s.17(5)(b)(i)**, kept out of the return unless an exception is claimed with a reason.
+4. **Trucks**: a job-work delivery challan dated **190 days** ago — **e-way bill refused** (180-day rule, 1 Jan 2025).
+5. **Trucks**: a live consignment to Pune with **₹90,000 IGST** inside the **8-hour extension window** — **₹1,80,000 s.129 exposure**; the scheduler also sends the alert.
+6. `/demo?as=accountant` → **Notices**: a **DRC-01C** for an earlier month — ₹30,800 in the notice, ₹20,000 explained from the books (reverse charge + a timing difference), **₹10,800 via DRC-03**, 7-day clock and Rule 59(6) warning, Part B draft to sign.
+
+**Failure recovery:** on `/mock-portal` (signed in as a demo user) press **Fail next portal call**, approve a return with PIN `1234` — Lekha says the portal didn't answer and keeps the approval — then press **Run scheduler now** (or wait ≤5 minutes): it's filed and the owner is told. Same from the terminal: `pnpm portal:fail` (`pnpm portal:fail 0` to clear). Set `DEMO_CONTROLS=on` to show the controls without a demo session.
 
 ## Honesty rules (see `docs/adr/0001-no-invented-data.md`)
 Real bills are processed for real. A supplier's filing status comes only from a GSTR-2B upload, a person's mark, or the labelled demo data — otherwise it says "not checked yet". E-way bill numbers and filing receipts come from the mock portal and are labelled SIMULATED everywhere.

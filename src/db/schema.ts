@@ -396,3 +396,10 @@ export const processedMessages = pgTable("processed_messages", {
   id: text("id").primaryKey(),
   createdAt: createdAt(),
 });
+
+/** Demo-only switches shared by every server instance (e.g. "portal_fail": how many upcoming mock-portal calls fail). */
+export const demoFlags = pgTable("demo_flags", {
+  key: text("key").primaryKey(),
+  value: integer("value").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

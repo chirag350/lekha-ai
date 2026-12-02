@@ -96,6 +96,10 @@ export type SaleInvoiceData = {
   taxable: number; cgst: number; sgst: number; igst: number; total: number;
   /** Marks the document as demo sample data. */
   sample?: boolean;
+  /** Demo only: a faded print with a smudged invoice number, like an old thermal or carbon copy. */
+  faded?: boolean;
+  /** Heading, e.g. "DELIVERY CHALLAN" (default "TAX INVOICE"). */
+  title?: string;
 };
 
 export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
@@ -103,9 +107,9 @@ export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
   const pos = d.placeOfSupply ? `${d.placeOfSupply} - ${STATES[d.placeOfSupply] ?? ""}` : "—";
   const doc = (
     <Document title={`Tax invoice ${d.invoiceNo}`} author={d.seller.name}>
-      <Page size="A4" style={s.page}>
+      <Page size="A4" style={d.faded ? [s.page, { color: "#a8a29a", backgroundColor: "#f4efe4" }] : s.page}>
         {d.sample ? <Text fixed style={{ position: "absolute", top: 330, left: 90, fontSize: 90, color: "#f1e3e1", transform: "rotate(-30deg)", fontWeight: 700 }}>SAMPLE</Text> : null}
-        <Text style={s.h1}>TAX INVOICE</Text>
+        <Text style={s.h1}>{d.title ?? "TAX INVOICE"}</Text>
         <View style={[s.section, { flexDirection: "row", gap: 20 }]}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontWeight: 700, fontSize: 11 }}>{d.seller.name}</Text>
@@ -113,7 +117,11 @@ export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
             <Text>GSTIN: {d.seller.gstin ?? "—"}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text>Invoice no: {d.invoiceNo}</Text><Text>Date: {d.invoiceDate}</Text><Text>Place of supply: {pos}</Text>
+            <View>
+              <Text>Invoice no: {d.invoiceNo}</Text>
+              {d.faded ? <View style={{ position: "absolute", top: -1, left: 44, width: 64, height: 12, backgroundColor: "#cdc5b6", borderRadius: 5 }} /> : null}
+            </View>
+            <Text>Date: {d.invoiceDate}</Text><Text>Place of supply: {pos}</Text>
           </View>
         </View>
         <View style={s.section}>

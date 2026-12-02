@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { writeFile, mkdir } from "node:fs/promises";
 import { db, t, eraseWithAudit } from "@/db";
 import { gstinCheckChar } from "@/gst/gstin";
@@ -9,12 +9,13 @@ import { checkBill, missingFields } from "@/gst/billcheck";
 import { buildReturn, fileReturn } from "@/engine/flows/returns";
 import { recommend } from "@/engine/flows/credit";
 import { validUntil } from "@/gst/eway";
+import { GAUNTLET_NAME } from "./demo-names";
 
 /**
  * Builds the clearly labelled Demo Businesses. Safe to re-run: it wipes and rebuilds only demo data.
  * Bills here are SAMPLE documents with planted mistakes, so judges can see every feature in two minutes.
  */
-const DEMO_PIN = (() => { const salt = "demo0000"; return `${salt}:${crypto.scryptSync("1234", salt, 32).toString("hex")}`; })();
+export const DEMO_PIN = (() => { const salt = "demo0000"; return `${salt}:${crypto.scryptSync("1234", salt, 32).toString("hex")}`; })();
 
 export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
 
@@ -22,7 +23,8 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
   const P = (r: number) => Math.round(r * 100);
 
   // Wipe old demo data
-  const old = await db.query.businesses.findMany({ where: eq(t.businesses.isDemo, true) });
+  // The gauntlet business has its own reset (pnpm gauntlet) and is left alone here.
+  const old = (await db.query.businesses.findMany({ where: eq(t.businesses.isDemo, true) })).filter((b) => b.name !== GAUNTLET_NAME);
   const oldOwners = old.map((b) => b.ownerId!).filter(Boolean);
   // Labelled demo data only; the one other path (besides a person's erasure) allowed to remove audit rows.
   await eraseWithAudit(async (tx) => {
@@ -32,6 +34,12 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
   });
 
   const [accountant] = await db.insert(t.users).values({ name: "Demo: Priya Rao & Associates", role: "accountant", lang: "en", consentAt: new Date(), referralCode: "DEMO01" }).returning();
+  // The demo accountant was re-created: keep looking after the gauntlet business if it exists.
+  const gauntlet = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, GAUNTLET_NAME)) });
+  if (gauntlet) {
+    await db.insert(t.accountantLinks).values({ accountantId: accountant.id, businessId: gauntlet.id, via: "referral" }).onConflictDoNothing();
+    await db.update(t.businesses).set({ referredBy: accountant.id }).where(eq(t.businesses.id, gauntlet.id));
+  }
 
   async function makeBiz(name: string, gstin: string, lang: "en" | "hi" | "kn") {
     const [owner] = await db.insert(t.users).values({ name, role: "owner", lang, consentAt: new Date(), pinHash: DEMO_PIN }).returning();

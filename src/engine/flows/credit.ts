@@ -60,7 +60,7 @@ export async function runCreditGuard(ctx: Ctx, b: Bill) {
     }, { businessId: b.businessId, userId: ctx.user.id });
     ownerMessage = out.owner_message; reminder = out.reminder_text;
   } catch {
-    reminder = status === "filed" && rec === "accept" ? "" : fallbackReminder(b, credit);
+    reminder = status === "filed" && rec === "accept" ? "" : fallbackReminder(b, credit, ctx.lang);
   }
   if (reminder) await db.insert(t.supplierReminders).values({ businessId: b.businessId, billId: b.id, text: reminder });
 
@@ -147,9 +147,12 @@ export async function overrideBlocked(ctx: Ctx, b: Bill, reason: string): Promis
   return true;
 }
 
-const fallbackReminder = (b: Bill, credit: number) =>
-  `Hello ${b.partyName ?? ""}, this is about your invoice ${b.invoiceNo ?? ""} dated ${dmy(b.invoiceDate)} for ${money(b.totalPaise, "en")}. ` +
-  `It does not show in our GSTR-2B yet, so we can't take the ${money(credit, "en")} tax credit. Could you please file it (or correct it) in your GSTR-1 soon? Thank you!`;
+/** Polite supplier reminder in English, plus the owner's language when it isn't English (for forwarding on WhatsApp). */
+export function fallbackReminder(b: Pick<Bill, "partyName" | "invoiceNo" | "invoiceDate" | "totalPaise">, credit: number, lang: Lang) {
+  const vars = { supplier: b.partyName ?? "", no: b.invoiceNo ?? "", date: dmy(b.invoiceDate), amount: money(b.totalPaise, "en"), credit: money(credit, "en") };
+  const en = tr("en", "supplier_reminder", vars);
+  return lang === "en" ? en : `${en}\n\n${tr(lang, "supplier_reminder", vars)}`;
+}
 
 export async function creditButton(ctx: Ctx, action: string, args: string[]): Promise<boolean> {
   const biz = ctx.business;
@@ -183,7 +186,7 @@ export async function creditButton(ctx: Ctx, action: string, args: string[]): Pr
   if (action === "blk_claim") { await ctx.setState({ step: "blocked_reason", billId: b.id }); ctx.sayKey("blocked_reason_ask", { cite: [...new Set(b.blockedFlags.map((h) => h.citation))].join("; ") }); return true; }
   if (action === "remind") {
     let r = await db.query.supplierReminders.findFirst({ where: eq(t.supplierReminders.billId, b.id), orderBy: (x, { desc }) => desc(x.createdAt) });
-    if (!r) [r] = await db.insert(t.supplierReminders).values({ businessId: biz.id, billId: b.id, text: fallbackReminder(b, creditOf(b)) }).returning();
+    if (!r) [r] = await db.insert(t.supplierReminders).values({ businessId: biz.id, billId: b.id, text: fallbackReminder(b, creditOf(b), ctx.lang) }).returning();
     ctx.sayKey("reminder_preview", { supplier: b.partyName ?? "" });
     ctx.buttons(r.text, [{ id: `rem_ok:${r.id}`, title: ctx.t("b_approve_send") }]);
     return true;

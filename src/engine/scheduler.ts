@@ -1,0 +1,33 @@
+import { eq } from "drizzle-orm";
+import { db, t } from "@/db";
+import { retryOutbox } from "./deliver";
+import { fileDueApprovals } from "./flows/returns";
+import { chargeMonth } from "./flows/account";
+import { ewayTick } from "./flows/eway";
+import { imsTick, rule37Tick } from "./flows/credit";
+import { noticeTick } from "./flows/notices";
+import { currentPeriod } from "@/gst/period";
+
+/**
+ * Every scheduled job, run every 5 minutes by /api/cron/tick. Each job is idempotent (alerts record the stage they
+ * sent) and isolated: one failing job never stops the others.
+ */
+export async function runScheduler() {
+  const out: Record<string, unknown> = {};
+  const jobs: [string, () => Promise<unknown>][] = [
+    ["outbox", retryOutbox],
+    ["filings", fileDueApprovals],
+    ["eway", () => ewayTick()],
+    ["ims", () => imsTick()],
+    ["rule37", () => rule37Tick()],
+    ["notices", () => noticeTick()],
+    ["plans", async () => {
+      const period = currentPeriod();
+      for (const b of await db.query.businesses.findMany({ where: eq(t.businesses.plan, "plus") })) await chargeMonth(b.id, period);
+    }],
+  ];
+  for (const [name, job] of jobs) {
+    try { out[name] = (await job()) ?? "ok"; } catch (e) { console.error(`scheduler ${name}`, e); out[name] = "error"; }
+  }
+  return out;
+}

@@ -313,5 +313,6 @@
   "pf_b2b_hsn_missing": "HSN code missing on business sale bill(s) {bills} (needed in Table 12).",
   "pf_rcm_check": "Check reverse charge on bill(s) {bills}.",
   "issue_second_read": "A second check read these differently: {fields}. Please check them.",
-  "ca_answer": "💬 Your accountant {name} answered your question “{question}”:\n\n{answer}"
+  "ca_answer": "💬 Your accountant {name} answered your question “{question}”:\n\n{answer}",
+  "supplier_reminder": "Hello {supplier}, this is about your invoice {no} dated {date} for {amount}. It does not show in our GSTR-2B yet, so we can't take the {credit} tax credit. Could you please file it (or correct it) in your GSTR-1 soon? Thank you!"
 }

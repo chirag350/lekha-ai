@@ -276,7 +276,7 @@ describe("notices", () => {
   it("7-day clock for DRC-01B/C, 30 days for ASMT-10; missing DRC-01C blocks GSTR-1", () => {
     const issued = "2026-12-01";
     const on = noticeClock("DRC-01C", issued, new Date("2026-12-03T04:30:00Z"));
-    expect(on).toMatchObject({ dueOn: "2026-12-08", overdue: false, daysLeft: 6, gstr1Blocked: false });
+    expect(on).toMatchObject({ dueOn: "2026-12-08", overdue: false, daysLeft: 5, gstr1Blocked: false });
     expect(noticeClock("DRC-01C", issued, new Date("2026-12-09T04:30:00Z"))).toMatchObject({ overdue: true, gstr1Blocked: true });
     expect(noticeClock("ASMT-10", issued, new Date("2026-12-09T04:30:00Z"))).toMatchObject({ dueOn: "2026-12-31", overdue: false, gstr1Blocked: false });
   });
@@ -384,5 +384,22 @@ describe("returns: credit notes, blocked credit, reverse charge, reversals", () 
     expect(g1.cdnr).toMatchObject([{ billId: "cn", note: "C", taxable: 1000_00 }]);
     expect(gstr1Heads(g1)).toEqual({ igst: 0, cgst: 810_00, sgst: 810_00, cess: 0 });
     expect(gstr1PortalJson(ME, "2026-11", g1).cdnr[0].nt[0]).toMatchObject({ ntty: "C", val: 1180 });
+  });
+});
+
+describe("dated rule library", () => {
+  it("cites every source the product relies on", async () => {
+    const { RULES } = await import("@/gst/rules-data");
+    const cited = RULES.map((r) => r.sourceName).join(" | ");
+    for (const need of [/Section 16\(2\)/, /Section 16\(4\)/, /Section 17\(5\)/, /Section 34/, /Section 50\(1\) and 50\(3\)/, /Section 129/,
+      /Rule 37/, /Rule 59\(6\)/, /Rule 88C/, /Rule 88D/, /Rule 138/, /Notification No\. 16\/2025-Central Tax/, /Circular No\. 64\/38\/2018-GST/,
+      /Invoice Management System \(from 1 Oct 2024/, /GSTN Advisory dated 17 Oct 2025/, /7 Jun 2025/, /effective 1 Jan 2025/]) {
+      expect(cited, String(need)).toMatch(need);
+    }
+  });
+  it("every rule is dated, sourced and unique", async () => {
+    const { RULES } = await import("@/gst/rules-data");
+    expect(new Set(RULES.map((r) => r.code)).size).toBe(RULES.length);
+    for (const r of RULES) { expect(r.effectiveFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/); expect(r.sourceUrl).toMatch(/^https:\/\//); expect(r.body.length).toBeGreaterThan(80); }
   });
 });

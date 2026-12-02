@@ -2,7 +2,7 @@
  * Mismatch and scrutiny notices: reply clocks and the split between lawful explanations and real excess.
  * All arithmetic here; the Notice Triage agent only writes the words.
  */
-import { addDays, endOfDayIST } from "./period";
+import { addDays, daysBetween, endOfDayIST, todayIST } from "./period";
 
 export type NoticeType = "DRC-01B" | "DRC-01C" | "ASMT-10";
 
@@ -26,7 +26,8 @@ export function noticeClock(type: NoticeType, issuedOn: string, now: Date) {
   const overdue = msLeft < 0;
   return {
     dueOn, msLeft, overdue,
-    daysLeft: overdue ? 0 : Math.ceil(msLeft / 86_400_000),
+    /** Calendar days from today (India time) to the due date; 0 on the due day itself. */
+    daysLeft: overdue ? 0 : daysBetween(todayIST(now), dueOn),
     gstr1Blocked: overdue && NOTICE_RULES[type].blocksGstr1 !== null,
   };
 }

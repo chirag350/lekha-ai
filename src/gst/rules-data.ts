@@ -26,8 +26,8 @@ export const RULES: RuleSeed[] = [
   },
   {
     code: "ITC-180-DAYS", title: "Pay your supplier within 180 days",
-    body: "If the buyer does not pay the supplier the bill value and tax within 180 days from the invoice date, the tax credit taken must be added back (reversed) with interest. It can be taken again once the payment is made.",
-    sourceName: "CGST Act 2017, Section 16(2) second proviso; CGST Rules, Rule 37", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+    body: "If the buyer does not pay the supplier the bill value and tax within 180 days from the invoice date, the tax credit taken on the unpaid part must be added back (reversed) in the return for the month after the 180 days end, with interest under Section 50(3) if the credit was used. It can be taken again once the payment is made.",
+    sourceName: "CGST Act 2017, Section 16(2) second proviso; CGST Rules 2017, Rule 37 (as amended w.e.f. 1 Oct 2022); Section 50(3)", sourceUrl: TIC, effectiveFrom: "2017-07-01",
   },
   {
     code: "ITC-SUPPLIER-NOT-PAID", title: "Supplier did not file GSTR-3B",
@@ -36,8 +36,8 @@ export const RULES: RuleSeed[] = [
   },
   {
     code: "IMS", title: "Accept or reject supplier bills on the portal (IMS)",
-    body: "The Invoice Management System (IMS) on the GST portal shows the buyer every invoice their suppliers report. For each one the buyer can Accept, Reject or keep it Pending before GSTR-2B is made. Invoices with no action are treated as accepted when GSTR-2B is generated. Rejected invoices do not give tax credit; Pending ones are carried forward. GSTN keeps issuing advisories with changes to IMS; check the latest advisory before acting.",
-    sourceName: "GSTN advisories on Invoice Management System (from 1 Oct 2024)", sourceUrl: GSTN, effectiveFrom: "2024-10-01",
+    body: "The Invoice Management System (IMS) on the GST portal shows the buyer every invoice, debit note and credit note their suppliers report. For each one the buyer can Accept, Reject or keep it Pending. GSTR-2B for a month is made on the 14th of the next month; any record with no action by then is treated as accepted (deemed accepted), even a wrong one. The buyer can still change an action after the 14th, until GSTR-3B is filed, and then have GSTR-2B made again. Rejected records give no tax credit; Pending ones are carried forward. Accepting a record does not by itself make the credit eligible (for example, blocked credit under Section 17(5) stays blocked).",
+    sourceName: "GSTN advisories on the Invoice Management System (from 1 Oct 2024; GSTR-2B on the 14th, recompute after action)", sourceUrl: GSTN, effectiveFrom: "2024-10-01",
   },
   {
     code: "BLOCKED-CREDIT", title: "Purchases that never give tax credit",
@@ -76,13 +76,13 @@ export const RULES: RuleSeed[] = [
   },
   {
     code: "EWB-VALIDITY", title: "How long an e-way bill is valid",
-    body: "For normal goods, an e-way bill is valid for 1 day for up to 200 km, and 1 more day for every further 200 km or part of it. A 'day' ends at midnight of the day after the e-way bill is made. Example: made at 10 am on 1 December for 150 km, it is valid till midnight of 2 December. The validity can be extended within 8 hours before or after it expires if goods are still moving.",
-    sourceName: "CGST Rules 2017, Rule 138(10) (w.e.f. 1 Jan 2021)", sourceUrl: EWB, effectiveFrom: "2021-01-01",
+    body: "For normal goods, an e-way bill is valid for 1 day for up to 200 km, and 1 more day for every further 200 km or part of it. For over-dimensional cargo it is 1 day for every 20 km or part of it. Validity is counted from when Part B (the vehicle number) is first entered, not from when Part A is made. A 'day' ends at midnight of the next day. Example: Part B entered at 10 am on 1 December for 150 km — valid till midnight of 2 December. If goods can't reach in time, the validity can be extended within 8 hours before or 8 hours after it ends.",
+    sourceName: "CGST Rules 2017, Rule 138(10) and its provisos (w.e.f. 1 Jan 2021)", sourceUrl: EWB, effectiveFrom: "2021-01-01",
   },
   {
     code: "EWB-PENALTY", title: "Goods caught without a valid e-way bill",
-    body: "If goods are moving without a valid e-way bill, officers can stop and hold the goods and the vehicle. To release them, the owner who comes forward must pay a penalty of 200% of the tax payable on the goods (or ₹25,000 if no tax is payable, whichever is less).",
-    sourceName: "CGST Act 2017, Section 129 (as amended w.e.f. 1 Jan 2022)", sourceUrl: TIC, effectiveFrom: "2022-01-01",
+    body: "If goods are moving without a valid e-way bill, officers can stop and hold the goods and the vehicle (Section 129). To release them: if the owner comes forward, the penalty is 200% of the tax payable on the goods (for exempt goods, 2% of the value or ₹25,000, whichever is less). If no owner comes forward, the penalty is the higher of 50% of the value of the goods or 200% of the tax payable (for exempt goods, 5% of the value or ₹25,000, whichever is less).",
+    sourceName: "CGST Act 2017, Section 129(1) (as amended w.e.f. 1 Jan 2022)", sourceUrl: TIC, effectiveFrom: "2022-01-01",
   },
   {
     code: "DUE-GSTR1", title: "GSTR-1 due date",
@@ -96,8 +96,8 @@ export const RULES: RuleSeed[] = [
   },
   {
     code: "INTEREST", title: "Interest on late tax and wrong credit",
-    body: "Tax paid late attracts interest of 18% per year on the part paid in cash, from the due date to the date of payment. Interest on wrongly taken tax credit applies only if that credit was taken and also used to pay tax, at 18% per year.",
-    sourceName: "CGST Act 2017, Section 50 (as amended by Finance Act 2022)", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+    body: "Tax paid late attracts interest of 18% per year on the part paid in cash, from the day after the due date to the date of payment (Section 50(1)). Interest on tax credit wrongly taken applies only if that credit was taken AND used to pay tax, at 18% per year, from the date it was used (Section 50(3)).",
+    sourceName: "CGST Act 2017, Section 50(1) and 50(3) (Section 50(3) as substituted by Finance Act 2022, w.e.f. 1 Jul 2017)", sourceUrl: TIC, effectiveFrom: "2017-07-01",
   },
   {
     code: "REG-THRESHOLD", title: "Who must register for GST",
@@ -144,5 +144,25 @@ export const RULES: RuleSeed[] = [
     code: "NOTICE-DRC01", title: "Show cause notice summary (DRC-01)",
     body: "DRC-01 is the summary of a show cause notice demanding tax that was not paid, short paid or wrongly refunded, or credit wrongly taken. Under Section 73 (no fraud) you can pay the tax with interest before the order to avoid most penalty. You must reply (DRC-06) within the time given in the notice, usually 30 days. Get your accountant to check it quickly.",
     sourceName: "CGST Act Sections 73 and 74; CGST Rules Rule 142", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "GSTR1-BLOCK", title: "When the portal blocks your GSTR-1 (Rule 59(6))",
+    body: "You cannot file GSTR-1 (or IFF) if: (a) you are a monthly filer and have not filed GSTR-3B for the previous month; (b) you got a DRC-01B intimation (sales tax in GSTR-1 more than in GSTR-3B) and have not paid the difference or explained it within the time allowed; or (c) you got a DRC-01C intimation (credit in GSTR-3B more than in GSTR-2B) and have not paid back or explained it within the time allowed.",
+    sourceName: "CGST Rules 2017, Rule 59(6) (clause (e) for Rule 88C w.e.f. 26 Dec 2022; clause (f) for Rule 88D w.e.f. Aug 2023)", sourceUrl: TIC, effectiveFrom: "2023-08-04",
+  },
+  {
+    code: "EWB-CLERICAL", title: "Small typing mistakes on an e-way bill",
+    body: "Goods should not be held under Section 129 for a minor mistake in the e-way bill when the rest is correct, for example: a spelling mistake in a name; an address error when the GSTIN is right; one or two wrong digits of the PIN code or of the document number; HSN wrong only at the 4-digit level (with the rate right); or one or two wrong characters in the vehicle number. For such a slip, a penalty of ₹500 under CGST and ₹500 under SGST (₹1,000 in all) may be charged under Section 125.",
+    sourceName: "CBIC Circular No. 64/38/2018-GST dated 14 Sep 2018", sourceUrl: TIC, effectiveFrom: "2018-09-14",
+  },
+  {
+    code: "GSTR3B-LOCK", title: "GSTR-3B sales tax is locked to GSTR-1 (from July 2025)",
+    body: "From the July 2025 tax period, the tax on sales that GSTR-3B fills in automatically from GSTR-1, GSTR-1A or IFF cannot be edited in GSTR-3B. If a sale was reported wrongly in GSTR-1, correct it by filing GSTR-1A before you file GSTR-3B for that month. After GSTR-3B is filed, the correction goes in a later month's GSTR-1.",
+    sourceName: "GSTN advisory dated 7 Jun 2025 on hard-locking of auto-populated liability in GSTR-3B (from the July 2025 return period)", sourceUrl: GSTN, effectiveFrom: "2025-07-01",
+  },
+  {
+    code: "EWB-TIME-LIMITS", title: "E-way bill time limits: 180-day documents and 360-day extensions",
+    body: "From 1 January 2025: (1) an e-way bill can be made only for a bill, invoice or delivery challan dated within the last 180 days — older documents are refused; (2) the validity of an e-way bill can be extended only up to 360 days from the date it was first made.",
+    sourceName: "GSTN advisory on e-way bill and e-invoice system updates (Dec 2024), effective 1 Jan 2025", sourceUrl: EWB, effectiveFrom: "2025-01-01",
   },
 ];

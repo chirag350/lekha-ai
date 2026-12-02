@@ -35,6 +35,8 @@ const schema = z.object({
   QSTASH_CURRENT_SIGNING_KEY: opt,
   QSTASH_NEXT_SIGNING_KEY: opt,
   CRON_SECRET: opt,
+  /** "on" shows the failure-recovery demo controls on /mock-portal to everyone (otherwise demo sessions only). */
+  DEMO_CONTROLS: opt,
 });
 
 export const env = schema.parse(process.env);

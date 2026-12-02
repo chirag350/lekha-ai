@@ -53,7 +53,7 @@ async function accountantsOf(businessId: string) {
     .where(eq(t.accountantLinks.businessId, businessId)).then((r) => r.map((x) => x.u));
 }
 
-export async function triageNotice(ctx: Ctx, v: Vision, filePath: string) {
+export async function triageNotice(ctx: Ctx, v: Vision, filePath: string | null) {
   const biz = ctx.business!;
   const n = v.notice!;
   const type = n.type as NoticeType;
