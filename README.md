@@ -1,0 +1,65 @@
+# Lekha.ai — your GST clerk on WhatsApp
+
+**Send any bill. The AI clerk does the paperwork.** Lekha reads a small business's bills (photo, PDF or voice note), protects its tax credit, gets e-way bills ready and drafts the monthly GST return (GSTR-1 + GSTR-3B) for a person to approve. English, हिन्दी and ಕನ್ನಡ. WhatsApp-first: everything works from WhatsApp alone; Telegram and the web app share the same account and data.
+
+Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
+
+## What it does
+| Feature | Where | Notes |
+|---|---|---|
+| Read any bill | WhatsApp, Telegram, web | Gemini vision reads, the Lyzr **Intake** agent cleans up. Unclear fields are asked, never guessed. |
+| Bill checks | all | Real GSTIN checksum, CGST/SGST vs IGST, totals, GST 2.0 rates (22 Sep 2025), duplicates, wrong buyer GSTIN, 30-Nov credit deadline. |
+| Credit Guard | all | Tax credit per bill, supplier filing status from a real **GSTR-2B upload** (never guessed), accept/reject/wait advice (IMS), a polite supplier reminder the owner approves and forwards. |
+| Truck Shield | all | Sales > ₹50,000 → e-way bill draft, driver adds the vehicle number on a one-field link, Rule 138(10) validity, expiry alert. Generation is **simulated** and labelled. |
+| Monthly return | all | GSTR-3B + GSTR-1 built by tested code (s.49 / Rule 88A set-off), every number links to its bills, PDF + portal-format GSTR-1 JSON, approve with a 4-digit PIN. Filing is **simulated**. |
+| Make a sale bill | all | "Sold 40 bags cement to Ravi for ₹62,000 plus GST" (typed or spoken) → GST tax invoice PDF. |
+| Ask GST questions | all | Lyzr **GST Rules** agent answers only from a dated, sourced rule library (26 rules), or says "not sure". |
+| Notice help | all + CA console | DRC-01B / DRC-01C / ASMT-10 → **Notice Triage** agent: 7-day (or 30-day) countdown, Rule 59(6) warning, lawful explanations found in the books vs DRC-03 amount, Part B / ASMT-11 draft the accountant signs. Other notices: what it is, 3 steps, deadline, with sources. |
+| Voice | WhatsApp, Telegram, web | Sarvam speech-to-text (saaras:v4) in, Bulbul voice replies out. |
+| Accountants | WhatsApp + console | Client list, bulk approve (owner gets 24 h to stop), referral link + QR, **commission ledger**: ₹200 on a referred business's first approved return + 20% of its Plus plan for 12 months. Payouts simulated. |
+| Your data | all | Plain consent, `delete` erases everything, `export` sends a ZIP. |
+
+## Architecture
+```
+WhatsApp (Meta Cloud API) ─┐
+Telegram (grammY Api)  ────┼─► webhooks ─► queue (QStash, or in-process `after`) ─► engine ─► Lyzr agents (Gemini fallback)
+Web chat + dashboard  ─────┘                                                        │
+                                Postgres (Drizzle, pgvector) · Supabase Storage · outbox + retries · audit log
+```
+- `src/engine/` — one conversation engine for every channel (`flows/*`: onboarding, bills, credit, eway, returns, ask, g2b, sale, account).
+- `src/channels/` — WhatsApp / Telegram adapters (buttons, lists, links, documents, voice).
+- `src/agents/` — seven Lyzr agents defined once in `defs.ts` (Router, Intake, Credit Guard, Truck Shield, Return, GST Rules, Notice Triage); `pnpm lyzr:setup` creates them in Lyzr Studio. If an agent isn't configured or Lyzr fails, the same instructions run on Gemini.
+- `src/gst/` — pure, tested tax logic (`pnpm test`): IMS, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight.
+- `src/portal/` — the one swappable connector to the (simulated) GST portal; everything from it carries the **SIMULATED MOCK GST PORTAL** badge.
+- Decisions: `GLOSSARY.md`, `docs/adr/`, `DESIGN.md`, `PRODUCT.md`.
+
+## Run it
+```bash
+pnpm install
+cp .env.example .env.local        # fill in keys (see below)
+pnpm db:push                       # create tables (Postgres with pgvector) + append-only audit_log trigger
+pnpm rules:seed                    # GST rule library (+ embeddings when GEMINI_API_KEY is set)
+pnpm db:seed                       # labelled demo businesses + sample bills
+pnpm lyzr:setup                    # create the 7 Lyzr agents, writes their IDs to .env.local
+pnpm dev                           # http://localhost:3000
+pnpm webhooks                      # register Telegram webhook, print WhatsApp webhook settings
+pnpm cron:schedule                 # QStash: run /api/cron/tick every 5 minutes (needs a public APP_URL)
+```
+Keys: `GEMINI_API_KEY`, `LYZR_API_KEY` (+ `LYZR_PROVIDER_ID`/`LYZR_MODEL`/`LYZR_CREDENTIAL_ID` matching your Lyzr account), `SARVAM_API_KEY`, `DATABASE_URL` (Supabase), `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (bill files; without them files go to `./storage`), WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_DISPLAY_NUMBER`), Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`), optional QStash, `CRON_SECRET`, `APP_URL`.
+
+For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http://localhost:3000`) and set `APP_URL` to that URL.
+
+## Judge walkthrough (2 minutes)
+1. Open `/` and tap **ಕನ್ನ** or **हिं**: the whole page and the live phone change language.
+2. **Try it right here**: send a sample bill; Lekha reads it, asks what it can't see, checks it.
+3. Open **See the demo** (`/demo`): *Demo: Manjunath Hardware*, 20 sample bills with 6 planted mistakes (IGST on a same-state bill, a duplicate, a bill for another GSTIN, totals that don't add up, a 12% rate after GST 2.0, a big sale with no e-way bill).
+4. **Return** → approve with demo PIN `1234` → simulated reference. **Trucks** → copy the driver's link, open it on a phone.
+5. `/demo?as=accountant` → clients, approve, **Earnings** (commission ledger).
+6. `/mock-portal` shows everything the government side did, all marked SIMULATED.
+
+## Honesty rules (see `docs/adr/0001-no-invented-data.md`)
+Real bills are processed for real. A supplier's filing status comes only from a GSTR-2B upload, a person's mark, or the labelled demo data — otherwise it says "not checked yet". E-way bill numbers and filing receipts come from the mock portal and are labelled SIMULATED everywhere.
+
+## Notes
+- The free Meta test number can only message 5 registered numbers; the Telegram bot and the in-page chat are open to anyone.
+- Proactive WhatsApp messages outside the 24-hour window need approved templates; Lekha retries through the outbox and switches to Telegram when it can.

@@ -1,0 +1,148 @@
+/**
+ * The dated GST rule library. The Rules agent may answer ONLY from these entries.
+ * Each entry states its legal source and the date from which it applies.
+ */
+const TIC = "https://taxinformation.cbic.gov.in/";
+const GSTN = "https://www.gst.gov.in/newsandupdates";
+const EWB = "https://docs.ewaybillgst.gov.in/";
+
+export type RuleSeed = { code: string; title: string; body: string; sourceName: string; sourceUrl: string; effectiveFrom: string; effectiveTo?: string };
+
+export const RULES: RuleSeed[] = [
+  {
+    code: "ITC-CONDITIONS", title: "When you can take tax credit (input tax credit)",
+    body: "A registered buyer can take credit of GST paid on purchases used for business only if all of these are true: (a) the buyer has the tax invoice or debit note; (b) the supplier has reported that invoice in their GSTR-1 and it appears in the buyer's GSTR-2B; (c) the goods or services have been received; (d) the supplier has actually paid the tax to the government (by filing GSTR-3B); and (e) the buyer has filed their own return.",
+    sourceName: "CGST Act 2017, Section 16(2) (clause (aa) from 1 Jan 2022)", sourceUrl: TIC, effectiveFrom: "2022-01-01",
+  },
+  {
+    code: "ITC-2B-ONLY", title: "Credit only for bills that appear in GSTR-2B",
+    body: "Tax credit can be claimed only for invoices and debit notes that the supplier has filed and that appear in the buyer's auto-generated GSTR-2B for the period. A bill that is not in GSTR-2B cannot be claimed in that month, even if the buyer has paid for it. It can be claimed later in the month it appears, within the time limit.",
+    sourceName: "CGST Rules 2017, Rule 36(4) (as amended w.e.f. 1 Jan 2022)", sourceUrl: TIC, effectiveFrom: "2022-01-01",
+  },
+  {
+    code: "ITC-TIME-LIMIT", title: "Last date to claim tax credit",
+    body: "Tax credit on an invoice must be claimed by 30 November after the end of the financial year to which the invoice belongs, or the date of filing the annual return, whichever is earlier. Example: for a bill dated anywhere from April 2025 to March 2026, the last date is 30 November 2026. After that the credit is lost.",
+    sourceName: "CGST Act 2017, Section 16(4) (amended by Finance Act 2022, w.e.f. 1 Oct 2022)", sourceUrl: TIC, effectiveFrom: "2022-10-01",
+  },
+  {
+    code: "ITC-180-DAYS", title: "Pay your supplier within 180 days",
+    body: "If the buyer does not pay the supplier the bill value and tax within 180 days from the invoice date, the tax credit taken must be added back (reversed) with interest. It can be taken again once the payment is made.",
+    sourceName: "CGST Act 2017, Section 16(2) second proviso; CGST Rules, Rule 37", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "ITC-SUPPLIER-NOT-PAID", title: "Supplier did not file GSTR-3B",
+    body: "If a supplier has reported an invoice in GSTR-1 but has not filed GSTR-3B (and paid the tax) for that period by 30 September of the next financial year, the buyer must reverse the credit taken on that invoice by 30 November. The credit can be taken again after the supplier files and pays.",
+    sourceName: "CGST Rules 2017, Rule 37A (w.e.f. 1 Oct 2022)", sourceUrl: TIC, effectiveFrom: "2022-10-01",
+  },
+  {
+    code: "IMS", title: "Accept or reject supplier bills on the portal (IMS)",
+    body: "The Invoice Management System (IMS) on the GST portal shows the buyer every invoice their suppliers report. For each one the buyer can Accept, Reject or keep it Pending before GSTR-2B is made. Invoices with no action are treated as accepted when GSTR-2B is generated. Rejected invoices do not give tax credit; Pending ones are carried forward. GSTN keeps issuing advisories with changes to IMS; check the latest advisory before acting.",
+    sourceName: "GSTN advisories on Invoice Management System (from 1 Oct 2024)", sourceUrl: GSTN, effectiveFrom: "2024-10-01",
+  },
+  {
+    code: "BLOCKED-CREDIT", title: "Purchases that never give tax credit",
+    body: "No tax credit is allowed on: motor vehicles for carrying people with up to 13 seats (with some business exceptions); food and drinks, outdoor catering, beauty treatment, health services (unless required by law or used to supply the same service); club or gym memberships; travel benefits for employees on holiday; works contracts or goods/services for building immovable property (except plant and machinery); goods lost, stolen, destroyed, written off or given as free samples or gifts; and anything for personal use.",
+    sourceName: "CGST Act 2017, Section 17(5)", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "CREDIT-ORDER", title: "Order in which tax credit is used",
+    body: "IGST credit must be used first, against IGST, and then against CGST and SGST in any order. CGST credit can pay CGST and then IGST, but never SGST. SGST credit can pay SGST and then IGST, but never CGST. Only the IGST credit must be fully used before CGST or SGST credit is used.",
+    sourceName: "CGST Act 2017, Sections 49(5) and 49A; CGST Rules, Rule 88A (w.e.f. 29 Mar 2019)", sourceUrl: TIC, effectiveFrom: "2019-03-29",
+  },
+  {
+    code: "IGST-OR-CGST", title: "CGST+SGST or IGST?",
+    body: "When the supplier and the place of supply are in the same State, the bill must charge CGST and SGST (half each). When they are in different States, the bill must charge IGST. If the wrong type of tax is charged, the supplier must pay the correct tax and claim a refund of the wrong one; the buyer should ask for a corrected invoice before taking credit.",
+    sourceName: "IGST Act 2017, Sections 7 and 8; CGST Act Section 77", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "INVOICE-CONTENTS", title: "What a GST bill (tax invoice) must show",
+    body: "A tax invoice must show: supplier's name, address and GSTIN; a unique serial number of up to 16 characters for the financial year; date; buyer's name, address and GSTIN (if registered); HSN code of goods or SAC of services; description; quantity and unit; total and taxable value; GST rate and amount of tax (CGST, SGST or IGST); place of supply with State name if inter-State; and the signature of the supplier.",
+    sourceName: "CGST Act Section 31; CGST Rules, Rule 46", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "HSN-DIGITS", title: "How many HSN digits on a bill",
+    body: "Businesses with turnover up to ₹5 crore in the previous year must show at least 4-digit HSN codes on bills to registered buyers (B2B). Businesses above ₹5 crore must show 6-digit HSN codes on all bills.",
+    sourceName: "Notification 78/2020-Central Tax (w.e.f. 1 Apr 2021)", sourceUrl: TIC, effectiveFrom: "2021-04-01",
+  },
+  {
+    code: "GST-RATES-2025", title: "GST rates after September 2025",
+    body: "From 22 September 2025 most goods and services moved to two main GST rates: 5% and 18%. A special 40% rate applies to a short list of luxury and sin goods. The old 12% and 28% rates were removed for most items. Bills dated before 22 September 2025 use the old rates. Check the rate schedule for an item's exact HSN before billing.",
+    sourceName: "Notification 9/2025-Central Tax (Rate), 17 Sep 2025 (w.e.f. 22 Sep 2025)", sourceUrl: "https://cbic-gst.gov.in/gst-goods-services-rates.html", effectiveFrom: "2025-09-22",
+  },
+  {
+    code: "EWB-NEED", title: "When you need an e-way bill",
+    body: "An e-way bill must be made before goods move when the value of the consignment (including tax) is more than ₹50,000. The supplier, buyer or transporter can make it. Part A has bill details; Part B has the vehicle number. Part B is not needed when goods move up to 50 km within the same State from the business to the transporter, or from the transporter to the buyer.",
+    sourceName: "CGST Rules 2017, Rule 138 (Part B limit 50 km w.e.f. 1 Jan 2021)", sourceUrl: EWB, effectiveFrom: "2021-01-01",
+  },
+  {
+    code: "EWB-VALIDITY", title: "How long an e-way bill is valid",
+    body: "For normal goods, an e-way bill is valid for 1 day for up to 200 km, and 1 more day for every further 200 km or part of it. A 'day' ends at midnight of the day after the e-way bill is made. Example: made at 10 am on 1 December for 150 km, it is valid till midnight of 2 December. The validity can be extended within 8 hours before or after it expires if goods are still moving.",
+    sourceName: "CGST Rules 2017, Rule 138(10) (w.e.f. 1 Jan 2021)", sourceUrl: EWB, effectiveFrom: "2021-01-01",
+  },
+  {
+    code: "EWB-PENALTY", title: "Goods caught without a valid e-way bill",
+    body: "If goods are moving without a valid e-way bill, officers can stop and hold the goods and the vehicle. To release them, the owner who comes forward must pay a penalty of 200% of the tax payable on the goods (or ₹25,000 if no tax is payable, whichever is less).",
+    sourceName: "CGST Act 2017, Section 129 (as amended w.e.f. 1 Jan 2022)", sourceUrl: TIC, effectiveFrom: "2022-01-01",
+  },
+  {
+    code: "DUE-GSTR1", title: "GSTR-1 due date",
+    body: "Monthly filers must file GSTR-1 (details of all sales) by the 11th of the next month. Example: November sales are due by 11 December.",
+    sourceName: "CGST Rules 2017, Rule 59", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "DUE-GSTR3B", title: "GSTR-3B due date and late fee",
+    body: "Monthly filers must file GSTR-3B (summary and tax payment) by the 20th of the next month. Late fee is ₹50 per day (₹20 per day for a nil return), split equally between CGST and SGST, subject to caps that depend on turnover. Tax paid late also attracts interest.",
+    sourceName: "CGST Rules Rule 61; CGST Act Section 47; Notification 19/2021-Central Tax", sourceUrl: TIC, effectiveFrom: "2021-06-01",
+  },
+  {
+    code: "INTEREST", title: "Interest on late tax and wrong credit",
+    body: "Tax paid late attracts interest of 18% per year on the part paid in cash, from the due date to the date of payment. Interest on wrongly taken tax credit applies only if that credit was taken and also used to pay tax, at 18% per year.",
+    sourceName: "CGST Act 2017, Section 50 (as amended by Finance Act 2022)", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "REG-THRESHOLD", title: "Who must register for GST",
+    body: "A business supplying only goods must register when its yearly turnover crosses ₹40 lakh (₹20 lakh in some special category States). A business supplying services must register above ₹20 lakh (₹10 lakh in special category States). Some businesses, such as those selling across States or through e-commerce operators, must register regardless of turnover.",
+    sourceName: "CGST Act Sections 22 and 24; Notification 10/2019-Central Tax", sourceUrl: TIC, effectiveFrom: "2019-04-01",
+  },
+  {
+    code: "COMPOSITION", title: "Composition scheme in short",
+    body: "Small businesses with yearly turnover up to ₹1.5 crore (₹75 lakh in special category States) can opt for the composition scheme and pay tax at a low fixed rate. They cannot collect GST from customers, cannot claim tax credit, and issue a 'bill of supply' instead of a tax invoice. They pay quarterly (CMP-08) and file one yearly return (GSTR-4).",
+    sourceName: "CGST Act 2017, Section 10", sourceUrl: TIC, effectiveFrom: "2019-04-01",
+  },
+  {
+    code: "E-INVOICE", title: "Who must make e-invoices",
+    body: "Businesses with aggregate turnover above ₹5 crore in any year since 2017-18 must generate e-invoices (with an IRN from the Invoice Registration Portal) for bills to registered businesses.",
+    sourceName: "Notification 17/2022-Central Tax (w.e.f. 1 Aug 2022)", sourceUrl: TIC, effectiveFrom: "2022-08-01",
+  },
+  {
+    code: "CREDIT-NOTE", title: "Credit notes for returns and discounts",
+    body: "When goods are returned or the price is reduced after the bill, the supplier issues a credit note. It must be issued by 30 November after the end of the financial year of the original bill. The supplier's tax goes down and the buyer must reduce their tax credit by the same amount.",
+    sourceName: "CGST Act 2017, Section 34", sourceUrl: TIC, effectiveFrom: "2022-10-01",
+  },
+  {
+    code: "IMS-CREDIT-NOTE", title: "Supplier credit notes in IMS: one-period Pending limit and credit reversal",
+    body: "From the October 2025 tax period, a credit note from a supplier can be kept Pending in IMS for only one tax period; after that it is treated as accepted. When accepting a credit note, the buyer declares how much tax credit they reverse: all of it, part of it (only up to the credit they actually claimed), or none if they never claimed it. The supplier can reduce their tax only to the extent the buyer has reversed the credit, so rejecting a credit note keeps the supplier's tax liability as it was.",
+    sourceName: "CGST Act 2017, Section 34(2) proviso (commenced by Notification No. 16/2025-Central Tax dated 17 Sep 2025, w.e.f. 1 Oct 2025); GSTN Advisory dated 17 Oct 2025 on IMS credit notes",
+    sourceUrl: GSTN, effectiveFrom: "2025-10-01",
+  },
+  {
+    code: "NOTICE-ASMT10", title: "Scrutiny notice (ASMT-10)",
+    body: "An ASMT-10 notice means the officer found differences while checking your returns. You must reply in form ASMT-11 within 30 days (or the time given in the notice), either accepting and paying the difference with interest, or explaining why your return is correct. If you don't reply, the officer can start a demand under Section 73 or 74.",
+    sourceName: "CGST Act Section 61; CGST Rules, Rule 99", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+  {
+    code: "NOTICE-DRC01B", title: "Sales mismatch notice (DRC-01B)",
+    body: "A DRC-01B intimation is sent when the tax on sales in your GSTR-1 is more than the tax you paid in GSTR-3B. Within 7 days you must either pay the difference (in DRC-03) or explain the difference in Part B of DRC-01B on the portal. Until you reply, you may not be able to file the next GSTR-1.",
+    sourceName: "CGST Rules 2017, Rule 88C (w.e.f. Dec 2022)", sourceUrl: TIC, effectiveFrom: "2022-12-26",
+  },
+  {
+    code: "NOTICE-DRC01C", title: "Tax credit mismatch notice (DRC-01C)",
+    body: "A DRC-01C intimation is sent when the tax credit you claimed in GSTR-3B is more than the credit shown in your GSTR-2B beyond a set limit. Within 7 days you must either pay back the extra credit with interest (in DRC-03) or explain the difference in Part B of DRC-01C. Until you reply, you may not be able to file the next GSTR-1.",
+    sourceName: "CGST Rules 2017, Rule 88D (w.e.f. Aug 2023)", sourceUrl: TIC, effectiveFrom: "2023-08-04",
+  },
+  {
+    code: "NOTICE-DRC01", title: "Show cause notice summary (DRC-01)",
+    body: "DRC-01 is the summary of a show cause notice demanding tax that was not paid, short paid or wrongly refunded, or credit wrongly taken. Under Section 73 (no fraud) you can pay the tax with interest before the order to avoid most penalty. You must reply (DRC-06) within the time given in the notice, usually 30 days. Get your accountant to check it quickly.",
+    sourceName: "CGST Act Sections 73 and 74; CGST Rules Rule 142", sourceUrl: TIC, effectiveFrom: "2017-07-01",
+  },
+];

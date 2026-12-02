@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Search } from "lucide-react";
+import { requireOwner } from "@/lib/guard";
+import { billsFor } from "@/lib/queries";
+import { searchBills } from "@/lib/billsearch";
+import { BillList } from "@/components/app/BillList";
+import { Panel, PageTitle } from "@/components/app/ui";
+import { DropZone } from "@/components/app/DropZone";
+
+export default async function Bills({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
+  const { business } = await requireOwner();
+  const t = await getTranslations("app");
+  const { f = "all", q = "" } = await searchParams;
+  let rows = await billsFor(business.id);
+  if (f === "purchase" || f === "sale") rows = rows.filter((r) => r.b.kind === f);
+  if (f === "problems") rows = rows.filter((r) => r.b.issues.length || r.b.status !== "confirmed");
+  const needle = q.trim();
+  if (needle) {
+    // Semantic search first ("cement from Ravi", "last month's diesel"), plain text match as a backup.
+    const hits = await searchBills(business.id, needle, 50);
+    const order = new Map(hits.map((h, i) => [h.id, i]));
+    const text = needle.toLowerCase();
+    rows = rows.filter((r) => order.has(r.b.id) || `${r.b.partyName} ${r.b.invoiceNo} ${r.b.partyGstin}`.toLowerCase().includes(text))
+      .sort((a, b) => (order.get(a.b.id) ?? 999) - (order.get(b.b.id) ?? 999));
+  }
+  const filters = ["all", "purchase", "sale", "problems"] as const;
+  return (
+    <>
+      <PageTitle title={t("bills")} />
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <nav className="flex gap-1 overflow-x-auto rounded-full bg-paper-2 p-1 ring-1 ring-line" aria-label={t("bills")}>
+          {filters.map((k) => (
+            <Link key={k} href={`/app/bills?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={f === k ? "page" : undefined}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-[0.92rem] font-medium ${f === k ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"}`}>{t(`filter_${k}`)}</Link>
+          ))}
+        </nav>
+        <form className="relative flex-1 sm:max-w-sm">
+          <input type="hidden" name="f" value={f} />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+          <input name="q" defaultValue={q} placeholder={t("search")} aria-label={t("search")} className="h-11 w-full rounded-full bg-sheet pl-10 pr-4 ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
+        </form>
+      </div>
+      <Panel><BillList rows={rows} /></Panel>
+      <div className="mt-6"><DropZone /></div>
+    </>
+  );
+}

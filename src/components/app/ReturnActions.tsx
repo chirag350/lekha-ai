@@ -1,0 +1,36 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Send } from "lucide-react";
+import { rcmSet, fileGstr1Action } from "@/app/app/actions";
+import { btn } from "./ui";
+
+export function RcmButtons({ billId }: { billId: string }) {
+  const t = useTranslations("app");
+  const [pending, start] = useTransition();
+  return (
+    <span className="inline-flex gap-1.5">
+      <button className={`${btn.ghost} px-3 py-1 text-[0.85rem]`} disabled={pending} onClick={() => start(async () => { await rcmSet(billId, true); toast.success("✓"); })}>{t("rcm_yes")}</button>
+      <button className={`${btn.ghost} px-3 py-1 text-[0.85rem]`} disabled={pending} onClick={() => start(async () => { await rcmSet(billId, false); toast.success("✓"); })}>{t("rcm_no")}</button>
+    </span>
+  );
+}
+
+/** File GSTR-1 only (by the 11th), with the owner's PIN. */
+export function Gstr1Box({ period }: { period: string }) {
+  const t = useTranslations("app");
+  const [pin, setPin] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); start(async () => {
+      const r = await fileGstr1Action(period, pin);
+      if ("ok" in r) toast.success(`${t("gstr1_done")} · ${r.ref ?? ""}`); else toast.error(t(r.error === "pin" ? "wrong_pin" : "portal_down"));
+      setPin("");
+    }); }}>
+      <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" type="password" autoComplete="one-time-code"
+        aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-full bg-paper px-4 text-center tracking-[0.3em] ring-1 ring-line" />
+      <button className={`${btn.ghost} flex-1`} disabled={pending || pin.length !== 4}><Send className="size-4" />{t("file_gstr1")}</button>
+    </form>
+  );
+}

@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+/* The modern bahi-khata: ledger paper, ink-indigo, red cloth, turmeric, rubber stamps. */
+:root {
+  --paper: #f6f1e6;
+  --paper-2: #efe8d8;
+  --sheet: #fffdf7;
+  --rule: rgb(52 92 168 / 0.14);
+  --rule-strong: rgb(52 92 168 / 0.26);
+  --margin: #c8372d;
+  --ink: #1b2045;
+  --ink-2: #474b69;
+  --ink-3: #6e7088;
+  --cloth: #a3201b;
+  --cloth-deep: #7c1511;
+  --cloth-ink: #fbe9e3;
+  --gold: #e2b04a;
+  --turmeric: #e9a21a;
+  --turmeric-soft: #f8e2a6;
+  --leaf: #1e7a47;
+  --leaf-soft: #dcefe1;
+  --risk: #b3261e;
+  --risk-soft: #f8dfdb;
+  --royal: #2c4f9e;
+  --violet: #6b3fa0;
+  --wa: #128c4a;
+  --wa-deep: #0d6b47;
+  --wa-wall: #ece3d6;
+  --wa-out: #dcf7d0;
+  --line: #ddd3bf;
+  --shadow: 0 1px 2px rgb(27 32 69 / 0.06), 0 8px 24px -8px rgb(27 32 69 / 0.18);
+  --shadow-lg: 0 2px 4px rgb(27 32 69 / 0.06), 0 30px 60px -20px rgb(27 32 69 / 0.35);
+  --radius: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-enter: 240ms;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-cloth: var(--cloth);
+  --color-cloth-deep: var(--cloth-deep);
+  --color-cloth-ink: var(--cloth-ink);
+  --color-gold: var(--gold);
+  --color-turmeric: var(--turmeric);
+  --color-turmeric-soft: var(--turmeric-soft);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-royal: var(--royal);
+  --color-violet: var(--violet);
+  --color-wa: var(--wa);
+  --color-wa-deep: var(--wa-deep);
+  --color-line: var(--line);
+  --color-margin: var(--margin);
+  --font-sans: var(--f-latin), var(--f-deva), var(--f-kann), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: var(--radius);
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Devanagari and Kannada need more line height and a touch more size to read as easily as Latin. */
+html[data-lang="hi"] body, html[data-lang="kn"] body { line-height: 1.7; }
+html[data-lang="kn"] .display, html[data-lang="hi"] .display { line-height: 1.18; letter-spacing: 0; }
+
+::selection { background: var(--turmeric-soft); color: var(--ink); }
+:focus-visible { outline: 2.5px solid var(--royal); outline-offset: 3px; border-radius: 6px; }
+a { text-underline-offset: 0.2em; text-decoration-thickness: 1.5px; }
+* { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+input, textarea, select { caret-color: var(--cloth); font-size: max(16px, 1em); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+.display { font-stretch: 110%; font-weight: 560; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; }
+.headline { font-stretch: 104%; font-weight: 520; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+/* Column heads on ledger sheets: sentence case, quiet, like a printed account book. */
+.colhead { font-size: 0.875rem; font-weight: 500; color: var(--ink-3); }
+.condensed { font-stretch: 88%; }
+p { text-wrap: pretty; }
+
+/* Ledger paper: faint blue rules and a red double margin, as on a real account book. */
+.ledger {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, transparent calc(var(--margin-x, 2.25rem) - 1px), var(--margin) calc(var(--margin-x, 2.25rem) - 1px), var(--margin) var(--margin-x, 2.25rem), transparent var(--margin-x, 2.25rem), transparent calc(var(--margin-x, 2.25rem) + 3px), var(--margin) calc(var(--margin-x, 2.25rem) + 3px), var(--margin) calc(var(--margin-x, 2.25rem) + 4px), transparent calc(var(--margin-x, 2.25rem) + 4px)),
+    linear-gradient(to bottom, transparent calc(2rem - 1px), var(--rule) calc(2rem - 1px));
+  background-size: 100% 100%, 100% 2rem;
+}
+.ledger-soft { background-color: var(--paper); background-image: linear-gradient(to bottom, transparent calc(2rem - 1px), var(--rule) calc(2rem - 1px)); background-size: 100% 2rem; }
+
+/* Bahi-khata red cloth with a gold running stitch. */
+.cloth { background: var(--cloth); color: var(--cloth-ink); position: relative; }
+.stitch { border: 1.5px dashed color-mix(in srgb, var(--gold) 70%, transparent); }
+
+/* Rubber stamp impression. */
+.stamp {
+  display: inline-flex; align-items: center; gap: 0.4em;
+  font-weight: 800; font-stretch: 92%; text-transform: uppercase; letter-spacing: 0.06em;
+  border: 2.5px solid currentColor; border-radius: 8px; padding: 0.22em 0.6em 0.16em;
+  box-shadow: inset 0 0 0 1.5px var(--sheet), inset 0 0 0 3px currentColor;
+  mix-blend-mode: multiply; opacity: 0.9; white-space: nowrap;
+}
+
+/* Perforated tear-off edge for permits and slips. */
+.perforated { position: relative; }
+.perforated::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px;
+  background: radial-gradient(circle at 6px 6px, var(--paper) 4.5px, transparent 5px) 0 0 / 14px 12px repeat-x;
+}
+
+.lk-toast { font-family: var(--font-sans) !important; border-radius: 12px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Fewer and gentler, not zero: loops stop, position changes become fades (see .press/.enter/.stamp-thump). */
+  .animate-spin, .animate-pulse { animation-iteration-count: 1; }
+}
+
+html, body { overflow-x: clip; }
+
+
+/* ---- Motion ---------------------------------------------------------------
+   One curve family (--ease-out). Press feedback on every button, a soft entry for
+   things that appear, and the stamp thump for the rare moment something is filed. */
+
+/* Press: the button heard you. Transition (not keyframes) so rapid taps retarget. */
+.press { transition: transform var(--dur-press) var(--ease-out), background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.press:active:not(:disabled) { transform: scale(0.97); }
+
+/* Enter: elements that mount fade and rise 4px. @starting-style needs no JS and can be interrupted. */
+.enter {
+  transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 30ms);
+  @starting-style { opacity: 0; transform: translateY(4px); }
+}
+
+/* Stamp thump: once, when a return is filed or approved. Comes down fast, stops dead, no bounce. */
+@keyframes stamp-thump {
+  from { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+  60% { opacity: 1; }
+  to { opacity: 0.9; transform: scale(1) rotate(var(--tilt, -4deg)); }
+}
+.stamp-thump { animation: stamp-thump 320ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active:not(:disabled) { transform: none; }
+  .enter { @starting-style { opacity: 0; transform: none; } }
+  .stamp-thump { animation-name: fade-in; }
+}
+@keyframes fade-in { from { opacity: 0; } }

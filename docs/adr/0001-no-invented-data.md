@@ -1,0 +1,3 @@
+# Never invent data; label anything simulated
+
+Lekha.ai processes every real Bill for real and never makes up facts it cannot know. A new Supplier is created only from what is printed on the Bill (with a real offline GSTIN checksum check), and its Filing Status stays "not checked yet" until a GSTR-2B upload or a person sets it. We chose this over a deterministic fake status that would have made every demo bill look "checked", because judges and real Owners must be able to trust every number. Government-only outputs (E-way Bill numbers, filing receipts) come from the mock portal and are marked SIMULATED wherever they appear. Sample data lives only in a labelled Demo Business.

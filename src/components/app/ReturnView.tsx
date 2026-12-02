@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Download, FileJson } from "lucide-react";
+import { db, t as T } from "@/db";
+import type { Lang } from "@/db/schema";
+import { buildReturn, type GstReturn } from "@/engine/flows/returns";
+import { buildGstr3b } from "@/gst/returns";
+import { formatINR } from "@/gst/money";
+import { monthName, tr } from "@/engine/i18n";
+import type { PreflightIssue } from "@/gst/preflight";
+import { Panel, PageTitle } from "./ui";
+import { Stamp, SimBadge } from "@/components/brand";
+import { RcmButtons, Gstr1Box } from "./ReturnActions";
+import { dmy } from "./BillList";
+import { ApproveBox } from "./ApproveBox";
+
+/** True for a few seconds after filing or approval, so the status stamp lands once. */
+function justStamped(r: GstReturn) {
+  const at = r.filedAt ?? r.approvedAt;
+  return !!at && Date.now() - at.getTime() < 20_000;
+}
+
+type Data = { gstr3b: ReturnType<typeof buildGstr3b>; dueDate: string; preflight?: PreflightIssue[]; locked?: boolean; gstr1a?: { billId: string; at: string }[];
+  bills: Record<string, { no: string | null; party: string | null; total: number; kind: string }> };
+
+export async function ReturnView({ business, period, mode, base }: { business: { id: string; gstin: string | null; isDemo: boolean }; period: string; mode: "owner" | "accountant"; base: string }) {
+  const t = await getTranslations("app");
+  const lang = (await getLocale()) as Lang;
+  const R = (p: number) => formatINR(p, lang);
+  const RP = (p: number) => formatINR(p, lang, { paise: true });
+  const r: GstReturn | null = await buildReturn(business.id, period);
+  const periods = (await db.selectDistinct({ p: T.bills.period }).from(T.bills)
+    .where(and(eq(T.bills.businessId, business.id), eq(T.bills.status, "confirmed"), isNotNull(T.bills.period))).orderBy(sql`1 desc`)).map((x) => x.p!).slice(0, 12);
+  const month = monthName(period, lang);
+  const picker = (
+    <nav className="flex gap-1 overflow-x-auto rounded-full bg-paper-2 p-1 ring-1 ring-line" aria-label={t("period")}>
+      {(periods.includes(period) ? periods : [period, ...periods]).map((p) => (
+        <Link key={p} href={`${base}/${p}`} aria-current={p === period ? "page" : undefined} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9rem] font-medium ${p === period ? "bg-ink text-paper" : "text-ink-2"}`}>{monthName(p, lang)}</Link>
+      ))}
+    </nav>
+  );
+  if (!r) return (<><PageTitle title={t("return_title", { month })} right={picker} /><Panel><p className="px-5 py-10 text-center text-ink-2">{t("no_return", { month })}</p></Panel></>);
+  const d = r.data as unknown as Data;
+  const g = d.gstr3b;
+  const sumT = (l: { igst: number; cgst: number; sgst: number; cess: number }) => l.igst + l.cgst + l.sgst + l.cess;
+  const lines = [
+    { k: "r_sales", line: g.outward, amount: g.outward.taxable, sub: `${t("tax")} ${R(sumT(g.outward))}` },
+    { k: "r_itc", line: g.itcAvailable, amount: sumT(g.itcAvailable), tone: "text-leaf" },
+    { k: "r_waiting", line: g.itcWaiting, amount: sumT(g.itcWaiting), tone: "text-risk" },
+    { k: "r_rejected", line: g.itcRejected, amount: sumT(g.itcRejected), tone: "text-ink-3" },
+    ...(g.itcBlocked?.billIds.length ? [{ k: "r_blocked", line: g.itcBlocked, amount: sumT(g.itcBlocked), tone: "text-risk" }] : []),
+    ...(g.itcReversed?.billIds.length ? [{ k: "r_reversed", line: g.itcReversed, amount: sumT(g.itcReversed), tone: "text-risk" }] : []),
+    ...(g.rcm?.billIds.length ? [{ k: "r_rcm", line: g.rcm, amount: sumT(g.rcm), tone: "" }] : []),
+  ] as const;
+  const pf = d.preflight ?? [];
+  const nos = (ids: string[]) => ids.map((id) => d.bills[id]?.no ?? "?").slice(0, 5).join(", ");
+  const pfText = (i: PreflightIssue) => tr(lang, `pf_${i.code}` as Parameters<typeof tr>[1],
+    { bills: nos(i.billIds), ...Object.fromEntries(Object.entries(i.params ?? {}).map(([k, v]) => [k, typeof v === "number" ? R(v) : v])) });
+  return (
+    <>
+      <PageTitle title={t("return_title", { month })} sub={t("return_due", { date: dmy(d.dueDate) })} right={picker} />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
+          <Panel>
+            <ul className="divide-y divide-line">
+              {lines.map((l) => (
+                <li key={l.k}>
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-paper-2/50 [&::-webkit-details-marker]:hidden">
+                      <span><span className="block text-[1.02rem]">{t(l.k)}</span><span className="text-[0.85rem] text-ink-3 underline decoration-dotted underline-offset-4">{t("r_bills", { count: l.line.billIds.length })}</span></span>
+                      <span className="text-right"><span className={`headline tnum block text-[1.6rem] ${"tone" in l ? l.tone : ""}`}>{R(l.amount)}</span>{"sub" in l && <span className="tnum text-[0.85rem] text-ink-3">{l.sub}</span>}</span>
+                    </summary>
+                    <div className="flex flex-wrap gap-2 bg-turmeric-soft/40 px-5 py-3">
+                      {l.line.billIds.map((id) => (
+                        <Link key={id} href={mode === "owner" ? `/app/bills/${id}` : "#"} className="rounded-md bg-sheet px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line hover:ring-ink/30">
+                          {d.bills[id]?.no ?? "?"} · <span className="tnum">{R(d.bills[id]?.total ?? 0)}</span>
+                        </Link>
+                      ))}
+                      {!l.line.billIds.length && <span className="text-[0.85rem] text-ink-3">—</span>}
+                    </div>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <Panel title={t("preflight")}>
+            {pf.length ? (
+              <ul className="divide-y divide-line">
+                {pf.map((i, n) => (
+                  <li key={n} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[0.95rem]">
+                    <span>{pfText(i)}</span>
+                    {i.code === "rcm_check" && mode === "owner" && r.status === "draft" && (
+                      <span className="flex flex-col gap-1.5">{i.billIds.slice(0, 5).map((id) => (
+                        <span key={id} className="flex items-center gap-2 text-[0.85rem]">{d.bills[id]?.no}<RcmButtons billId={id} /></span>
+                      ))}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="px-5 py-4 text-ink-2">{t("pf_ok")}</p>}
+            {d.locked && <p className="border-t border-line px-5 py-3 text-[0.88rem] text-ink-3">{t("locked_note")}</p>}
+          </Panel>
+          <Panel title={t("r_cash")}>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[28rem] text-[0.95rem]">
+                <thead><tr className="text-left text-[0.82rem] text-ink-3"><th className="px-5 py-2 font-medium"></th>{["IGST", "CGST", "SGST", "Cess"].map((h) => <th key={h} className="px-3 py-2 text-right font-medium">{h}</th>)}</tr></thead>
+                <tbody className="tnum">
+                  <tr className="border-t border-line"><td className="px-5 py-2.5">{t("r_used")}</td>{(["igst", "cgst", "sgst", "cess"] as const).map((k) => <td key={k} className="px-3 py-2.5 text-right">{RP(g.creditUsed[k])}</td>)}</tr>
+                  <tr className="border-t border-line"><td className="px-5 py-2.5">{t("cash")}</td>{(["igst", "cgst", "sgst", "cess"] as const).map((k) => <td key={k} className="px-3 py-2.5 text-right">{RP(g.cash[k])}</td>)}</tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="flex items-baseline justify-between rounded-b-[var(--radius)] bg-ink px-5 py-4 text-paper">
+              <span className="font-medium">{t("r_cash")}</span><span className="headline tnum text-[2rem]">{R(g.cashTotal)}</span>
+            </div>
+          </Panel>
+        </div>
+        <div className="min-w-0 space-y-6 lg:col-span-2">
+          <Panel>
+            <div className="space-y-4 p-5">
+              <div className="flex items-center justify-between">
+                <Stamp tone={r.status === "filed" ? "leaf" : r.status === "approved" ? "royal" : "turmeric"} tilt={-4} className="text-[0.8rem]"
+                  thump={justStamped(r)}>{t(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Stamp>
+                {r.simRef && <span className="text-[0.85rem] text-ink-3">{t("sim_ref")}: <b className="text-ink">{r.simRef}</b></span>}
+              </div>
+              {(r.simRef || r.gstr1Ref) && <SimBadge />}
+              {r.gstr1Ref && <p className="text-[0.9rem] text-ink-2">{t("gstr1_filed", { ref: r.gstr1Ref })}</p>}
+              {!r.gstr1FiledAt && r.status === "draft" && mode === "owner" && (
+                <div className="space-y-2 rounded-xl bg-paper p-3 ring-1 ring-line">
+                  <p className="text-[0.88rem] text-ink-2">{t("gstr1_hint")}</p>
+                  <Gstr1Box period={period} />
+                </div>
+              )}
+              {!!d.gstr1a?.length && (
+                <div className="rounded-xl bg-turmeric-soft/40 p-3 text-[0.9rem]">
+                  <p className="font-medium">{t("gstr1a_title")}</p>
+                  <p className="text-ink-2">{d.gstr1a.map((x) => d.bills[x.billId]?.no ?? "?").join(", ")}</p>
+                </div>
+              )}
+              {r.status === "draft" && <ApproveBox period={period} returnId={r.id} mode={mode} demo={business.isDemo} />}
+              <div className="grid gap-2">
+                <a href={`/api/returns/${r.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2.5 font-medium ring-1 ring-line hover:ring-ink/30"><Download className="size-4" />{t("download_pdf")}</a>
+                {business.gstin && <a href={`/api/returns/${r.id}/gstr1.json`} className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2.5 font-medium ring-1 ring-line hover:ring-ink/30"><FileJson className="size-4" />{t("download_json")}</a>}
+              </div>
+            </div>
+          </Panel>
+        </div>
+      </div>
+    </>
+  );
+}
