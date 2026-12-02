@@ -419,7 +419,30 @@
     "queued": "ಪೋರ್ಟಲ್ ಉತ್ತರಿಸಲಿಲ್ಲ — ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಉಳಿದಿದೆ; ಕೆಲವು ನಿಮಿಷದಲ್ಲಿ ಫೈಲ್ ಆಗುತ್ತದೆ.",
     "offline_sent": "ಬಾಕಿ ಇದ್ದ {count} ಬಿಲ್ ಕಳುಹಿಸಲಾಗಿದೆ.",
     "offline_saved": "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. {count} ಬಿಲ್ ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ — ಇಂಟರ್ನೆಟ್ ಬಂದ ತಕ್ಷಣ ಹೋಗುತ್ತದೆ.",
-    "offline_waiting": "{count} ಬಿಲ್ ಕಳುಹಿಸಲು ಬಾಕಿ (ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ)."
+    "offline_waiting": "{count} ಬಿಲ್ ಕಳುಹಿಸಲು ಬಾಕಿ (ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ).",
+    "filing": "ಫೈಲಿಂಗ್",
+    "freq_MONTHLY": "ಮಾಸಿಕ",
+    "freq_QRMP": "ತ್ರೈಮಾಸಿಕ (QRMP)",
+    "due_GSTR1": "GSTR-1",
+    "due_IFF": "IFF (B2B ಮಾರಾಟ)",
+    "due_GSTR3B": "GSTR-3B",
+    "due_PMT06": "PMT-06 ತೆರಿಗೆ ಪಾವತಿ",
+    "optional": "ಐಚ್ಛಿಕ",
+    "iff_note": "{month}: {count} ವ್ಯಾಪಾರ ಮಾರಾಟವನ್ನು {date} ರೊಳಗೆ IFF ನಲ್ಲಿ ಹಾಕಬಹುದು, ಗ್ರಾಹಕರಿಗೆ ಕ್ರೆಡಿಟ್ ಬೇಗ ಸಿಗುತ್ತದೆ.",
+    "vendor_title": "ಸಪ್ಲೈಯರ್ ಫೈಲಿಂಗ್ ದಾಖಲೆ",
+    "vendor_GREEN": "ಹಸಿರು",
+    "vendor_AMBER": "ಹಳದಿ",
+    "vendor_RED": "ಕೆಂಪು",
+    "vendor_INSUFFICIENT_DATA": "ಸಾಕಷ್ಟು ಡೇಟಾ ಇಲ್ಲ",
+    "vendor_breakdown": "{total} ರಲ್ಲಿ {onTime} ಸಮಯಕ್ಕೆ · {late} ತಡ · {missing} ಇಲ್ಲ",
+    "vendor_insufficient": "ಇನ್ನೂ ಸಾಕಷ್ಟು ಇತಿಹಾಸ ಇಲ್ಲ (3 ರಲ್ಲಿ {total} ಬಿಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ).",
+    "vendor_src_gstr2b": "ನಿಮ್ಮ GSTR-2B ಅಪ್‌ಲೋಡ್‌ನಿಂದ",
+    "vendor_src_demo": "ಡೆಮೋ ಡೇಟಾ",
+    "vendor_src_none": "ಇನ್ನೂ GSTR-2B ಸಾಕ್ಷ್ಯ ಇಲ್ಲ",
+    "suppliers": "ಸಪ್ಲೈಯರ್‌ಗಳು",
+    "suppliers_none": "ಪ್ರತಿ ಸಪ್ಲೈಯರ್ ದಾಖಲೆ ಮಾಡಲು GSTR-2B ಫೈಲ್‌ಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    "export_xlsx": "Excel ರಿಜಿಸ್ಟರ್ (Tally ಲೇಔಟ್)",
+    "export_zip": "ಪರಿಶೀಲನೆಗೆ ಸಿದ್ಧ ಫೈಲ್ (ZIP)"
   },
   "ca": {
     "title": "ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳು",
@@ -481,7 +504,18 @@
     "answer_sent": "ಉತ್ತರ ಕ್ಲೈಂಟ್‌ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
     "answer_empty": "ಮೊದಲು ಉತ್ತರ ಬರೆಯಿರಿ.",
     "answer_ph": "ಸರಳ ಪದಗಳಲ್ಲಿ ನಿಮ್ಮ ಉತ್ತರ",
-    "answer_send": "ಉತ್ತರ ಕಳುಹಿಸಿ"
+    "answer_send": "ಉತ್ತರ ಕಳುಹಿಸಿ",
+    "evals": "ಪರೀಕ್ಷೆಗಳು",
+    "evals_sub": "ಪಿಚ್ ಬೆಂಚ್‌ಮಾರ್ಕ್‌ಗಳಲ್ಲಿ ಲೇಖಾ ಅಂಕ — ಪ್ರತಿ ಸೂಟ್‌ನ ಕೊನೆಯ ಓಟ.",
+    "ev_pass": "ಪಾಸ್",
+    "ev_fail": "ಫೇಲ್",
+    "ev_skipped": "ಬಿಡಲಾಗಿದೆ",
+    "ev_none": "ಇನ್ನೂ ಓಟ ಇಲ್ಲ. ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿ pnpm eval (ಅಥವಾ pnpm eval:offline) ಓಡಿಸಿ.",
+    "ev_target": "ಗುರಿ",
+    "ev_offline": "AI ಕೀ ಬೇಕಿಲ್ಲ",
+    "ev_ai": "AI ಪೈಪ್‌ಲೈನ್ ಬಳಸುತ್ತದೆ",
+    "ev_cases": "{total} ರಲ್ಲಿ {ok} ಕೇಸ್ ಪಾಸ್ — ಎಲ್ಲಾ ತೋರಿಸಿ",
+    "ev_cmd": "pnpm eval ಎಲ್ಲಾ ಸೂಟ್ ಓಡಿಸುತ್ತದೆ (GEMINI_API_KEY ಇದ್ದರೆ AI ಸೂಟ್ ಕೂಡ) · pnpm eval:offline · Promptfoo ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ pnpm eval:promptfoo ನಂತರ pnpm eval:view."
   },
   "login": {
     "title": "WhatsApp ನಿಂದ ಲಾಗಿನ್",
@@ -635,6 +669,9 @@
     "step_pin": "PIN",
     "step_consent": "ಒಪ್ಪಿಗೆ",
     "step_visit": "ಭೇಟಿ",
-    "end_visit": "ಭೇಟಿ ಮುಗಿಸಿ"
+    "end_visit": "ಭೇಟಿ ಮುಗಿಸಿ",
+    "f_filing": "ಫೈಲಿಂಗ್",
+    "f_monthly": "ಮಾಸಿಕ ರಿಟರ್ನ್",
+    "f_qrmp": "ತ್ರೈಮಾಸಿಕ (QRMP)"
   }
 }

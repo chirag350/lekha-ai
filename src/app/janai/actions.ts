@@ -32,13 +32,14 @@ export async function onboardOwner(form: FormData): Promise<Fail | void> {
   const phone = await normPhone(String(form.get("phone") ?? ""));
   const lang = (["en", "hi", "kn"].includes(String(form.get("lang"))) ? form.get("lang") : "kn") as Lang;
   const pin = String(form.get("pin") ?? ""), pin2 = String(form.get("pin2") ?? "");
+  const filingFrequency = form.get("filing") === "QRMP" ? "QRMP" as const : "MONTHLY" as const;
   const gRaw = String(form.get("gstin") ?? "").trim();
   const g = gRaw ? checkGstin(gRaw) : null;
   if (!name || !bizName || !phone || !validPin(pin) || pin !== pin2 || (g && !g.ok)) return { error: "input" };
   if (await db.query.users.findFirst({ where: eq(t.users.phone, phone) })) return { error: "exists" };
   const [owner] = await db.insert(t.users).values({ name, phone, lang, role: "owner" }).returning();
   const [biz] = await db.insert(t.businesses).values({ ownerId: owner.id, name: bizName, gstin: g?.ok ? g.gstin : null, stateCode: g?.ok ? g.stateCode : null,
-    assistedPinHash: hashPin(pin) }).returning();
+    assistedPinHash: hashPin(pin), filingFrequency }).returning();
   await audit(biz.id, op.id, "janai.owner_onboarded", { phoneLast4: phone.slice(-4) }, { role: "janai_operator", verification: "owner_pin", onBehalfOf: owner.id, verifiedAt: new Date() });
   redirect(`/janai/${biz.id}`);
 }

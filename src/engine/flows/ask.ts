@@ -25,15 +25,24 @@ export async function escalate(ctx: Ctx, question: string) {
   ctx.sayKey("not_sure_escalated", { name: accs[0].u.name ?? "" });
 }
 
-export async function answerQuestion(ctx: Ctx, question: string) {
+/**
+ * The GST Rules agent on the dated library: only rules retrieved for this question can be cited; an answer with no
+ * valid citation counts as "not sure". Shared by chat and the evaluation suite.
+ */
+export async function ruleAnswer(question: string, lang: "en" | "hi" | "kn", ids: { businessId?: string | null; userId?: string | null } = {}) {
   const rules = await findRules(question, 4);
+  const out = await runAgent("rules", {
+    mode: "question", lang, question,
+    rules: rules.map((r) => ({ code: r.code, title: r.title, text: r.body, source: r.sourceName, effective_from: r.effectiveFrom })),
+  }, { businessId: ids.businessId, userId: ids.userId, summary: question.slice(0, 120) });
+  const cited = rules.filter((r) => out.cited.includes(r.code));
+  return { out, cited, retrieved: rules.map((r) => r.code), sure: out.sure && cited.length > 0 };
+}
+
+export async function answerQuestion(ctx: Ctx, question: string) {
   try {
-    const out = await runAgent("rules", {
-      mode: "question", lang: ctx.lang, question,
-      rules: rules.map((r) => ({ code: r.code, title: r.title, text: r.body, source: r.sourceName, effective_from: r.effectiveFrom })),
-    }, { businessId: ctx.business?.id, userId: ctx.user.id, summary: question.slice(0, 120) });
-    const cited = rules.filter((r) => out.cited.includes(r.code));
-    if (!out.sure || !cited.length) { await escalate(ctx, question); return; }
+    const { out, cited, sure } = await ruleAnswer(question, ctx.lang, { businessId: ctx.business?.id, userId: ctx.user.id });
+    if (!sure) { await escalate(ctx, question); return; }
     ctx.say([out.answer, ...out.steps.map((s, i) => `${i + 1}. ${s}`), "", ...cited.map((r) => ctx.t("rule_source", { source: r.sourceName, date: dmy(r.effectiveFrom) }))].join("\n"));
   } catch {
     await escalate(ctx, question);

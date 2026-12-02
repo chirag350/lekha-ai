@@ -10,7 +10,7 @@ import { billButton } from "@/engine/flows/bills";
 import { creditButton, imsAct, markPaid, overrideBlocked } from "@/engine/flows/credit";
 import { ewayButton, setDistance, extendEway } from "@/engine/flows/eway";
 import { importGstr2b } from "@/engine/flows/g2b";
-import { buildReturn, fileReturn, accountantApprove, rcmAnswer, fileGstr1Only } from "@/engine/flows/returns";
+import { buildReturn, fileReturn, accountantApprove, rcmAnswer, fileGstr1Only, setFilingFrequency } from "@/engine/flows/returns";
 import { approveNotice } from "@/engine/flows/notices";
 import { notify } from "@/engine/deliver";
 import { tr } from "@/engine/i18n";
@@ -71,6 +71,7 @@ export async function overrideBlockedAction(id: string, reason: string) {
   return ok ? { ok: true as const } : { error: "reason" as const };
 }
 export async function rcmSet(id: string, yes: boolean) { await viaEngine((c) => rcmAnswer(c, id, yes)); }
+export async function setFrequency(freq: "MONTHLY" | "QRMP") { await viaEngine((c) => setFilingFrequency(c, freq)); }
 
 export async function uploadGstr2b(form: FormData) {
   const { user, business } = await requireOwner();

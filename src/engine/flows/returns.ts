@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { buildGstr1, buildGstr3b, gstr1PortalJson, type ReturnBill, type Reversal } from "@/gst/returns";
-import { currentPeriod, previousPeriod, returnDueDate, periodOf, todayIST } from "@/gst/period";
+import { currentPeriod, previousPeriod, periodOf, todayIST, daysBetween } from "@/gst/period";
+import { returnPeriod, returnMonths, returnDue, quarterLabel, quarterEnd, quarterMonths, dueDatesFor, isQuarterEnd, type FilingFrequency } from "@/gst/qrmp";
 import { preflight, liabilityLocked, salesFixRoute, type PreflightIssue } from "@/gst/preflight";
 import { effectiveImsStatus } from "@/gst/ims";
 import { paymentDeadline, rule37Reversal } from "@/gst/payment";
@@ -26,20 +27,35 @@ export function defaultPeriod(now = new Date()) {
   return day <= 20 ? previousPeriod(cur) : cur;
 }
 
+/**
+ * The return to work on now for this business: monthly as above; QRMP — the last quarter until its GSTR-3B due date
+ * (22nd/24th), then the current quarter.
+ */
+export function defaultPeriodFor(biz: { filingFrequency: FilingFrequency; stateCode: string | null }, now = new Date()) {
+  if (biz.filingFrequency !== "QRMP") return defaultPeriod(now);
+  const today = todayIST(now);
+  const lastQuarter = quarterEnd(previousPeriod(quarterMonths(currentPeriod(now))[0]));
+  return today <= returnDue(lastQuarter, "QRMP", biz.stateCode) ? lastQuarter : returnPeriod(currentPeriod(now), "QRMP");
+}
+
 /** Builds (or rebuilds) the draft return from confirmed bills. Numbers come only from tested code. */
-export async function buildReturn(businessId: string, period: string): Promise<GstReturn | null> {
+export async function buildReturn(businessId: string, asked: string): Promise<GstReturn | null> {
   const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
+  // QRMP: one return per quarter, stored under the quarter's last month, covering all three months.
+  const freq = biz.filingFrequency;
+  const period = returnPeriod(asked, freq);
+  const months = returnMonths(period, freq);
   const existing = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, businessId), eq(t.gstReturns.period, period)) });
   if (existing && existing.status !== "draft") return existing;
-  const all = await db.query.bills.findMany({ where: and(eq(t.bills.businessId, businessId), eq(t.bills.period, period), eq(t.bills.status, "confirmed")) });
+  const all = await db.query.bills.findMany({ where: and(eq(t.bills.businessId, businessId), inArray(t.bills.period, months), eq(t.bills.status, "confirmed")) });
   const bills = all.filter((b) => b.docType !== "DELIVERY_CHALLAN");
   if (!bills.length) return null;
   const ids = bills.map((b) => b.id);
   const checks = await db.query.creditChecks.findMany({ where: inArray(t.creditChecks.billId, ids) });
   const decisions = await db.query.billDecisions.findMany({ where: inArray(t.billDecisions.billId, ids) });
   const today = todayIST();
-  const rb: ReturnBill[] = bills.filter((b) => b.kind).map((b) => toReturnBill(b, checks, decisions, today));
-  const reversals = await rule37Reversals(businessId, period, today);
+  const rb: ReturnBill[] = bills.filter((b) => b.kind).map((b) => toReturnBill(b, checks, decisions, today, freq));
+  const reversals = (await Promise.all(months.map((m) => rule37Reversals(businessId, m, today, freq)))).flat();
   const g3 = buildGstr3b(rb, { reversals: reversals.map((r) => r.rev) });
   const g1 = buildGstr1(rb, biz.stateCode);
   const pf = preflight({ businessStateCode: biz.stateCode, sales: rb.filter((b) => b.kind === "sale"), purchases: rb.filter((b) => b.kind === "purchase"),
@@ -47,7 +63,12 @@ export async function buildReturn(businessId: string, period: string): Promise<G
   const prev = (existing?.data ?? {}) as { gstr1a?: { billId: string; at: string }[] };
   const extra = reversals.map((r) => r.bill);
   const data = {
-    gstr3b: g3, gstr1: g1, dueDate: returnDueDate(period), preflight: pf.issues, locked: liabilityLocked(period), gstr1a: prev.gstr1a ?? [],
+    gstr3b: g3, gstr1: g1, dueDate: returnDue(period, freq, biz.stateCode), preflight: pf.issues, locked: liabilityLocked(period), gstr1a: prev.gstr1a ?? [],
+    frequency: freq, months, quarter: freq === "QRMP" ? quarterLabel(period) : null,
+    dues: months.flatMap((m) => dueDatesFor(m, freq, biz.stateCode).map((d) => ({ ...d, month: m }))),
+    // QRMP months 1–2: B2B sales that can go in the optional IFF (by the 13th of the next month) so buyers get credit sooner.
+    iff: freq === "QRMP" ? months.filter((m) => !isQuarterEnd(m)).map((m) => ({ month: m, due: dueDatesFor(m, freq, biz.stateCode)[0].due,
+      billIds: bills.filter((b) => b.kind === "sale" && b.partyGstin && b.period === m).map((b) => b.id) })) : [],
     gstr1Json: biz.gstin ? gstr1PortalJson(biz.gstin, period, g1) : null,
     bills: Object.fromEntries([...bills, ...extra].map((b) => [b.id, { no: b.invoiceNo, party: b.partyName, date: b.invoiceDate, total: b.totalPaise, kind: b.kind }])),
   };
@@ -62,10 +83,10 @@ const DECISION: Record<ImsStatus, "accept" | "reject" | "wait" | null> = { ACCEP
 const taxOf = (b: { cgstPaise: number; sgstPaise: number; igstPaise: number; cessPaise: number }) => b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
 
 function toReturnBill(b: BillRow, checks: { billId: string; status: "filed" | "not_filed" | "not_checked" }[],
-  decisions: { billId: string; decision: "accept" | "reject" | "wait" | null }[], today: string): ReturnBill {
+  decisions: { billId: string; decision: "accept" | "reject" | "wait" | null }[], today: string, freq: FilingFrequency = "MONTHLY"): ReturnBill {
   const docType = b.docType ?? (b.kind === "sale" ? "SALE" : "PURCHASE");
   // IMS status is the owner's choice as the portal sees it (untouched records become deemed accepted on the 14th).
-  const ims = b.imsStatus && b.period ? effectiveImsStatus({ status: b.imsStatus, docType: docType === "CREDIT_NOTE" ? "credit_note" : "invoice", period: b.period, today }) : null;
+  const ims = b.imsStatus && b.period ? effectiveImsStatus({ status: b.imsStatus, docType: docType === "CREDIT_NOTE" ? "credit_note" : "invoice", period: b.period, today, freq }) : null;
   const decision = ims ? DECISION[ims] : decisions.find((d) => d.billId === b.id)?.decision ?? null;
   // A credit note deemed accepted without a declaration: the portal reverses the full credit.
   const reversalPaise = docType === "CREDIT_NOTE" && decision === "accept" ? (b.reversalKind ? b.reversalPaise : taxOf(b)) : 0;
@@ -84,7 +105,7 @@ function toReturnBill(b: BillRow, checks: { billId: string; status: "filed" | "n
  * Rule 37 reversals for this return: purchase bills whose 180-day payment deadline fell in this month and that are
  * still not fully paid. Only credit that was actually taken (filed, not rejected) is reversed, minus blocked credit.
  */
-async function rule37Reversals(businessId: string, period: string, today: string): Promise<{ rev: Reversal; bill: BillRow }[]> {
+async function rule37Reversals(businessId: string, period: string, today: string, freq: FilingFrequency = "MONTHLY"): Promise<{ rev: Reversal; bill: BillRow }[]> {
   const unpaid = await db.query.bills.findMany({ where: and(eq(t.bills.businessId, businessId), eq(t.bills.kind, "purchase"), eq(t.bills.status, "confirmed"),
     inArray(t.bills.docType, ["PURCHASE", "DEBIT_NOTE"]), inArray(t.bills.paymentStatus, ["UNPAID", "PART_PAID"])) });
   const due = unpaid.filter((b) => b.invoiceDate && periodOf(paymentDeadline(b.invoiceDate)) === period && paymentDeadline(b.invoiceDate) < today);
@@ -92,7 +113,7 @@ async function rule37Reversals(businessId: string, period: string, today: string
   const checks = await db.query.creditChecks.findMany({ where: inArray(t.creditChecks.billId, due.map((b) => b.id)) });
   const out: { rev: Reversal; bill: BillRow }[] = [];
   for (const b of due) {
-    const rb = toReturnBill(b, checks, [], today);
+    const rb = toReturnBill(b, checks, [], today, freq);
     if (rb.filing !== "filed" || rb.decision === "reject" || rb.decision === "wait" || rb.blocked) continue;
     const credit = taxOf(b) - (rb.blockedCreditPaise ?? 0);
     const amount = rule37Reversal({ creditPaise: credit, totalPaise: b.totalPaise, paidPaise: b.paidPaise });
@@ -115,10 +136,10 @@ export async function returnPdfFile(r: GstReturn, biz: { name: string; gstin: st
   return key;
 }
 
-export async function showReturn(ctx: Ctx, period = defaultPeriod()) {
+export async function showReturn(ctx: Ctx, period = ctx.business ? defaultPeriodFor(ctx.business) : defaultPeriod()) {
   const biz = ctx.business!;
   const r = await buildReturn(biz.id, period);
-  const month = monthName(period, ctx.lang);
+  const month = biz.filingFrequency === "QRMP" ? quarterLabel(period) : monthName(period, ctx.lang);
   if (!r) { ctx.sayKey("return_empty", { month }); return; }
   const d = r.data as unknown as Data;
   const g = d.gstr3b;
@@ -322,4 +343,50 @@ export async function fileDueApprovals() {
     const owner = biz?.ownerId ? await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) }) : null;
     if (owner) await notify(owner.id, [{ type: "text", text: `${tr(owner.lang, "return_filed", { ref: done.simRef ?? "" })}\n${SIM_BADGE}` }]);
   }
+}
+
+/**
+ * Scheduler: a reminder 3 days before each due date for last month — GSTR-1 and GSTR-3B (monthly); IFF (optional),
+ * PMT-06, then GSTR-1 and GSTR-3B after the quarter (QRMP). Once per due date; skipped when already filed or when the
+ * business has no bills for it. Includes how many pre-flight checks still need a look.
+ */
+export async function dueTick(now = new Date()) {
+  const today = todayIST(now);
+  const prev = previousPeriod(currentPeriod(now));
+  let sent = 0;
+  for (const biz of await db.query.businesses.findMany()) {
+    if (!biz.ownerId) continue;
+    for (const d of dueDatesFor(prev, biz.filingFrequency, biz.stateCode)) {
+      const left = daysBetween(today, d.due);
+      if (left < 0 || left > 3) continue;
+      const rp = returnPeriod(prev, biz.filingFrequency);
+      const ret = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, biz.id), eq(t.gstReturns.period, rp)) });
+      if (ret?.status === "filed" || (d.kind === "GSTR1" && ret?.gstr1FiledAt)) continue;
+      const months = d.kind === "IFF" || d.kind === "PMT06" ? [prev] : returnMonths(rp, biz.filingFrequency);
+      const has = await db.query.bills.findFirst({ where: and(eq(t.bills.businessId, biz.id), inArray(t.bills.period, months), eq(t.bills.status, "confirmed")), columns: { id: true } });
+      if (!has) continue;
+      const done = await db.query.auditLog.findFirst({ where: and(eq(t.auditLog.businessId, biz.id), eq(t.auditLog.action, "due.reminder"),
+        sql`${t.auditLog.meta}->>'kind' = ${d.kind}`, sql`${t.auditLog.meta}->>'due' = ${d.due}`) });
+      if (done) continue;
+      const owner = await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) });
+      if (!owner) continue;
+      const L = owner.lang;
+      const label = biz.filingFrequency === "QRMP" && d.kind !== "IFF" && d.kind !== "PMT06" ? quarterLabel(rp) : monthName(prev, L);
+      const pf = ((ret?.data ?? {}) as { preflight?: unknown[] }).preflight?.length ?? 0;
+      const text = [tr(L, "due_reminder", { what: tr(L, `due_${d.kind}`), period: label, date: dmy(d.due), days: left }),
+        ...(d.optional ? [tr(L, "due_optional")] : []), ...(pf ? [tr(L, "due_preflight", { count: pf })] : [])].join("\n");
+      await notify(owner.id, [{ type: "buttons", text, buttons: [{ id: "menu:return", title: tr(L, "m_return") }] }]);
+      await audit(biz.id, null, "due.reminder", { kind: d.kind, due: d.due, period: rp }, { role: "system" });
+      sent++;
+    }
+  }
+  return sent;
+}
+
+/** Owner's choice of monthly or quarterly (QRMP) filing, as registered on the GST portal. */
+export async function setFilingFrequency(ctx: Ctx, freq: FilingFrequency) {
+  const biz = ctx.business!;
+  [ctx.business] = await db.update(t.businesses).set({ filingFrequency: freq }).where(eq(t.businesses.id, biz.id)).returning();
+  await audit(biz.id, ctx.user.id, "business.filing_frequency", { from: biz.filingFrequency, to: freq }, { verification: ctx.channel === "web" ? "session" : "chat" });
+  ctx.sayKey(freq === "QRMP" ? "filing_saved_qrmp" : "filing_saved_monthly");
 }

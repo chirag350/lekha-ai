@@ -100,6 +100,8 @@ export type SaleInvoiceData = {
   faded?: boolean;
   /** Heading, e.g. "DELIVERY CHALLAN" (default "TAX INVOICE"). */
   title?: string;
+  /** Narrow 80 mm thermal-printer receipt layout (evaluation set). */
+  thermal?: boolean;
 };
 
 export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
@@ -107,7 +109,7 @@ export async function saleInvoicePdf(d: SaleInvoiceData): Promise<Buffer> {
   const pos = d.placeOfSupply ? `${d.placeOfSupply} - ${STATES[d.placeOfSupply] ?? ""}` : "—";
   const doc = (
     <Document title={`Tax invoice ${d.invoiceNo}`} author={d.seller.name}>
-      <Page size="A4" style={d.faded ? [s.page, { color: "#a8a29a", backgroundColor: "#f4efe4" }] : s.page}>
+      <Page size={d.thermal ? [227, 680] : "A4"} style={[s.page, ...(d.thermal ? [{ padding: 12, fontSize: 7 }] : []), ...(d.faded ? [{ color: "#a8a29a", backgroundColor: "#f4efe4" }] : [])]}>
         {d.sample ? <Text fixed style={{ position: "absolute", top: 330, left: 90, fontSize: 90, color: "#f1e3e1", transform: "rotate(-30deg)", fontWeight: 700 }}>SAMPLE</Text> : null}
         <Text style={s.h1}>{d.title ?? "TAX INVOICE"}</Text>
         <View style={[s.section, { flexDirection: "row", gap: 20 }]}>

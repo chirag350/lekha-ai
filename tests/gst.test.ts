@@ -427,3 +427,66 @@ describe("JanAI Café PIN and visit pass", () => {
     expect(verifyGrant(`${body}.x`, "secret-secret-123", 5_000)).toBeNull();
   });
 });
+
+describe("QRMP (quarterly filers)", () => {
+  it("quarters follow the Indian financial year", async () => {
+    const q = await import("@/gst/qrmp");
+    expect(q.quarterEnd("2026-11")).toBe("2026-12");
+    expect(q.quarterMonths("2026-02")).toEqual(["2026-01", "2026-02", "2026-03"]);
+    expect(q.quarterLabel("2026-11")).toBe("Q3 2026-27");
+    expect(q.quarterLabel("2027-02")).toBe("Q4 2026-27");
+    expect(q.returnMonths("2026-11", "MONTHLY")).toEqual(["2026-11"]);
+  });
+  it("due dates: monthly 11th/20th; QRMP IFF 13th + PMT-06 25th in months 1–2, GSTR-1 13th + GSTR-3B 22nd/24th after the quarter", async () => {
+    const q = await import("@/gst/qrmp");
+    expect(q.dueDatesFor("2026-11", "MONTHLY", "29")).toEqual([{ kind: "GSTR1", due: "2026-12-11" }, { kind: "GSTR3B", due: "2026-12-20" }]);
+    expect(q.dueDatesFor("2026-10", "QRMP", "29")).toEqual([{ kind: "IFF", due: "2026-11-13", optional: true }, { kind: "PMT06", due: "2026-11-25" }]);
+    expect(q.dueDatesFor("2026-12", "QRMP", "29")).toEqual([{ kind: "GSTR1", due: "2027-01-13" }, { kind: "GSTR3B", due: "2027-01-22" }]);
+    expect(q.returnDue("2026-11", "QRMP", "07")).toBe("2027-01-24"); // Delhi: 24th
+    expect(q.returnDue("2026-11", "QRMP", "38")).toBe("2027-01-24"); // Ladakh: 24th
+  });
+  it("IMS for QRMP: deemed acceptance and the credit-note pending limit run on the quarter", async () => {
+    const { gstr2bDate, effectiveImsStatus, creditNotePendingLapsesOn } = await import("@/gst/ims");
+    expect(gstr2bDate("2026-10", "QRMP")).toBe("2027-01-14");
+    expect(effectiveImsStatus({ status: "PENDING_ACTION", docType: "invoice", period: "2026-10", today: "2026-11-20", freq: "QRMP" })).toBe("PENDING_ACTION");
+    expect(effectiveImsStatus({ status: "PENDING_ACTION", docType: "invoice", period: "2026-10", today: "2027-01-14", freq: "QRMP" })).toBe("DEEMED_ACCEPTED");
+    expect(creditNotePendingLapsesOn("2026-11", "QRMP")).toBe("2027-04-14");
+    expect(creditNotePendingLapsesOn("2026-11")).toBe("2027-01-14");
+  });
+});
+
+describe("Vendor Trust Score (evidence only)", () => {
+  it("classifies invoices only from uploaded GSTR-2B data", async () => {
+    const { classifyInvoice } = await import("@/gst/vendor");
+    const base = { period: "2026-09", nextPeriod: "2026-10" };
+    expect(classifyInvoice({ ...base, seenIn: ["2026-09"], uploaded: ["2026-09"] })).toBe("on_time");
+    expect(classifyInvoice({ ...base, seenIn: ["2026-10"], uploaded: ["2026-09", "2026-10"] })).toBe("late");
+    expect(classifyInvoice({ ...base, seenIn: [], uploaded: ["2026-09", "2026-10"] })).toBe("missing");
+    expect(classifyInvoice({ ...base, seenIn: [], uploaded: ["2026-09"] })).toBeNull(); // can't tell yet
+    expect(classifyInvoice({ ...base, seenIn: [], uploaded: [] })).toBeNull();
+  });
+  it("needs at least 3 records; GREEN / AMBER / RED by on-time rate and misses", async () => {
+    const { trustScore } = await import("@/gst/vendor");
+    expect(trustScore(["on_time", "on_time"]).level).toBe("INSUFFICIENT_DATA");
+    expect(trustScore(Array(10).fill("on_time")).level).toBe("GREEN");
+    expect(trustScore(["on_time", "on_time", "late"]).level).toBe("AMBER");
+    expect(trustScore(["on_time", "missing", "missing", "on_time"]).level).toBe("RED");
+    expect(trustScore(["late", "late", "on_time"]).level).toBe("RED");
+    expect(trustScore([...Array(9).fill("on_time"), "missing"])).toMatchObject({ level: "AMBER", onTime: 9, missing: 1, total: 10 });
+  });
+});
+
+describe("spreadsheet export", () => {
+  it("writes a valid xlsx package and safe CSV", async () => {
+    const JSZip = (await import("jszip")).default;
+    const { xlsx, csv } = await import("@/lib/xlsx");
+    const buf = await xlsx([{ name: "Sales Register", rows: [["Invoice", "Taxable"], ["A&B <1>", 1234.5], ["ಕನ್ನಡ ಬಿಲ್", null]] }]);
+    const zip = await JSZip.loadAsync(buf);
+    expect(Object.keys(zip.files)).toEqual(expect.arrayContaining(["[Content_Types].xml", "xl/workbook.xml", "xl/worksheets/sheet1.xml", "xl/styles.xml"]));
+    const sheet = await zip.file("xl/worksheets/sheet1.xml")!.async("string");
+    expect(sheet).toContain("A&amp;B &lt;1&gt;");
+    expect(sheet).toContain("<v>1234.5</v>");
+    expect(sheet).toContain("ಕನ್ನಡ ಬಿಲ್");
+    expect(csv([["a,b", 'say "hi"', 3]])).toBe('﻿"a,b","say ""hi""",3\r\n');
+  });
+});

@@ -17,6 +17,8 @@ import { todayIST } from "@/gst/period";
 import { Panel, FilingStamp } from "@/components/app/ui";
 import { dmy } from "@/components/app/BillList";
 import { BillActions } from "./BillActions";
+import { vendorScores } from "@/lib/vendors";
+import { VendorBadge } from "@/components/app/VendorBadge";
 
 export default async function BillPage({ params }: { params: Promise<{ id: string }> }) {
   const { business } = await requireOwner();
@@ -33,9 +35,10 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   ]);
   const tax = b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
   const R = (p: number) => formatINR(p, lang);
+  const vendor = b.kind === "purchase" && b.partyGstin ? (await vendorScores(business.id, [b.partyGstin])).get(b.partyGstin) : undefined;
   const today = todayIST();
   const isCN = b.docType === "CREDIT_NOTE";
-  const ims = b.imsStatus && b.period ? effectiveImsStatus({ status: b.imsStatus, docType: isCN ? "credit_note" : "invoice", period: b.period, today }) : null;
+  const ims = b.imsStatus && b.period ? effectiveImsStatus({ status: b.imsStatus, docType: isCN ? "credit_note" : "invoice", period: b.period, today, freq: business.filingFrequency }) : null;
   const creditable = b.kind === "purchase" && (b.docType === "PURCHASE" || b.docType === "DEBIT_NOTE");
   const pay = creditable && b.invoiceDate
     ? rule37Status({ invoiceDate: b.invoiceDate, today, totalPaise: b.totalPaise, paidPaise: b.paidPaise, creditPaise: tax - b.blockedCreditPaise }) : null;
@@ -95,13 +98,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               <div className="space-y-3 p-5">
                 <div className="flex items-center justify-between"><span className="headline tnum text-[1.8rem]">{R(check.creditPaise)}</span><FilingStamp status={check.status} label={t(`status_${check.status}`)} /></div>
                 {check.source !== "none" && <p className="text-[0.88rem] text-ink-3">{t(`source_${check.source}`)}</p>}
+                {vendor && <div className="border-t border-line pt-3"><p className="mb-1 text-[0.85rem] font-medium">{t("vendor_title")}</p><VendorBadge v={vendor} /></div>}
               </div>
             </Panel>
           )}
           <BillActions
             id={b.id} status={b.status} kind={b.kind} needsKind={b.missing.includes("kind")} docType={b.docType}
             filing={check?.status ?? null} rec={dec?.recommendation ?? null} decision={dec?.decision ?? null}
-            ims={ims} imsDate={b.period ? dmy(gstr2bDate(b.period)) : null} reversal={isCN && b.reversalKind ? R(b.reversalPaise) : null}
+            ims={ims} imsDate={b.period ? dmy(gstr2bDate(b.period, business.filingFrequency)) : null} reversal={isCN && b.reversalKind ? R(b.reversalPaise) : null}
             reminder={reminder?.text ?? null}
             blocked={b.blockedFlags.length ? {
               amount: R(blockedCredit({ items: b.items, taxPaise: tax }, b.blockedFlags)), cites: [...new Set(b.blockedFlags.map((h) => h.citation))].join("; "),

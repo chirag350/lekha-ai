@@ -8,7 +8,7 @@ import { requireOperator } from "@/lib/guard";
 import { currentVisit } from "@/lib/assist";
 import { formatINR } from "@/gst/money";
 import { tr, monthName, dmy } from "@/engine/i18n";
-import { buildReturn, defaultPeriod } from "@/engine/flows/returns";
+import { buildReturn, defaultPeriodFor } from "@/engine/flows/returns";
 import { endVisitAction } from "../actions";
 import { SetPin, Consent, Desk } from "../ui";
 import en from "@/i18n/messages/web.en.json";
@@ -40,7 +40,7 @@ export default async function Owner({ params }: { params: Promise<{ id: string }
       const open = await db.query.bills.findMany({ where: and(eq(T.bills.businessId, biz.id), inArray(T.bills.status, ["needs_info", "needs_confirm"])), orderBy: desc(T.bills.createdAt), limit: 10 });
       const rems = await db.select({ r: T.supplierReminders, party: T.bills.partyName }).from(T.supplierReminders).innerJoin(T.bills, eq(T.bills.id, T.supplierReminders.billId))
         .where(and(eq(T.supplierReminders.businessId, biz.id), eq(T.supplierReminders.status, "draft"))).orderBy(desc(T.supplierReminders.createdAt)).limit(5);
-      const period = defaultPeriod();
+      const period = defaultPeriodFor(biz);
       const r = await buildReturn(biz.id, period);
       const g = (r?.data as { gstr3b?: { cashTotal: number } } | undefined)?.gstr3b;
       desk = {

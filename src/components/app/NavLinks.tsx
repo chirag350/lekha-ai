@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, Users, Wallet, FileWarning, MessageCircleQuestion } from "lucide-react";
+import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, Users, Wallet, FileWarning, MessageCircleQuestion, Gauge } from "lucide-react";
 
 export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "side" | "bottom" }) {
   const t = useTranslations();
@@ -20,6 +20,7 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
         { href: "/ca/notices", label: t("ca.notices"), Icon: FileWarning },
         { href: "/ca/questions", label: t("ca.questions"), Icon: MessageCircleQuestion },
         { href: "/ca/earnings", label: t("ca.earnings"), Icon: Wallet },
+        { href: "/ca/evals", label: t("ca.evals"), Icon: Gauge },
       ];
   const active = (href: string) => (href === "/app" || href === "/ca" ? path === href : path.startsWith(href));
   if (variant === "side")

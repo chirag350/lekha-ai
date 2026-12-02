@@ -419,7 +419,30 @@
     "queued": "Portal didn't answer — your approval is saved; filing in a few minutes.",
     "offline_sent": "{count} waiting bill(s) sent.",
     "offline_saved": "You're offline. {count} bill(s) saved on this device — they'll go when you're back online.",
-    "offline_waiting": "{count} bill(s) waiting to send (no internet)."
+    "offline_waiting": "{count} bill(s) waiting to send (no internet).",
+    "filing": "Filing",
+    "freq_MONTHLY": "Monthly",
+    "freq_QRMP": "Quarterly (QRMP)",
+    "due_GSTR1": "GSTR-1",
+    "due_IFF": "IFF (B2B sales)",
+    "due_GSTR3B": "GSTR-3B",
+    "due_PMT06": "PMT-06 tax payment",
+    "optional": "optional",
+    "iff_note": "{month}: {count} business sale(s) can go in IFF by {date} so buyers get credit sooner.",
+    "vendor_title": "Supplier filing record",
+    "vendor_GREEN": "Green",
+    "vendor_AMBER": "Amber",
+    "vendor_RED": "Red",
+    "vendor_INSUFFICIENT_DATA": "Insufficient data",
+    "vendor_breakdown": "{onTime} of {total} on time · {late} late · {missing} missing",
+    "vendor_insufficient": "Not enough filing history yet ({total} of 3 bills checked).",
+    "vendor_src_gstr2b": "From your GSTR-2B uploads",
+    "vendor_src_demo": "Demo data",
+    "vendor_src_none": "No GSTR-2B evidence yet",
+    "suppliers": "Suppliers",
+    "suppliers_none": "Upload GSTR-2B files to build each supplier's record.",
+    "export_xlsx": "Excel registers (Tally layout)",
+    "export_zip": "Scrutiny-ready working file (ZIP)"
   },
   "ca": {
     "title": "Your clients",
@@ -481,7 +504,18 @@
     "answer_sent": "Answer sent to the client.",
     "answer_empty": "Write an answer first.",
     "answer_ph": "Your answer, in simple words",
-    "answer_send": "Send answer"
+    "answer_send": "Send answer",
+    "evals": "Evals",
+    "evals_sub": "How Lekha scores on the pitch benchmarks — the latest run of each test suite.",
+    "ev_pass": "Pass",
+    "ev_fail": "Fail",
+    "ev_skipped": "Skipped",
+    "ev_none": "No runs yet. Run pnpm eval (or pnpm eval:offline) in the project.",
+    "ev_target": "target",
+    "ev_offline": "No AI keys needed",
+    "ev_ai": "Uses the AI pipeline",
+    "ev_cases": "{ok} of {total} cases passed — show all",
+    "ev_cmd": "pnpm eval runs every suite (AI suites run when GEMINI_API_KEY is set) · pnpm eval:offline · pnpm eval:promptfoo then pnpm eval:view for the Promptfoo dashboard."
   },
   "login": {
     "title": "Log in with WhatsApp",
@@ -635,6 +669,9 @@
     "step_pin": "PIN",
     "step_consent": "Consent",
     "step_visit": "Visit",
-    "end_visit": "End visit"
+    "end_visit": "End visit",
+    "f_filing": "Filing",
+    "f_monthly": "Monthly returns",
+    "f_qrmp": "Quarterly (QRMP)"
   }
 }

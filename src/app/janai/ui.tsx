@@ -52,6 +52,7 @@ export function NewOwner() {
       <input name="phone" required inputMode="tel" placeholder={t("f_phone")} aria-label={t("f_phone")} className={input} />
       <input name="gstin" placeholder={t("f_gstin")} aria-label={t("f_gstin")} className={`${input} uppercase`} />
       <select name="lang" defaultValue="kn" aria-label={t("f_lang")} className={input}><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option><option value="en">English</option></select>
+      <select name="filing" defaultValue="MONTHLY" aria-label={t("f_filing")} className={input}><option value="MONTHLY">{t("f_monthly")}</option><option value="QRMP">{t("f_qrmp")}</option></select>
       <p className="pt-1 text-[0.92rem] font-medium">{t("f_pin_owner")}</p>
       <div className="grid grid-cols-2 gap-2">
         <input name="pin" required inputMode="numeric" type="password" pattern="\d{4}|\d{6}" placeholder={t("pin")} aria-label={t("pin")} className={`${input} tnum text-center tracking-[0.3em]`} />

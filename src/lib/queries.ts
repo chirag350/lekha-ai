@@ -2,7 +2,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { currentPeriod } from "@/gst/period";
 import { creditTotals } from "@/engine/flows/credit";
-import { buildReturn, defaultPeriod } from "@/engine/flows/returns";
+import { buildReturn, defaultPeriodFor } from "@/engine/flows/returns";
 
 export type BillRow = Awaited<ReturnType<typeof billsFor>>[number];
 
@@ -17,8 +17,9 @@ export async function billsFor(businessId: string, opts: { limit?: number } = {}
 }
 
 export async function homeData(businessId: string) {
+  const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
   const period = currentPeriod();
-  const retPeriod = defaultPeriod();
+  const retPeriod = defaultPeriodFor(biz);
   const [credit, ret, rows, eways] = await Promise.all([
     creditTotals(businessId, retPeriod),
     buildReturn(businessId, retPeriod),

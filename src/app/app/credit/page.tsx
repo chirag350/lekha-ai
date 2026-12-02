@@ -4,21 +4,23 @@ import { ChevronRight } from "lucide-react";
 import { requireOwner } from "@/lib/guard";
 import { billsFor } from "@/lib/queries";
 import { creditTotals } from "@/engine/flows/credit";
-import { defaultPeriod } from "@/engine/flows/returns";
+import { defaultPeriodFor } from "@/engine/flows/returns";
 import { monthName } from "@/engine/i18n";
 import { formatINR } from "@/gst/money";
 import type { Lang } from "@/db/schema";
 import { Panel, PageTitle, FilingStamp } from "@/components/app/ui";
 import { Stamp } from "@/components/brand";
 import { Upload2b } from "./Upload2b";
+import { vendorScores } from "@/lib/vendors";
+import { VendorBadge } from "@/components/app/VendorBadge";
 import { dmy } from "@/components/app/BillList";
 
 export default async function Credit() {
   const { business } = await requireOwner();
   const t = await getTranslations("app");
   const lang = (await getLocale()) as Lang;
-  const period = defaultPeriod();
-  const [tot, rows] = await Promise.all([creditTotals(business.id, period), billsFor(business.id)]);
+  const period = defaultPeriodFor(business);
+  const [tot, rows, vendors] = await Promise.all([creditTotals(business.id, period), billsFor(business.id), vendorScores(business.id)]);
   const purchases = rows.filter((r) => r.b.kind === "purchase" && r.b.status === "confirmed" && r.check);
   const order = { not_filed: 0, not_checked: 1, filed: 2 } as const;
   purchases.sort((a, b) => order[a.check!.status] - order[b.check!.status] || b.check!.creditPaise - a.check!.creditPaise);
@@ -52,6 +54,16 @@ export default async function Credit() {
             ))}
             {!purchases.length && <li className="px-5 py-10 text-center text-ink-2">{t("empty_bills")}</li>}
           </ul>
+        </Panel>
+        <Panel title={t("suppliers")} className="lg:col-span-2">
+          {vendors.size ? (
+            <ul className="divide-y divide-line">{[...vendors.values()].sort((a, b) => "RED AMBER GREEN INSUFFICIENT_DATA".indexOf(a.level) - "RED AMBER GREEN INSUFFICIENT_DATA".indexOf(b.level)).map((v) => (
+              <li key={v.gstin} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span className="min-w-0"><span className="block truncate font-medium">{v.name}</span><span className="text-[0.82rem] text-ink-3">{v.gstin} · {t(`vendor_src_${v.source}`)}</span></span>
+                <VendorBadge v={v} compact />
+              </li>
+            ))}</ul>
+          ) : <p className="px-5 py-6 text-ink-2">{t("suppliers_none")}</p>}
         </Panel>
         <Panel title={t("upload_2b")}>
           <div className="space-y-4 p-5">

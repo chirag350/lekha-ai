@@ -19,7 +19,11 @@
     "cron:schedule": "tsx scripts/qstash-schedule.ts",
     "portal:fail": "tsx scripts/portal-fail.ts",
     "gauntlet": "tsx scripts/seed-gauntlet.ts",
-    "gauntlet:check": "tsx scripts/seed-gauntlet.ts --check"
+    "gauntlet:check": "tsx scripts/seed-gauntlet.ts --check",
+    "eval": "tsx scripts/eval.ts",
+    "eval:offline": "tsx scripts/eval.ts --offline",
+    "eval:promptfoo": "tsx scripts/eval.ts --promptfoo-gen && npx -y promptfoo@0.126.0 eval -c evals/promptfoo/rules.yaml -c evals/promptfoo/notices.yaml -c evals/promptfoo/bills.yaml",
+    "eval:view": "npx -y promptfoo@0.126.0 view"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

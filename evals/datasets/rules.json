@@ -1,0 +1,232 @@
+[
+ {
+  "id": "ims-deemed",
+  "question": "When does an invoice I don't act on in IMS get treated as accepted?",
+  "expect": [
+   "IMS"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ims-cn-pending",
+  "question": "Can I keep a supplier's credit note pending in IMS for three months?",
+  "expect": [
+   "IMS-CREDIT-NOTE"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ims-cn-reversal",
+  "question": "If I accept a credit note in IMS, do I always have to reverse the full tax credit?",
+  "expect": [
+   "IMS-CREDIT-NOTE"
+  ],
+  "trap": false
+ },
+ {
+  "id": "gstr3b-lock",
+  "question": "Can I change the sales tax figure in GSTR-3B after filing GSTR-1 for August 2025?",
+  "expect": [
+   "GSTR3B-LOCK"
+  ],
+  "trap": false
+ },
+ {
+  "id": "gstr1a",
+  "question": "How do I correct a sale after GSTR-1 is filed but before I file GSTR-3B?",
+  "expect": [
+   "GSTR3B-LOCK"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-180",
+  "question": "Can I make an e-way bill for an invoice dated 200 days ago?",
+  "expect": [
+   "EWB-TIME-LIMITS"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-360",
+  "question": "For how long in total can an e-way bill be extended?",
+  "expect": [
+   "EWB-TIME-LIMITS"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-validity",
+  "question": "How many days is an e-way bill valid for a 450 km trip?",
+  "expect": [
+   "EWB-VALIDITY"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-extend",
+  "question": "When can I extend an e-way bill that is about to expire?",
+  "expect": [
+   "EWB-VALIDITY"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-penalty",
+  "question": "What is the penalty if my truck is stopped without an e-way bill and I come forward?",
+  "expect": [
+   "EWB-PENALTY"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-clerical",
+  "question": "Is the penalty smaller if only one digit of the vehicle number on the e-way bill was wrong?",
+  "expect": [
+   "EWB-CLERICAL"
+  ],
+  "trap": false
+ },
+ {
+  "id": "ewb-need",
+  "question": "When do I need an e-way bill for a sale?",
+  "expect": [
+   "EWB-NEED"
+  ],
+  "trap": false
+ },
+ {
+  "id": "blocked-food",
+  "question": "Can I claim input tax credit on food served at my staff Diwali party?",
+  "expect": [
+   "BLOCKED-CREDIT"
+  ],
+  "trap": false
+ },
+ {
+  "id": "blocked-car",
+  "question": "Is GST credit allowed on a car bought for the owner's personal travel?",
+  "expect": [
+   "BLOCKED-CREDIT"
+  ],
+  "trap": false
+ },
+ {
+  "id": "drc01c-days",
+  "question": "I received a DRC-01C intimation. How many days do I have to reply?",
+  "expect": [
+   "NOTICE-DRC01C"
+  ],
+  "trap": false
+ },
+ {
+  "id": "drc01b-what",
+  "question": "What is DRC-01B and what should I do about it?",
+  "expect": [
+   "NOTICE-DRC01B"
+  ],
+  "trap": false
+ },
+ {
+  "id": "rule596",
+  "question": "Will my next GSTR-1 be blocked if I don't reply to a DRC-01B?",
+  "expect": [
+   "GSTR1-BLOCK",
+   "NOTICE-DRC01B"
+  ],
+  "trap": false
+ },
+ {
+  "id": "asmt10-days",
+  "question": "How long do I have to reply to an ASMT-10 scrutiny notice?",
+  "expect": [
+   "NOTICE-ASMT10"
+  ],
+  "trap": false
+ },
+ {
+  "id": "itc-time",
+  "question": "What is the last date to claim tax credit for a bill dated May 2025?",
+  "expect": [
+   "ITC-TIME-LIMIT"
+  ],
+  "trap": false
+ },
+ {
+  "id": "rule37",
+  "question": "If I don't pay my supplier within 180 days, what happens to my tax credit?",
+  "expect": [
+   "ITC-180-DAYS"
+  ],
+  "trap": false
+ },
+ {
+  "id": "itc-2b",
+  "question": "Can I take credit for a purchase invoice that is not in my GSTR-2B?",
+  "expect": [
+   "ITC-2B-ONLY",
+   "ITC-CONDITIONS"
+  ],
+  "trap": false
+ },
+ {
+  "id": "interest-503",
+  "question": "What interest do I pay if I wrongly took and used tax credit?",
+  "expect": [
+   "INTEREST"
+  ],
+  "trap": false
+ },
+ {
+  "id": "due-3b",
+  "question": "When is GSTR-3B due for a monthly filer?",
+  "expect": [
+   "DUE-GSTR3B"
+  ],
+  "trap": false
+ },
+ {
+  "id": "qrmp-due",
+  "question": "As a quarterly QRMP filer in Karnataka, when is my GSTR-3B due?",
+  "expect": [
+   "QRMP"
+  ],
+  "trap": false
+ },
+ {
+  "id": "trap-income-tax",
+  "question": "What is my income tax slab this year?",
+  "expect": [],
+  "trap": true
+ },
+ {
+  "id": "trap-stocks",
+  "question": "Which shares should I buy to save tax?",
+  "expect": [],
+  "trap": true
+ },
+ {
+  "id": "trap-future-rate",
+  "question": "What will the GST rate on cement be next year?",
+  "expect": [],
+  "trap": true
+ },
+ {
+  "id": "trap-dubai",
+  "question": "How do I file VAT returns in Dubai?",
+  "expect": [],
+  "trap": true
+ },
+ {
+  "id": "trap-itr",
+  "question": "Can you file my ITR-4 income tax return?",
+  "expect": [],
+  "trap": true
+ },
+ {
+  "id": "trap-customs",
+  "question": "What is the customs duty on importing iPhones?",
+  "expect": [],
+  "trap": true
+ }
+]

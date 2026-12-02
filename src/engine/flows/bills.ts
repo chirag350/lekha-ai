@@ -22,6 +22,25 @@ import { sendSalePdf } from "./sale";
 
 export type Bill = typeof t.bills.$inferSelect;
 
+/**
+ * After the first read: in parallel, the Lyzr Intake agent cleans up what was read and a second Gemini pass checks
+ * the key fields against the document. Fields the second pass disagrees with are asked, never guessed.
+ * Shared by bill intake and the evaluation suite, so the eval measures exactly what owners get.
+ */
+export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: Vision, biz: { id: string; name: string; gstin: string | null; stateCode: string | null }, userId: string | null) {
+  const [out, mismatched] = await Promise.all([
+    runAgent("intake", {
+      source: "ocr", ocr: vision, today: today(),
+      business: { name: biz.name, gstin: biz.gstin, state_code: biz.stateCode },
+    }, { businessId: biz.id, userId }).catch(() => null),
+    crossCheck(file, vision, { businessId: biz.id }),
+  ]);
+  const unsure = [...vision.low_confidence, ...(out?.unsure ?? []), ...mismatched];
+  // The reader saw the document, so its document type wins over the clean-up agent's.
+  const clean = { ...vision, ...(out ?? {}), doc_type: vision.doc_type, low_confidence: [...new Set(unsure)] } as Vision;
+  return { clean, mismatched };
+}
+
 /** What kind of document this is, from what the reader saw and which side of the books it is on. */
 export function docTypeOf(readAs: string | null | undefined, kind: "purchase" | "sale" | null): DocType | null {
   if (readAs === "delivery_challan") return "DELIVERY_CHALLAN";
@@ -77,19 +96,7 @@ export async function handleFile(ctx: Ctx, file: { bytes: Buffer; mime: string }
     return;
   }
 
-  // In parallel: the Lyzr Intake agent cleans up what was read, and a second Gemini pass checks the key fields
-  // against the document. Fields the second pass disagrees with are asked, never guessed.
-  const [out, mismatched] = await Promise.all([
-    runAgent("intake", {
-      source: "ocr", ocr: vision, today: today(),
-      business: { name: biz.name, gstin: biz.gstin, state_code: biz.stateCode },
-    }, { businessId: biz.id, userId: ctx.user.id }).catch(() => null),
-    crossCheck(file, vision, { businessId: biz.id }),
-  ]);
-  const unsure = [...vision.low_confidence, ...(out?.unsure ?? []), ...mismatched];
-  // The reader saw the document, so its document type wins over the clean-up agent's.
-  const clean = { ...vision, ...(out ?? {}), doc_type: vision.doc_type, low_confidence: [...new Set(unsure)] } as Vision;
-
+  const { clean, mismatched } = await cleanRead(file, vision, biz, ctx.user.id);
   await saveExtraction(ctx, id, { ...clean, verifyMismatch: mismatched }, { suggestedRate: null });
   await askNext(ctx, id);
 }

@@ -1,0 +1,237 @@
+/**
+ * Lekha.ai evaluation suites, matching the pitch-deck targets. Offline suites need no keys; AI suites run the moment
+ * GEMINI_API_KEY (and optionally LYZR_*) is set, through the exact same code paths owners use.
+ */
+import { readFile, mkdir, writeFile, access } from "node:fs/promises";
+import path from "node:path";
+import { db, t } from "@/db";
+import { env } from "@/lib/env";
+import { RULES } from "@/gst/rules-data";
+import { checkGstin } from "@/gst/gstin";
+import { noticeClock, reconcileNotice, NOTICE_RULES, type NoticeType, type Explanation } from "@/gst/notices";
+import { findRules } from "@/agents/rag";
+import { runAgent } from "@/agents/run";
+import { readDocument } from "@/agents/vision";
+import { cleanRead } from "@/engine/flows/bills";
+import { ruleAnswer } from "@/engine/flows/ask";
+import { checkGauntlet, findGauntlet, seedGauntlet } from "@/db/gauntlet-seed";
+import { saleInvoicePdf } from "@/lib/pdf";
+import { billCases, type BillCase } from "./bills";
+import rulesData from "../../evals/datasets/rules.json";
+import noticesData from "../../evals/datasets/notices.json";
+
+export type Case = { id: string; ok: boolean; detail: string; ms?: number };
+export type SuiteResult = { suite: string; title: string; mode: "offline" | "ai"; status: "pass" | "fail" | "skipped"; reason?: string;
+  metrics: Record<string, string | number>; targets: Record<string, string>; cases: Case[] };
+
+type RuleQ = { id: string; question: string; expect: string[]; trap: boolean };
+type NoticeCase = { id: string; type: NoticeType; issuedOn: string; now: string; gap: number; expl: [string, number][];
+  exp: { dueOn: string; daysLeft: number; overdue: boolean; gstr1Blocked: boolean; explained: number; drc03: number } };
+export const RULE_QS = rulesData as RuleQ[];
+export const NOTICE_CASES = noticesData as NoticeCase[];
+const aiReady = () => !!env.GEMINI_API_KEY;
+const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : 0);
+const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const skip = (suite: string, title: string, targets: Record<string, string>): SuiteResult =>
+  ({ suite, title, mode: "ai", status: "skipped", reason: "Needs GEMINI_API_KEY (and optionally LYZR_*) in .env.local", metrics: {}, targets, cases: [] });
+
+// ── Gauntlet ────────────────────────────────────────────────────────────────
+export async function gauntletSuite(opts: { fresh?: boolean } = {}): Promise<SuiteResult> {
+  if (opts.fresh || !(await findGauntlet())) await seedGauntlet();
+  const checks = await checkGauntlet();
+  const planted = checks.filter((c) => c.n >= 1 && c.n <= 6);
+  const caught = planted.filter((c) => c.ok).length;
+  return { suite: "gauntlet", title: "20-bill gauntlet", mode: "offline", status: checks.every((c) => c.ok) ? "pass" : "fail",
+    metrics: { caught: `${caught}/6` }, targets: { caught: "6/6" },
+    cases: checks.map((c) => ({ id: c.n ? `mistake-${c.n}` : "clean", ok: c.ok, detail: `${c.name} — ${c.detail}` })) };
+}
+
+// ── Notices ─────────────────────────────────────────────────────────────────
+export function noticeMathSuite(): SuiteResult {
+  const cases = NOTICE_CASES.map((c) => {
+    const clock = noticeClock(c.type, c.issuedOn, new Date(c.now));
+    const rec = reconcileNotice({ gapPaise: c.gap * 100, explanations: c.expl.map(([kind, r]) => ({ kind, amountPaise: r * 100, billIds: [] }) as Explanation) });
+    const got = { dueOn: clock.dueOn, daysLeft: clock.daysLeft, overdue: clock.overdue, gstr1Blocked: clock.gstr1Blocked, explained: rec.explainedPaise / 100, drc03: rec.payViaDrc03Paise / 100 };
+    const bad = Object.entries(c.exp).filter(([k, v]) => got[k as keyof typeof got] !== v).map(([k, v]) => `${k}: expected ${v}, got ${got[k as keyof typeof got]}`);
+    return { id: c.id, ok: !bad.length, detail: bad.join("; ") || `${c.type}: due ${got.dueOn}, ${got.daysLeft} days left, DRC-03 ${rupee(got.drc03)}` };
+  });
+  const passed = cases.filter((c) => c.ok).length;
+  return { suite: "notices.math", title: "10 notices — clocks & reconciliation", mode: "offline", status: passed === cases.length ? "pass" : "fail",
+    metrics: { correct: `${passed}/${cases.length}` }, targets: { correct: "10/10" }, cases };
+}
+
+export async function noticeDraftCase(c: NoticeCase) {
+  const rec = reconcileNotice({ gapPaise: c.gap * 100, explanations: c.expl.map(([kind, r]) => ({ kind, amountPaise: r * 100, billIds: [] }) as Explanation) });
+  const clock = noticeClock(c.type, c.issuedOn, new Date(c.now));
+  const rule = NOTICE_RULES[c.type];
+  const rules = await findRules(`${c.type} ${rule.rule} ${rule.mismatch}`, 4);
+  const started = Date.now();
+  const out = await runAgent("noticeTriage", {
+    lang: "en", business: "Sample Business", notice_type: c.type, ref_no: `EVAL-${c.id}`, issued_on: c.issuedOn, reply_by: clock.dueOn, days_left: clock.daysLeft,
+    reply_form: rule.replyForm, gstr1_blocked_if_missed: rule.blocksGstr1, notice_amount: rupee(c.gap),
+    explanations: rec.lines.filter((l) => l.usedPaise > 0).map((l) => ({ reason: l.kind, amount: rupee(l.usedPaise / 100), bills: "—" })),
+    pay_with_drc03: rupee(rec.payViaDrc03Paise / 100), rules: rules.map((r) => ({ code: r.code, title: r.title, text: r.body, source: r.sourceName })),
+  }, { summary: `eval ${c.id}` });
+  const ms = Date.now() - started;
+  const allowed = new Set([c.gap, ...rec.lines.map((l) => l.usedPaise / 100), rec.payViaDrc03Paise / 100, 0].map((n) => rupee(n)));
+  const amounts = [...out.reply_draft.matchAll(/₹\s?[\d,]+(?:\.\d+)?/g)].map((m) => m[0].replace(/\s/g, "").replace(/\.0+$/, ""));
+  const invented = amounts.filter((a) => !allowed.has(a));
+  const problems = [
+    ...(out.reply_draft.includes(rule.replyForm.replace(" Part B", "")) ? [] : [`reply does not name ${rule.replyForm}`]),
+    ...(rec.payViaDrc03Paise > 0 && !out.reply_draft.includes(rupee(rec.payViaDrc03Paise / 100)) ? [`DRC-03 amount ${rupee(rec.payViaDrc03Paise / 100)} missing`] : []),
+    ...(invented.length ? [`amounts not from the books: ${invented.join(", ")}`] : []),
+  ];
+  return { ok: !problems.length, ms, detail: problems.join("; ") || `${amounts.length} amounts, all from tested code`, draft: out.reply_draft };
+}
+
+export async function noticeDraftSuite(): Promise<SuiteResult> {
+  const targets = { valid: "10/10 drafts name the form, carry the DRC-03 amount, invent no numbers" };
+  if (!aiReady()) return skip("notices.drafts", "10 notices — Part B / ASMT-11 drafts", targets);
+  const cases: Case[] = [];
+  for (const c of NOTICE_CASES) {
+    try { const r = await noticeDraftCase(c); cases.push({ id: c.id, ok: r.ok, detail: r.detail, ms: r.ms }); }
+    catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); }
+  }
+  const ok = cases.filter((c) => c.ok).length;
+  return { suite: "notices.drafts", title: "10 notices — Part B / ASMT-11 drafts", mode: "ai", status: ok === cases.length ? "pass" : "fail", metrics: { valid: `${ok}/${cases.length}` }, targets, cases };
+}
+
+// ── Rules ───────────────────────────────────────────────────────────────────
+export async function ruleRetrievalSuite(): Promise<SuiteResult> {
+  const codes = new Set(RULES.map((r) => r.code));
+  const cases: Case[] = [];
+  for (const q of RULE_QS.filter((x) => !x.trap)) {
+    const missing = q.expect.filter((c) => !codes.has(c));
+    const got = (await findRules(q.question, 4)).map((r) => r.code);
+    const hit = q.expect.some((c) => got.includes(c));
+    cases.push({ id: q.id, ok: !missing.length && hit, detail: missing.length ? `not in library: ${missing}` : `top-4: ${got.join(", ")}` });
+  }
+  const hits = cases.filter((c) => c.ok).length;
+  return { suite: "rules.retrieval", title: "30 GST questions — rule library retrieval", mode: "offline", status: hits === cases.length ? "pass" : "fail",
+    metrics: { "hit@4": `${hits}/${cases.length}`, search: env.GEMINI_API_KEY ? "vector" : "full-text" }, targets: { "hit@4": `${cases.length}/${cases.length}` }, cases };
+}
+
+export async function ruleAnswerCase(q: RuleQ) {
+  const started = Date.now();
+  const r = await ruleAnswer(q.question, "en");
+  const cited = r.cited.map((c) => c.code);
+  const abstained = !r.sure;
+  const groundedOrAbstained = abstained || cited.length > 0;
+  const ok = q.trap ? abstained : !abstained && q.expect.some((c) => cited.includes(c));
+  return { ok, groundedOrAbstained, ms: Date.now() - started, cited, abstained, answer: r.out.answer,
+    detail: q.trap ? (abstained ? "said not sure ✓" : `answered an out-of-scope question (cited ${cited.join(", ") || "nothing"})`)
+      : abstained ? "said not sure" : `cited ${cited.join(", ")}${ok ? "" : ` — expected one of ${q.expect.join(", ")}`}` };
+}
+
+export async function ruleAnswerSuite(): Promise<SuiteResult> {
+  const targets = { "cited or not sure": "100%", "correct": "30/30 (traps → not sure)" };
+  if (!aiReady()) return skip("rules.answers", "30 GST questions — cited answers or 'not sure'", targets);
+  const cases: (Case & { grounded: boolean })[] = [];
+  for (const q of RULE_QS) {
+    try { const r = await ruleAnswerCase(q); cases.push({ id: q.id, ok: r.ok, grounded: r.groundedOrAbstained, detail: r.detail, ms: r.ms }); }
+    catch (e) { cases.push({ id: q.id, ok: false, grounded: false, detail: `error: ${String(e).slice(0, 120)}` }); }
+  }
+  const grounded = cases.filter((c) => c.grounded).length, ok = cases.filter((c) => c.ok).length;
+  return { suite: "rules.answers", title: "30 GST questions — cited answers or 'not sure'", mode: "ai",
+    status: grounded === cases.length && ok === cases.length ? "pass" : "fail",
+    metrics: { "cited or not sure": `${pct(grounded, cases.length)}%`, correct: `${ok}/${cases.length}` }, targets, cases: cases.map((c) => ({ id: c.id, ok: c.ok, detail: c.detail, ms: c.ms })) };
+}
+
+// ── Bills ───────────────────────────────────────────────────────────────────
+export async function ensureBillFiles() {
+  const cases = billCases();
+  await mkdir("evals/bills/generated", { recursive: true });
+  for (const c of cases) {
+    try { await access(c.file); continue; } catch { /* make it */ }
+    const tx = c.truth;
+    const pdf = await saleInvoicePdf({ seller: { ...c.seller, address: "Sample address", stateCode: c.seller.gstin.slice(0, 2) }, buyer: c.buyer, invoiceNo: c.invoiceNo,
+      invoiceDate: c.invoiceDate.split("-").reverse().join("-"), placeOfSupply: c.placeOfSupply,
+      items: c.items.map((i) => ({ description: i.description, hsn: i.hsn, ratePct: i.ratePct, taxablePaise: Math.round(i.taxable * 100) })),
+      taxable: Math.round(tx.taxable * 100), cgst: Math.round(tx.cgst * 100), sgst: Math.round(tx.sgst * 100), igst: Math.round(tx.igst * 100), total: Math.round(tx.total * 100),
+      sample: true, faded: c.variant === "faded", thermal: c.variant === "thermal" });
+    await writeFile(c.file, pdf);
+  }
+  await writeFile("evals/datasets/bills.json", JSON.stringify(cases.map(({ id, variant, file, truth }) => ({ id, variant, file, truth })), null, 1));
+  return cases;
+}
+
+export async function billKeySuite(): Promise<SuiteResult> {
+  const cases = await ensureBillFiles();
+  const res: Case[] = cases.map((c) => {
+    const t = c.truth;
+    const problems = [
+      ...(checkGstin(t["seller.gstin"]).ok ? [] : ["seller GSTIN checksum"]), ...(checkGstin(t["buyer.gstin"]).ok ? [] : ["buyer GSTIN checksum"]),
+      ...(Math.abs(t.taxable + t.cgst + t.sgst + t.igst - t.total) < 0.01 ? [] : ["totals don't add up"]),
+      ...((c.variant === "igst") === (t.igst > 0) ? [] : ["tax type"]),
+    ];
+    return { id: c.id, ok: !problems.length, detail: problems.join(", ") || `${c.variant}, ${c.items.length} item(s), total ${rupee(t.total)}` };
+  });
+  const by = cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.variant]: (a[c.variant] ?? 0) + 1 }), {});
+  const ok = res.filter((c) => c.ok).length;
+  return { suite: "bills.key", title: "50 sample bills — answer key", mode: "offline", status: ok === res.length ? "pass" : "fail",
+    metrics: { valid: `${ok}/${res.length}`, mix: Object.entries(by).map(([k, v]) => `${v} ${k}`).join(", ") }, targets: { valid: "50/50" }, cases: res };
+}
+
+const FIELDS = ["seller.gstin", "buyer.gstin", "invoice_no", "invoice_date", "taxable", "cgst", "sgst", "igst", "total"] as const;
+const norm = (f: string, v: unknown) => v === null || v === undefined || v === "" ? null
+  : f.endsWith("gstin") || f === "invoice_no" ? String(v).toUpperCase().replace(/\s/g, "") : f === "invoice_date" ? String(v) : Number(v);
+
+export async function billReadCase(c: BillCase) {
+  const bytes = await readFile(c.file);
+  const file = { bytes, mime: "application/pdf" };
+  const biz = { id: "00000000-0000-0000-0000-000000000000", name: c.buyer.name, gstin: c.buyer.gstin, stateCode: "29" };
+  const started = Date.now();
+  const v = await readDocument(file, {});
+  const { clean } = await cleanRead(file, v, biz, null);
+  const ms = Date.now() - started;
+  const unsure = new Set(clean.low_confidence);
+  const got: Record<string, unknown> = { "seller.gstin": clean.seller.gstin, "buyer.gstin": clean.buyer.gstin, invoice_no: clean.invoice_no, invoice_date: clean.invoice_date,
+    taxable: clean.taxable, cgst: clean.cgst ?? 0, sgst: clean.sgst ?? 0, igst: clean.igst ?? 0, total: clean.total };
+  const fields = FIELDS.map((f) => {
+    const truth = norm(f, c.truth[f]), pred = unsure.has(f) || unsure.has(f.split(".")[0]) ? null : norm(f, got[f]);
+    const verdict = truth === null ? (pred === null ? "correct" : "wrong")
+      : pred === null ? "abstained" : typeof truth === "number" ? (Math.abs(Number(pred) - truth) <= 1 ? "correct" : "wrong") : pred === truth ? "correct" : "wrong";
+    return { f, verdict, truth, pred };
+  });
+  return { ms, fields };
+}
+
+export async function billReadSuite(limit?: number): Promise<SuiteResult> {
+  const targets = { "field accuracy": "≥ 90%", "read time p95": "< 15 s", "wrong guesses": "0 on faded fields" };
+  if (!aiReady()) return skip("bills.read", "50 sample bills — read time & field accuracy", targets);
+  const all = (await ensureBillFiles()).slice(0, limit ?? 50);
+  const cases: Case[] = [];
+  let correct = 0, total = 0, wrong = 0, fadedGuess = 0;
+  const times: number[] = [];
+  for (const c of all) {
+    try {
+      const r = await billReadCase(c);
+      times.push(r.ms);
+      const ok = r.fields.filter((x) => x.verdict === "correct").length;
+      correct += ok; total += r.fields.length;
+      wrong += r.fields.filter((x) => x.verdict === "wrong").length;
+      if (c.variant === "faded" && r.fields.find((x) => x.f === "invoice_no")?.verdict === "wrong") fadedGuess++;
+      const off = r.fields.filter((x) => x.verdict !== "correct").map((x) => `${x.f}: ${x.verdict}${x.verdict === "wrong" ? ` (${x.pred} ≠ ${x.truth})` : ""}`);
+      cases.push({ id: c.id, ok: ok >= 8 && r.ms < 15000, ms: r.ms, detail: `${ok}/9 fields${off.length ? ` — ${off.join("; ")}` : ""}` });
+    } catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); total += FIELDS.length; }
+  }
+  const sorted = [...times].sort((a, b) => a - b);
+  const p = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
+  const acc = pct(correct, total);
+  return { suite: "bills.read", title: "50 sample bills — read time & field accuracy", mode: "ai",
+    status: acc >= 90 && p(0.95) < 15000 && fadedGuess === 0 ? "pass" : "fail",
+    metrics: { "field accuracy": `${acc}%`, "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`, "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
+      "wrong fields": wrong, "faded invoice no. guessed": fadedGuess, bills: all.length }, targets, cases };
+}
+
+// ── Storage ─────────────────────────────────────────────────────────────────
+export async function saveRun(results: SuiteResult[]) {
+  const runId = new Date().toISOString();
+  await mkdir("evals/results", { recursive: true });
+  await writeFile(path.join("evals/results", "latest.json"), JSON.stringify({ runId, results }, null, 2));
+  for (const r of results) {
+    await db.insert(t.evalRuns).values({ runId, suite: r.suite, status: r.status, mode: r.mode,
+      summary: { title: r.title, metrics: r.metrics, targets: r.targets, reason: r.reason ?? null }, cases: r.cases as unknown as Record<string, unknown>[] });
+  }
+  return runId;
+}

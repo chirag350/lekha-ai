@@ -419,7 +419,30 @@
     "queued": "पोर्टल ने जवाब नहीं दिया — आपकी मंज़ूरी सेव है; कुछ मिनट में फ़ाइल होगा।",
     "offline_sent": "रुके हुए {count} बिल भेज दिए।",
     "offline_saved": "इंटरनेट नहीं है। {count} बिल इस फ़ोन में सेव हैं — इंटरनेट आते ही चले जाएँगे।",
-    "offline_waiting": "{count} बिल भेजने बाकी (इंटरनेट नहीं)।"
+    "offline_waiting": "{count} बिल भेजने बाकी (इंटरनेट नहीं)।",
+    "filing": "फ़ाइलिंग",
+    "freq_MONTHLY": "मासिक",
+    "freq_QRMP": "तिमाही (QRMP)",
+    "due_GSTR1": "GSTR-1",
+    "due_IFF": "IFF (B2B बिक्री)",
+    "due_GSTR3B": "GSTR-3B",
+    "due_PMT06": "PMT-06 टैक्स भुगतान",
+    "optional": "ज़रूरी नहीं",
+    "iff_note": "{month}: {count} बिज़नेस बिक्री {date} तक IFF में डाल सकते हैं, ताकि ग्राहकों को क्रेडिट जल्दी मिले।",
+    "vendor_title": "सप्लायर का फ़ाइलिंग रिकॉर्ड",
+    "vendor_GREEN": "हरा",
+    "vendor_AMBER": "पीला",
+    "vendor_RED": "लाल",
+    "vendor_INSUFFICIENT_DATA": "पूरा डेटा नहीं",
+    "vendor_breakdown": "{total} में से {onTime} समय पर · {late} देर से · {missing} नहीं",
+    "vendor_insufficient": "अभी पूरा इतिहास नहीं ({total} में से 3 बिल जाँचे)।",
+    "vendor_src_gstr2b": "आपके GSTR-2B अपलोड से",
+    "vendor_src_demo": "डेमो डेटा",
+    "vendor_src_none": "अभी GSTR-2B का सबूत नहीं",
+    "suppliers": "सप्लायर",
+    "suppliers_none": "हर सप्लायर का रिकॉर्ड बनाने के लिए GSTR-2B फ़ाइलें अपलोड करें।",
+    "export_xlsx": "Excel रजिस्टर (Tally लेआउट)",
+    "export_zip": "जाँच के लिए तैयार फ़ाइल (ZIP)"
   },
   "ca": {
     "title": "आपके क्लाइंट",
@@ -481,7 +504,18 @@
     "answer_sent": "जवाब क्लाइंट को भेज दिया।",
     "answer_empty": "पहले जवाब लिखें।",
     "answer_ph": "आसान शब्दों में आपका जवाब",
-    "answer_send": "जवाब भेजें"
+    "answer_send": "जवाब भेजें",
+    "evals": "जाँच",
+    "evals_sub": "पिच के बेंचमार्क पर लेखा का स्कोर — हर टेस्ट सूट का आख़िरी रन।",
+    "ev_pass": "पास",
+    "ev_fail": "फ़ेल",
+    "ev_skipped": "छोड़ा",
+    "ev_none": "अभी कोई रन नहीं। प्रोजेक्ट में pnpm eval (या pnpm eval:offline) चलाएँ।",
+    "ev_target": "लक्ष्य",
+    "ev_offline": "AI कुंजी की ज़रूरत नहीं",
+    "ev_ai": "AI पाइपलाइन से",
+    "ev_cases": "{total} में से {ok} केस पास — सब दिखाएँ",
+    "ev_cmd": "pnpm eval सब सूट चलाता है (GEMINI_API_KEY हो तो AI सूट भी) · pnpm eval:offline · Promptfoo डैशबोर्ड के लिए pnpm eval:promptfoo फिर pnpm eval:view।"
   },
   "login": {
     "title": "WhatsApp से लॉग इन करें",
@@ -635,6 +669,9 @@
     "step_pin": "PIN",
     "step_consent": "सहमति",
     "step_visit": "विज़िट",
-    "end_visit": "विज़िट ख़त्म करें"
+    "end_visit": "विज़िट ख़त्म करें",
+    "f_filing": "फ़ाइलिंग",
+    "f_monthly": "मासिक रिटर्न",
+    "f_qrmp": "तिमाही (QRMP)"
   }
 }

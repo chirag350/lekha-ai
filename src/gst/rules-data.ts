@@ -165,4 +165,9 @@ export const RULES: RuleSeed[] = [
     body: "From 1 January 2025: (1) an e-way bill can be made only for a bill, invoice or delivery challan dated within the last 180 days — older documents are refused; (2) the validity of an e-way bill can be extended only up to 360 days from the date it was first made.",
     sourceName: "GSTN advisory on e-way bill and e-invoice system updates (Dec 2024), effective 1 Jan 2025", sourceUrl: EWB, effectiveFrom: "2025-01-01",
   },
+  {
+    code: "QRMP", title: "Quarterly returns with monthly payment (QRMP)",
+    body: "A business with turnover up to ₹5 crore can choose QRMP: GSTR-1 and GSTR-3B are filed every quarter instead of every month. In the first two months of a quarter, tax is paid by challan PMT-06 by the 25th of the next month, and B2B sales can optionally be reported in IFF by the 13th so buyers get credit sooner. After the quarter, GSTR-1 is due by the 13th and GSTR-3B by the 22nd or 24th of the next month depending on the State (22nd for Karnataka, Maharashtra, Tamil Nadu and others; 24th for Delhi, Uttar Pradesh and others). For IMS, GSTR-2B for a quarterly filer is made after the quarter.",
+    sourceName: "Notification 84/2020-CT (eligibility), 85/2020-CT (QRMP, PMT-06, IFF), 82/2020-CT (GSTR-3B due 22nd/24th); CGST Rules 59, 61, 61A", sourceUrl: TIC, effectiveFrom: "2021-01-01",
+  },
 ];

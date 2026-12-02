@@ -19,7 +19,10 @@ export async function findRules(query: string, k = 4): Promise<RuleHit[]> {
       if (rows.length) return rows as unknown as RuleHit[];
     } catch { /* fall through */ }
   }
-  const rows = await db.execute(sql`select ${cols} from gst_rules where ${inForce}
-    order by ts_rank(to_tsvector('english', title || ' ' || body), plainto_tsquery('english', ${query})) desc limit ${k}`);
+  // Full-text backup: any of the question's words (not all), titles weighted above bodies, length-normalised.
+  const rows = await db.execute(sql`select ${cols} from gst_rules,
+      to_tsquery('english', coalesce(nullif(array_to_string(tsvector_to_array(to_tsvector('english', ${query})), ' | '), ''), 'gst')) q
+    where ${inForce}
+    order by ts_rank(setweight(to_tsvector('english', title), 'A') || setweight(to_tsvector('english', body), 'B'), q, 1) desc limit ${k}`);
   return rows as unknown as RuleHit[];
 }

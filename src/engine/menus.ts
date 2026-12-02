@@ -11,7 +11,7 @@ export function showMenu(ctx: Ctx, more = false) {
   }
   if (more) {
     ctx.push({ type: "list", text: ctx.t("menu_title"), button: ctx.t("menu_button"), sections: [{ title: ctx.t("menu_section_more"), rows: [
-      r("lang", "m_lang"), r("gstin", "field_partyGstin"), r("accountant", "m_accountant"), r("voice", "m_voice"),
+      r("lang", "m_lang"), r("gstin", "field_partyGstin"), r("filing", "m_filing"), r("accountant", "m_accountant"), r("voice", "m_voice"),
       r("upgrade", "b_upgrade"), r("export", "m_export"), r("delete", "m_delete"),
     ] }] });
     return;

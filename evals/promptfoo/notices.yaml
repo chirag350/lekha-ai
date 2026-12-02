@@ -1,0 +1,147 @@
+{
+  "description": "Lekha.ai — 10 notices: Part B / ASMT-11 drafts",
+  "prompts": [
+    "{{id}}"
+  ],
+  "providers": [
+    {
+      "id": "https",
+      "label": "lekha-notices",
+      "config": {
+        "url": "http://localhost:3000/api/eval/notices",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{env.CRON_SECRET}}"
+        },
+        "body": {
+          "id": "{{prompt}}"
+        },
+        "transformResponse": "json"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "description": "drc01c-partial",
+      "vars": {
+        "id": "drc01c-partial"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01c-overdue",
+      "vars": {
+        "id": "drc01c-overdue"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01b-explained",
+      "vars": {
+        "id": "drc01b-explained"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01b-due-today",
+      "vars": {
+        "id": "drc01b-due-today"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "asmt10-mixed",
+      "vars": {
+        "id": "asmt10-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "asmt10-overdue",
+      "vars": {
+        "id": "asmt10-overdue"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01c-over-explained",
+      "vars": {
+        "id": "drc01c-over-explained"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01c-gauntlet",
+      "vars": {
+        "id": "drc01c-gauntlet"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "drc01b-zero",
+      "vars": {
+        "id": "drc01b-zero"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    },
+    {
+      "description": "asmt10-reclaim",
+      "vars": {
+        "id": "asmt10-reclaim"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.ok === true"
+        }
+      ]
+    }
+  ],
+  "outputPath": "evals/results/promptfoo-notices.json"
+}

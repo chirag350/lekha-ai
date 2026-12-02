@@ -16,7 +16,7 @@ import { needsOnboarding, onboarding, startOnboarding, setBusinessGstin } from "
 import { handleFile, billButton, answerField } from "./flows/bills";
 import { creditButton, showCredit, creditText } from "./flows/credit";
 import { ewayButton, setDistance, showTrucks, extendFromText } from "./flows/eway";
-import { returnButton, pinStep, showReturn, rcmAnswer } from "./flows/returns";
+import { returnButton, pinStep, showReturn, rcmAnswer, setFilingFrequency } from "./flows/returns";
 import { searchBills } from "@/lib/billsearch";
 import { money, dmy } from "./i18n";
 import { answerQuestion } from "./flows/ask";
@@ -181,7 +181,7 @@ async function findBills(ctx: Ctx, query: string) {
 
 async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
   const owner = ctx.user.role === "owner";
-  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "accountant", "gstin", "upgrade"];
+  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "accountant", "gstin", "upgrade", "filing"];
   if (needBiz.includes(item) && (!owner || !ctx.business)) { ctx.sayKey("only_owner"); return; }
   switch (item) {
     case "bill": return ctx.sayKey("send_bill_help");
@@ -197,6 +197,8 @@ async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
     case "lang": return acc.pickLang(ctx);
     case "gstin": await ctx.setState({ step: "set_gstin" }); return ctx.sayKey("ask_gstin");
     case "accountant": return acc.accountantInvite(ctx);
+    case "filing": return ctx.buttons(ctx.t("filing_pick", { now: ctx.t(ctx.business?.filingFrequency === "QRMP" ? "b_qrmp" : "b_monthly") }),
+      [{ id: "filing:MONTHLY", title: ctx.t("b_monthly") }, { id: "filing:QRMP", title: ctx.t("b_qrmp") }]);
     case "voice": return acc.voicePick(ctx);
     case "export": return acc.exportData(ctx);
     case "delete": return acc.askDelete(ctx);
@@ -220,6 +222,7 @@ async function button(ctx: Ctx, action: string, args: string[], flush: () => Pro
     case "dec": case "remind": case "rem_ok": case "filed": case "cnrev": case "paid": case "ppaid": case "blk_keep": case "blk_claim":
       await creditButton(ctx, action, args); return;
     case "rcm": if (ctx.business) await rcmAnswer(ctx, args[1], args[0] === "y"); return;
+    case "filing": if (ctx.business && ctx.user.role === "owner") await setFilingFrequency(ctx, args[0] === "QRMP" ? "QRMP" : "MONTHLY"); return;
     case "bill_ok": case "bill_fix": case "bill_not": case "kind": case "fix": case "tax": await billButton(ctx, action, args); return;
     case "consent": case "role": case "gstin": return; // stale onboarding buttons
   }

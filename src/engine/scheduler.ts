@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { retryOutbox } from "./deliver";
-import { fileDueApprovals } from "./flows/returns";
+import { fileDueApprovals, dueTick } from "./flows/returns";
 import { chargeMonth } from "./flows/account";
 import { ewayTick } from "./flows/eway";
 import { imsTick, rule37Tick } from "./flows/credit";
@@ -21,6 +21,7 @@ export async function runScheduler() {
     ["ims", () => imsTick()],
     ["rule37", () => rule37Tick()],
     ["notices", () => noticeTick()],
+    ["dues", () => dueTick()],
     ["plans", async () => {
       const period = currentPeriod();
       for (const b of await db.query.businesses.findMany({ where: eq(t.businesses.plan, "plus") })) await chargeMonth(b.id, period);

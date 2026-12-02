@@ -403,3 +403,15 @@ export const demoFlags = pgTable("demo_flags", {
   value: integer("value").notNull().default(0),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** Evaluation runs (pnpm eval): one row per suite per run, shown on /ca/evals. */
+export const evalRuns = pgTable("eval_runs", {
+  id: id(),
+  runId: text("run_id").notNull(),
+  suite: text("suite").notNull(),
+  status: text("status").$type<"pass" | "fail" | "skipped">().notNull(),
+  mode: text("mode").$type<"offline" | "ai">().notNull(),
+  summary: jsonb("summary").$type<Record<string, unknown>>().notNull(),
+  cases: jsonb("cases").$type<Record<string, unknown>[]>().notNull().default([]),
+  createdAt: createdAt(),
+}, (t) => [index("eval_runs_suite").on(t.suite, t.createdAt)]);

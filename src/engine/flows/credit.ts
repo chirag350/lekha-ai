@@ -9,6 +9,8 @@ import { validOverrideReason } from "@/gst/blocked";
 import { toPaise } from "@/gst/money";
 import { previousPeriod, currentPeriod, todayIST } from "@/gst/period";
 import { portal, SIM_BADGE } from "@/portal";
+import { returnPeriod, returnMonths, quarterLabel } from "@/gst/qrmp";
+import { vendorScores, type VendorScore } from "@/lib/vendors";
 import { audit, type Ctx } from "../ctx";
 import { money, dmy, monthName, tr } from "../i18n";
 import { notify } from "../deliver";
@@ -65,7 +67,8 @@ export async function runCreditGuard(ctx: Ctx, b: Bill) {
   if (reminder) await db.insert(t.supplierReminders).values({ businessId: b.businessId, billId: b.id, text: reminder });
 
   const statusLine = status === "filed" ? ctx.t("status_filed") : status === "not_filed" ? ctx.t("status_not_filed", { amount: money(credit, ctx.lang) }) : ctx.t("status_not_checked");
-  const text = [ctx.t("credit_line", { amount: money(credit, ctx.lang) }), statusLine, ownerMessage, ctx.t(`rec_${rec}`)].filter(Boolean).join("\n\n");
+  const vendor = b.partyGstin ? (await vendorScores(b.businessId, [b.partyGstin])).get(b.partyGstin) : undefined;
+  const text = [ctx.t("credit_line", { amount: money(credit, ctx.lang) }), statusLine, vendor ? vendorLine(ctx, vendor) : "", ownerMessage, ctx.t(`rec_${rec}`)].filter(Boolean).join("\n\n");
   const buttons = rec === "accept"
     ? [{ id: `dec:accept:${b.id}`, title: ctx.t("b_accept") }, { id: `dec:reject:${b.id}`, title: ctx.t("b_reject") }]
     : rec === "reject"
@@ -93,8 +96,9 @@ async function creditNoteCard(ctx: Ctx, b: Bill) {
 export async function imsAct(ctx: Ctx, b: Bill, action: ImsAction, reversal?: ReversalDeclaration): Promise<boolean> {
   const docType = b.docType === "CREDIT_NOTE" ? "credit_note" as const : "invoice" as const;
   const period = b.period ?? currentPeriod();
-  const ret = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, b.businessId), eq(t.gstReturns.period, period)) });
-  const r = applyImsAction({ action, docType, period, today: todayIST(), gstr3bFiled: ret?.status === "filed", creditNoteTaxPaise: creditOf(b), reversal });
+  const freq = ctx.business?.filingFrequency ?? "MONTHLY";
+  const ret = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, b.businessId), eq(t.gstReturns.period, returnPeriod(period, freq))) });
+  const r = applyImsAction({ action, docType, period, today: todayIST(), gstr3bFiled: ret?.status === "filed", creditNoteTaxPaise: creditOf(b), reversal, freq });
   if (!r.ok) {
     if (r.reason === "needs_reversal_declaration") {
       ctx.buttons(ctx.t("cn_reversal_ask", { tax: money(creditOf(b), ctx.lang) }), [
@@ -214,8 +218,8 @@ export async function creditTotals(businessId: string, period: string) {
 
 export async function showCredit(ctx: Ctx) {
   const biz = ctx.business!;
-  const { defaultPeriod } = await import("./returns");
-  const period = defaultPeriod();
+  const { defaultPeriodFor } = await import("./returns");
+  const period = defaultPeriodFor(biz);
   const tot = await creditTotals(biz.id, period);
   const month = monthName(period, ctx.lang);
   if (!tot.safe && !tot.risk && !tot.unchecked) { ctx.sayKey("credit_summary_none", { month }); return; }
@@ -253,30 +257,35 @@ export async function creditText(ctx: Ctx, text: string) {
  */
 export async function imsTick(now = new Date()) {
   const today = todayIST(now);
-  const period = previousPeriod(currentPeriod(now));
   let warned = 0;
-  if (deemedWarningDue(period, today)) {
-    const rows = await db.select({ biz: t.businesses.id, ownerId: t.businesses.ownerId, n: sql<number>`count(*)::int`, tax: sql<number>`sum(${t.bills.cgstPaise} + ${t.bills.sgstPaise} + ${t.bills.igstPaise} + ${t.bills.cessPaise})::bigint` })
-      .from(t.bills).innerJoin(t.businesses, eq(t.businesses.id, t.bills.businessId))
-      .where(and(eq(t.bills.period, period), eq(t.bills.imsStatus, "PENDING_ACTION"), eq(t.bills.status, "confirmed"), eq(t.businesses.filingFrequency, "MONTHLY")))
-      .groupBy(t.businesses.id, t.businesses.ownerId);
-    for (const r of rows) {
-      if (!r.ownerId) continue;
-      const already = await db.query.auditLog.findFirst({ where: and(eq(t.auditLog.businessId, r.biz), eq(t.auditLog.action, "ims.deemed_warning"), sql`${t.auditLog.meta}->>'period' = ${period}`) });
-      if (already) continue;
-      const owner = await db.query.users.findFirst({ where: eq(t.users.id, r.ownerId) });
-      if (!owner) continue;
-      await notify(owner.id, [{ type: "buttons", text: tr(owner.lang, "ims_deemed_warning", { count: r.n, month: monthName(period, owner.lang), date: dmy(gstr2bDate(period)), tax: money(Number(r.tax), owner.lang) }),
-        buttons: [{ id: "menu:credit", title: tr(owner.lang, "m_credit") }] }]);
-      await audit(r.biz, null, "ims.deemed_warning", { period, count: r.n }, { role: "system" });
-      warned++;
-    }
+  // Warn each owner before their GSTR-2B date (the 14th after the month, or after the quarter for QRMP).
+  const waiting = await db.selectDistinct({ id: t.businesses.id, ownerId: t.businesses.ownerId, freq: t.businesses.filingFrequency })
+    .from(t.bills).innerJoin(t.businesses, eq(t.businesses.id, t.bills.businessId))
+    .where(and(eq(t.bills.imsStatus, "PENDING_ACTION"), eq(t.bills.status, "confirmed")));
+  for (const b of waiting) {
+    if (!b.ownerId) continue;
+    const period = returnPeriod(previousPeriod(currentPeriod(now)), b.freq);
+    if (!deemedWarningDue(period, today, 3, b.freq)) continue;
+    const already = await db.query.auditLog.findFirst({ where: and(eq(t.auditLog.businessId, b.id), eq(t.auditLog.action, "ims.deemed_warning"), sql`${t.auditLog.meta}->>'period' = ${period}`) });
+    if (already) continue;
+    const [r] = await db.select({ n: sql<number>`count(*)::int`, tax: sql<number>`coalesce(sum(${t.bills.cgstPaise} + ${t.bills.sgstPaise} + ${t.bills.igstPaise} + ${t.bills.cessPaise}),0)::bigint` })
+      .from(t.bills).where(and(eq(t.bills.businessId, b.id), inArray(t.bills.period, returnMonths(period, b.freq)), eq(t.bills.imsStatus, "PENDING_ACTION"), eq(t.bills.status, "confirmed")));
+    if (!r.n) continue;
+    const owner = await db.query.users.findFirst({ where: eq(t.users.id, b.ownerId) });
+    if (!owner) continue;
+    const label = b.freq === "QRMP" ? quarterLabel(period) : monthName(period, owner.lang);
+    await notify(owner.id, [{ type: "buttons", text: tr(owner.lang, "ims_deemed_warning", { count: r.n, month: label, date: dmy(gstr2bDate(period, b.freq)), tax: money(Number(r.tax), owner.lang) }),
+      buttons: [{ id: "menu:credit", title: tr(owner.lang, "m_credit") }] }]);
+    await audit(b.id, null, "ims.deemed_warning", { period, count: r.n, frequency: b.freq }, { role: "system" });
+    warned++;
   }
   // Apply the portal's automatic rules to what we store.
-  const open = await db.query.bills.findMany({ where: and(inArray(t.bills.imsStatus, ["PENDING_ACTION", "PENDING"]), isNotNull(t.bills.period)), columns: { id: true, businessId: true, imsStatus: true, docType: true, period: true } });
+  const open = await db.select({ id: t.bills.id, businessId: t.bills.businessId, imsStatus: t.bills.imsStatus, docType: t.bills.docType, period: t.bills.period, freq: t.businesses.filingFrequency })
+    .from(t.bills).innerJoin(t.businesses, eq(t.businesses.id, t.bills.businessId))
+    .where(and(inArray(t.bills.imsStatus, ["PENDING_ACTION", "PENDING"]), isNotNull(t.bills.period)));
   let deemed = 0;
   for (const b of open) {
-    const eff = effectiveImsStatus({ status: b.imsStatus as ImsStatus, docType: b.docType === "CREDIT_NOTE" ? "credit_note" : "invoice", period: b.period!, today });
+    const eff = effectiveImsStatus({ status: b.imsStatus as ImsStatus, docType: b.docType === "CREDIT_NOTE" ? "credit_note" : "invoice", period: b.period!, today, freq: b.freq });
     if (eff === b.imsStatus) continue;
     await db.update(t.bills).set({ imsStatus: eff }).where(eq(t.bills.id, b.id));
     await audit(b.businessId, null, "ims.deemed_accepted", { billId: b.id, from: b.imsStatus }, { role: "system" });
@@ -310,4 +319,12 @@ export function rule37Message(L: Lang, b: Bill, st: ReturnType<typeof rule37Stat
     unpaid: money(b.totalPaise - b.paidPaise, L), reverse: money(st.reversalPaise, L) };
   return { type: "buttons" as const, text: tr(L, st.alert === "overdue" ? "rule37_overdue" : "rule37_alert", vars),
     buttons: [{ id: `paid:${b.id}`, title: tr(L, "b_mark_paid") }, { id: `ppaid:${b.id}`, title: tr(L, "b_part_paid") }] };
+}
+
+/** "🟢 Supplier record: GREEN — 5 of 5 bills filed on time (from GSTR-2B)" — or not enough history yet. */
+export function vendorLine(ctx: Ctx, v: VendorScore) {
+  if (v.level === "INSUFFICIENT_DATA") return ctx.t("vendor_insufficient", { total: v.total });
+  const icon = v.level === "GREEN" ? "🟢" : v.level === "AMBER" ? "🟠" : "🔴";
+  return ctx.t("vendor_line", { icon, level: ctx.t(`vendor_${v.level}`), onTime: v.onTime, total: v.total, late: v.late, missing: v.missing,
+    source: ctx.t(v.source === "demo" ? "vendor_src_demo" : "vendor_src_gstr2b") });
 }

@@ -2,7 +2,8 @@
  * Invoice Management System (IMS) — the Owner's accept / reject / pending choice on each supplier record.
  * Sources: GSTN IMS advisories (from 1 Oct 2024); for credit notes, see IMS_CREDIT_NOTE_SOURCES.
  */
-import { addDays, nextPeriod } from "./period";
+import { addDays } from "./period";
+import { gstr2bDateFor, returnPeriod, type FilingFrequency } from "./qrmp";
 
 /** Legal basis for the credit-note rules below (one-period Pending limit, reversal declaration, effect of rejection). */
 export const IMS_CREDIT_NOTE_SOURCES = [
@@ -17,27 +18,36 @@ export type ImsDocType = "invoice" | "credit_note";
 /** Credit notes may be kept Pending for one tax period only, from the October 2025 tax period (IMS_CREDIT_NOTE_SOURCES). */
 export const CN_PENDING_LIMIT_FROM = "2025-10";
 
-/** GSTR-2B for a month is generated on the 14th of the next month (monthly filers). */
-export function gstr2bDate(period: string): string {
-  return `${nextPeriod(period)}-14`;
+/** GSTR-2B (and IMS deemed acceptance) is made on the 14th after the tax period: the month, or the quarter for QRMP. */
+export function gstr2bDate(period: string, freq: FilingFrequency = "MONTHLY"): string {
+  return gstr2bDateFor(period, freq);
 }
+/** The next tax period after the one containing `period` (a month, or the next quarter-end month for QRMP). */
+const nextTaxPeriod = (period: string, freq: FilingFrequency) => {
+  const p = returnPeriod(period, freq);
+  const [y, m] = p.split("-").map(Number);
+  const step = freq === "QRMP" ? 3 : 1;
+  const mm = m + step;
+  return mm > 12 ? `${y + 1}-${String(mm - 12).padStart(2, "0")}` : `${y}-${String(mm).padStart(2, "0")}`;
+};
 
 /** True in the few days before the 14th, while untouched records can still be acted on. */
-export function deemedWarningDue(period: string, today: string, warnDays = 3): boolean {
-  const d = gstr2bDate(period);
+export function deemedWarningDue(period: string, today: string, warnDays = 3, freq: FilingFrequency = "MONTHLY"): boolean {
+  const d = gstr2bDate(period, freq);
   return today >= addDays(d, -warnDays) && today < d;
 }
 
-/** Last date a credit note of `period` may stay Pending: just before the next period's GSTR-2B. */
-export function creditNotePendingLapsesOn(period: string): string | null {
-  return period >= CN_PENDING_LIMIT_FROM ? gstr2bDate(nextPeriod(period)) : null;
+/** Last date a credit note of `period` may stay Pending: just before the NEXT tax period's GSTR-2B (one month, or one quarter for QRMP). */
+export function creditNotePendingLapsesOn(period: string, freq: FilingFrequency = "MONTHLY"): string | null {
+  return period >= CN_PENDING_LIMIT_FROM ? gstr2bDate(nextTaxPeriod(period, freq), freq) : null;
 }
 
 /** What the record counts as today, after the portal's automatic rules. */
-export function effectiveImsStatus(o: { status: ImsStatus; docType: ImsDocType; period: string; today: string }): ImsStatus {
-  if (o.status === "PENDING_ACTION" && o.today >= gstr2bDate(o.period)) return "DEEMED_ACCEPTED";
+export function effectiveImsStatus(o: { status: ImsStatus; docType: ImsDocType; period: string; today: string; freq?: FilingFrequency }): ImsStatus {
+  const freq = o.freq ?? "MONTHLY";
+  if (o.status === "PENDING_ACTION" && o.today >= gstr2bDate(o.period, freq)) return "DEEMED_ACCEPTED";
   if (o.status === "PENDING" && o.docType === "credit_note") {
-    const lapse = creditNotePendingLapsesOn(o.period);
+    const lapse = creditNotePendingLapsesOn(o.period, freq);
     if (lapse && o.today >= lapse) return "DEEMED_ACCEPTED";
   }
   return o.status;
@@ -72,12 +82,13 @@ export type ImsActionResult =
  */
 export function applyImsAction(o: {
   action: ImsAction; docType: ImsDocType; period: string; today: string; gstr3bFiled: boolean;
-  creditNoteTaxPaise?: number; reversal?: ReversalDeclaration;
+  creditNoteTaxPaise?: number; reversal?: ReversalDeclaration; freq?: FilingFrequency;
 }): ImsActionResult {
   if (o.gstr3bFiled) return { ok: false, reason: "return_filed" };
-  const recompute2b = o.today >= gstr2bDate(o.period);
+  const freq = o.freq ?? "MONTHLY";
+  const recompute2b = o.today >= gstr2bDate(o.period, freq);
   if (o.action === "pending") {
-    const lapse = o.docType === "credit_note" ? creditNotePendingLapsesOn(o.period) : null;
+    const lapse = o.docType === "credit_note" ? creditNotePendingLapsesOn(o.period, freq) : null;
     if (lapse && o.today >= lapse) return { ok: false, reason: "pending_not_allowed" };
     return { ok: true, status: "PENDING", recompute2b, notifyAccountant: false, reversalPaise: 0 };
   }

@@ -1,3 +1,8 @@
 import { redirect } from "next/navigation";
-import { defaultPeriod } from "@/engine/flows/returns";
-export default function ReturnIndex() { redirect(`/app/return/${defaultPeriod()}`); }
+import { requireOwner } from "@/lib/guard";
+import { defaultPeriodFor } from "@/engine/flows/returns";
+
+export default async function ReturnIndex() {
+  const { business } = await requireOwner();
+  redirect(`/app/return/${defaultPeriodFor(business)}`);
+}

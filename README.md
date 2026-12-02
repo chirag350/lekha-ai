@@ -75,6 +75,12 @@ Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Pre
 
 **Failure recovery:** on `/mock-portal` (signed in as a demo user) press **Fail next portal call**, approve a return with PIN `1234` — Lekha says the portal didn't answer and keeps the approval — then press **Run scheduler now** (or wait ≤5 minutes): it's filed and the owner is told. Same from the terminal: `pnpm portal:fail` (`pnpm portal:fail 0` to clear). Set `DEMO_CONTROLS=on` to show the controls without a demo session.
 
+## Tier 2: QRMP, supplier trust, CA exports, evals
+- **QRMP:** set *Monthly / Quarterly (QRMP)* on the Return page, in WhatsApp (menu → More) or at JanAI onboarding. Quarterly filers get one return per quarter (GSTR-1 by the 13th, GSTR-3B by the 22nd/24th by State), PMT-06 and optional IFF reminders in months 1–2, and quarterly GSTR-2B / IMS deemed acceptance.
+- **Supplier trust:** GREEN / AMBER / RED from GSTR-2B evidence only (on time, late, missing); *Insufficient data* under 3 bills. Labelled as demo data on demo businesses. Shown on the Credit Guard card, the bill page and Tax credit → Suppliers.
+- **CA exports** (return page): *Excel registers (Tally layout)* and, for accountants, the *Scrutiny-ready working file* (ZIP: registers + CSV, source bills, IMS decisions and credit-note reversals, s.17(5) flags and overrides, dated rule citations, notice drafts, audit log, return JSON with SIMULATED refs).
+- **Evals:** `pnpm eval:offline` (no keys: gauntlet 6/6, notice clocks/reconciliation 10/10, rule retrieval, 50-bill answer key) · `pnpm eval` (adds 50-bill read time & field accuracy, 30 rule questions incl. 6 out-of-scope traps, 10 notice drafts — runs when `GEMINI_API_KEY` is set, otherwise SKIPPED) · `pnpm eval:promptfoo` + `pnpm eval:view` (same AI suites in Promptfoo, needs the dev server) · results on `/ca/evals`. The 50 bills are synthetic SAMPLE documents generated from a fixed seed; add real shop photos for a field benchmark. Targets stay targets until a keyed run is recorded.
+
 ## Honesty rules (see `docs/adr/0001-no-invented-data.md`)
 Real bills are processed for real. A supplier's filing status comes only from a GSTR-2B upload, a person's mark, or the labelled demo data — otherwise it says "not checked yet". E-way bill numbers and filing receipts come from the mock portal and are labelled SIMULATED everywhere.
 

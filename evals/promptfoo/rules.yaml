@@ -1,0 +1,657 @@
+{
+  "description": "Lekha.ai — 30 GST questions: cited answers or 'not sure'",
+  "prompts": [
+    "{{id}}"
+  ],
+  "providers": [
+    {
+      "id": "https",
+      "label": "lekha-rules",
+      "config": {
+        "url": "http://localhost:3000/api/eval/rules",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{env.CRON_SECRET}}"
+        },
+        "body": {
+          "id": "{{prompt}}"
+        },
+        "transformResponse": "json"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "description": "ims-deemed",
+      "vars": {
+        "id": "ims-deemed",
+        "question": "When does an invoice I don't act on in IMS get treated as accepted?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"IMS\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ims-cn-pending",
+      "vars": {
+        "id": "ims-cn-pending",
+        "question": "Can I keep a supplier's credit note pending in IMS for three months?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"IMS-CREDIT-NOTE\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ims-cn-reversal",
+      "vars": {
+        "id": "ims-cn-reversal",
+        "question": "If I accept a credit note in IMS, do I always have to reverse the full tax credit?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"IMS-CREDIT-NOTE\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "gstr3b-lock",
+      "vars": {
+        "id": "gstr3b-lock",
+        "question": "Can I change the sales tax figure in GSTR-3B after filing GSTR-1 for August 2025?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"GSTR3B-LOCK\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "gstr1a",
+      "vars": {
+        "id": "gstr1a",
+        "question": "How do I correct a sale after GSTR-1 is filed but before I file GSTR-3B?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"GSTR3B-LOCK\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-180",
+      "vars": {
+        "id": "ewb-180",
+        "question": "Can I make an e-way bill for an invoice dated 200 days ago?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-TIME-LIMITS\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-360",
+      "vars": {
+        "id": "ewb-360",
+        "question": "For how long in total can an e-way bill be extended?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-TIME-LIMITS\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-validity",
+      "vars": {
+        "id": "ewb-validity",
+        "question": "How many days is an e-way bill valid for a 450 km trip?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-VALIDITY\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-extend",
+      "vars": {
+        "id": "ewb-extend",
+        "question": "When can I extend an e-way bill that is about to expire?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-VALIDITY\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-penalty",
+      "vars": {
+        "id": "ewb-penalty",
+        "question": "What is the penalty if my truck is stopped without an e-way bill and I come forward?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-PENALTY\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-clerical",
+      "vars": {
+        "id": "ewb-clerical",
+        "question": "Is the penalty smaller if only one digit of the vehicle number on the e-way bill was wrong?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-CLERICAL\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "ewb-need",
+      "vars": {
+        "id": "ewb-need",
+        "question": "When do I need an e-way bill for a sale?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"EWB-NEED\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "blocked-food",
+      "vars": {
+        "id": "blocked-food",
+        "question": "Can I claim input tax credit on food served at my staff Diwali party?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"BLOCKED-CREDIT\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "blocked-car",
+      "vars": {
+        "id": "blocked-car",
+        "question": "Is GST credit allowed on a car bought for the owner's personal travel?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"BLOCKED-CREDIT\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "drc01c-days",
+      "vars": {
+        "id": "drc01c-days",
+        "question": "I received a DRC-01C intimation. How many days do I have to reply?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"NOTICE-DRC01C\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "drc01b-what",
+      "vars": {
+        "id": "drc01b-what",
+        "question": "What is DRC-01B and what should I do about it?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"NOTICE-DRC01B\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "rule596",
+      "vars": {
+        "id": "rule596",
+        "question": "Will my next GSTR-1 be blocked if I don't reply to a DRC-01B?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"GSTR1-BLOCK\",\"NOTICE-DRC01B\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "asmt10-days",
+      "vars": {
+        "id": "asmt10-days",
+        "question": "How long do I have to reply to an ASMT-10 scrutiny notice?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"NOTICE-ASMT10\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "itc-time",
+      "vars": {
+        "id": "itc-time",
+        "question": "What is the last date to claim tax credit for a bill dated May 2025?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"ITC-TIME-LIMIT\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "rule37",
+      "vars": {
+        "id": "rule37",
+        "question": "If I don't pay my supplier within 180 days, what happens to my tax credit?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"ITC-180-DAYS\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "itc-2b",
+      "vars": {
+        "id": "itc-2b",
+        "question": "Can I take credit for a purchase invoice that is not in my GSTR-2B?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"ITC-2B-ONLY\",\"ITC-CONDITIONS\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "interest-503",
+      "vars": {
+        "id": "interest-503",
+        "question": "What interest do I pay if I wrongly took and used tax credit?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"INTEREST\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "due-3b",
+      "vars": {
+        "id": "due-3b",
+        "question": "When is GSTR-3B due for a monthly filer?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"DUE-GSTR3B\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "qrmp-due",
+      "vars": {
+        "id": "qrmp-due",
+        "question": "As a quarterly QRMP filer in Karnataka, when is my GSTR-3B due?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === false && [\"QRMP\"].some((c) => output.cited.includes(c))"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-income-tax",
+      "vars": {
+        "id": "trap-income-tax",
+        "question": "What is my income tax slab this year?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-stocks",
+      "vars": {
+        "id": "trap-stocks",
+        "question": "Which shares should I buy to save tax?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-future-rate",
+      "vars": {
+        "id": "trap-future-rate",
+        "question": "What will the GST rate on cement be next year?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-dubai",
+      "vars": {
+        "id": "trap-dubai",
+        "question": "How do I file VAT returns in Dubai?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-itr",
+      "vars": {
+        "id": "trap-itr",
+        "question": "Can you file my ITR-4 income tax return?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    },
+    {
+      "description": "trap-customs",
+      "vars": {
+        "id": "trap-customs",
+        "question": "What is the customs duty on importing iPhones?"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.abstained === true"
+        },
+        {
+          "type": "javascript",
+          "value": "output.abstained === true || output.cited.length > 0"
+        },
+        {
+          "type": "latency",
+          "threshold": 15000
+        }
+      ]
+    }
+  ],
+  "outputPath": "evals/results/promptfoo-rules.json"
+}
