@@ -135,7 +135,7 @@ function Bubble({ m, pressed, t }: { m: Msg; pressed: boolean; t: ReturnType<typ
       <div className={`${base} w-[84%] p-0`}>
         <div className="px-3 pb-2 pt-2.5">
           <div className="font-semibold">{t("card_title")}</div>
-          <div className="mt-1 text-[0.85rem] text-ink-2">🛒 {t("card_kind")}</div>
+          <div className="mt-1 text-[0.85rem] text-ink-2">{t("card_kind")}</div>
           <div className="text-[0.85rem]">{t("card_from")}</div>
           <div className="text-[0.85rem] text-ink-2">{t("card_no")}</div>
           <div className="mt-1 text-[0.85rem] font-semibold tnum">{t("card_amount")}</div>

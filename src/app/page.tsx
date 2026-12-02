@@ -20,7 +20,7 @@ export default async function Home() {
         <Hero />
         <Pain />
         <How />
-        <section id="features" aria-label={t("features")} className="space-y-28 py-28 sm:space-y-36 sm:py-36">
+        <section id="features" aria-label={t("features")} className="space-y-28 pb-24 sm:space-y-36 sm:pb-32">
           <div className="mx-auto max-w-7xl px-4 sm:px-6"><CreditGuard /></div>
           <div className="mx-auto max-w-7xl px-4 sm:px-6"><TruckShield /></div>
           <div className="mx-auto max-w-7xl px-4 sm:px-6"><ReturnDemo /></div>

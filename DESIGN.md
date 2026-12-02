@@ -30,19 +30,19 @@ typography:
   display:
     fontFamily: "Geist, Noto Sans Devanagari, Noto Sans Kannada, system-ui, sans-serif"
     fontSize: "clamp(2.2rem, 7vw, 5.6rem)"
-    fontWeight: 650
+    fontWeight: 600
     lineHeight: 1.02
     letterSpacing: "-0.035em"
   headline:
     fontFamily: "Geist, Noto Sans Devanagari, Noto Sans Kannada, system-ui, sans-serif"
     fontSize: "2rem"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.15
     letterSpacing: "-0.02em"
   amount:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "2.1rem"
-    fontWeight: 650
+    fontWeight: 600
     lineHeight: 1
     letterSpacing: "-0.03em"
     fontFeature: "tnum, lnum"
@@ -159,9 +159,9 @@ Restrained on Operate surfaces and committed on the landing page, where full-ble
 
 **Faces:** Geist sets Latin text and all numerals. Noto Sans Devanagari and Noto Sans Kannada set Hindi and Kannada, the same scripts the PDF exports use. Geist Mono sets IDs. One stack serves every script, so a language switch never changes the layout.
 
-- **Display** (650, -0.035em, 1.02): landing headings only. Under hi/kn the line height opens to 1.3 and tracking returns to 0.
-- **Headline** (600, -0.02em): page titles in the app (1.75–2rem fixed) and section subheads.
-- **Amount** (650, -0.03em, tabular): every rupee figure. Indian grouping (₹1,13,280) in every language, including React Bits CountUp, which was changed to lakh grouping.
+- **Display** (600, -0.035em, 1.02): landing headings only. Under hi/kn the line height opens to 1.3 and tracking returns to 0.
+- **Headline** (500, -0.02em): page titles in the app (1.75–2rem fixed) and section subheads.
+- **Amount** (600, -0.03em, tabular): every rupee figure. Indian grouping (₹1,13,280) in every language, including React Bits CountUp, which was changed to lakh grouping.
 - **Body** (17px / 1.55, 1.7 for hi/kn): prose at a 65ch measure or less.
 - **Label** (13px, 500, ink-3): field labels and column heads. Sentence case, never tracked caps.
 - **Mono**: bill numbers, GSTINs, vehicle numbers, simulated refs.

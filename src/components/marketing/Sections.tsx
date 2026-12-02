@@ -1,7 +1,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BookOpenCheck, Compass, FileSpreadsheet, Globe, Lock, ScanText, ShieldCheck, Truck, UserCheck } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Camera, Compass, FileSpreadsheet, FileWarning, Globe, ListChecks, Lock, ScanText, ShieldCheck, Truck, UserCheck } from "lucide-react";
 import { LogoMark, TelegramIcon, WhatsAppIcon, Wordmark } from "@/components/brand";
 import { RevealTitle } from "./RevealTitle";
 import { Chat } from "@/components/chat/Chat";
@@ -11,13 +11,13 @@ export async function TryIt() {
   const t = await getTranslations("try");
   return (
     <section id="try" className="border-y border-line bg-ground-2/60 py-24 sm:py-32" aria-labelledby="try-title">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
-        <div className="lg:col-span-5">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5 lg:pt-12">
           <h2 id="try-title" className="display text-[clamp(2.4rem,5vw,4rem)]">{t("title")}</h2>
           <p className="mt-5 max-w-md text-[1.15rem] leading-relaxed text-ink-2">{t("sub")}</p>
           <p className="mt-6 max-w-md text-[0.95rem] text-ink-3">{t("stack")}</p>
         </div>
-        <div className="lg:col-span-7"><Chat height="h-[540px]" /></div>
+        <div className="lg:col-span-7"><Chat height="h-[460px]" /></div>
       </div>
     </section>
   );
@@ -27,27 +27,32 @@ export async function Agents() {
   const t = await getTranslations("agents");
   const trace = [
     { k: "router", Icon: Compass, ev: t("ev_router") },
-    { k: "intake", Icon: ScanText, ev: "SCD/1184 · ₹75,520" },
+    { k: "reader", Icon: Camera, ev: "SCD/1184 · ₹75,520" },
+    { k: "verifier", Icon: ListChecks, ev: t("ev_verifier") },
+    { k: "intake", Icon: ScanText, ev: "18% · ₹11,520" },
     { k: "guard", Icon: ShieldCheck, ev: t("ev_guard") },
     { k: "shield", Icon: Truck, ev: "> ₹50,000 · 180 km" },
     { k: "return", Icon: FileSpreadsheet, ev: t("ev_return") },
     { k: "rules", Icon: BookOpenCheck, ev: "CGST s.16(4)" },
+    { k: "notice", Icon: FileWarning, ev: t("ev_notice") },
   ] as const;
   return (
     <section className="band py-24 sm:py-32" aria-labelledby="agents-title">
       <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="agents-title" className="display text-[clamp(2.4rem,5vw,4rem)]">{t("title")}</h2>
+        <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+          <h2 id="agents-title" className="display text-[clamp(2.2rem,4vw,3.5rem)]">
+            {t("title").split(/(?<=[.।])\s+/).map((line) => <span key={line} className="block">{line}</span>)}
+          </h2>
           <p className="mt-5 max-w-md text-[1.15rem] leading-relaxed text-band-ink/75">{t("sub")}</p>
         </div>
         {/* One bill's trail through the agents, the way the audit log records it. */}
         <ol className="lg:col-span-7">
           {trace.map(({ k, Icon, ev }) => (
-            <li key={k} className="grid grid-cols-[2.25rem_1fr] items-start gap-x-3 border-b border-white/10 py-4 sm:grid-cols-[2.25rem_9.5rem_1fr_auto] sm:items-center">
-              <span className="grid size-9 place-items-center rounded-lg bg-white/8"><Icon className="size-[18px] text-band-ink/80" strokeWidth={1.75} /></span>
-              <span className="font-semibold sm:pt-0">{t(k)}</span>
+            <li key={k} className="grid grid-cols-[2.25rem_1fr] items-start gap-x-3 border-b border-white/10 py-3 sm:min-h-16 sm:grid-cols-[2.25rem_9rem_1fr_auto] sm:items-center">
+              <span className="row-span-3 grid size-9 place-items-center rounded-lg bg-white/8 sm:row-span-1"><Icon className="size-[18px] text-band-ink/80" strokeWidth={1.75} /></span>
+              <span className="font-medium max-sm:leading-9">{t(k)}</span>
               <span className="col-start-2 text-band-ink/75 sm:col-start-auto">{t(`${k}d`)}</span>
-              <span className="mono col-start-2 text-[0.78rem] text-band-ink/55 sm:col-start-auto sm:text-right">{ev}</span>
+              <span className="mono col-start-2 whitespace-nowrap text-[0.78rem] text-band-ink/55 sm:col-start-auto sm:text-right">{ev}</span>
             </li>
           ))}
           <li className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-card p-5 text-ink">
@@ -56,7 +61,7 @@ export async function Agents() {
               <div className="font-semibold">{t("you")}</div>
               <div className="text-[1rem] text-ink-2">{t("youd")}</div>
             </div>
-            <span className="inline-flex items-center gap-2 text-[0.875rem] text-ink-3"><Lock className="size-4" strokeWidth={1.75} />{t("pin_log")}</span>
+            <span className="inline-flex basis-full items-center gap-2 pl-14 text-[0.875rem] text-ink-3 sm:basis-auto sm:pl-0"><Lock className="size-4" strokeWidth={1.75} />{t("pin_log")}</span>
           </li>
         </ol>
       </div>
@@ -140,11 +145,9 @@ export async function Pricing() {
   ];
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32" aria-labelledby="pricing-title">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 id="pricing-title" className="display text-[clamp(2.4rem,5.4vw,4.2rem)]">{t("title")}</h2>
-        <p className="max-w-sm text-[0.95rem] leading-snug text-ink-3">{t("note")}</p>
-      </div>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
+      <h2 id="pricing-title" className="display text-[clamp(2.4rem,5.4vw,4.2rem)]">{t("title")}</h2>
+      <p className="mt-4 max-w-md text-[1rem] leading-snug text-ink-3">{t("note")}</p>
+      <div className="mt-10 grid gap-4 md:grid-cols-3">
         {plans.map((p) => (
           <div key={p.k} className={`flex flex-col rounded-2xl p-7 sm:p-8 ${p.hi ? "band" : "border border-line bg-card"}`}>
             <h3 className={`text-[1.05rem] font-medium ${p.hi ? "text-band-ink/80" : "text-ink-2"}`}>{t(p.k)}</h3>
