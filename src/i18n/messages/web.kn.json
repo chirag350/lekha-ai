@@ -152,7 +152,7 @@
     "slow": "ತುಂಬಾ ಮೆಸೇಜ್‌ಗಳು. ಒಂದು ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
     "start": "ಚಾಟ್ ಶುರು ಮಾಡಿ",
     "open_bill": "ಬಿಲ್ ತೆರೆಯಿರಿ",
-    "stack": "ಆರು Lyzr ಏಜೆಂಟ್‌ಗಳು, ಓದಲು Gemini ಮತ್ತು ಧ್ವನಿಗೆ Sarvam ಮೇಲೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
+    "stack": "ಏಳು Lyzr ಏಜೆಂಟ್‌ಗಳು, ಬಿಲ್ ಓದಲು ವಿಷನ್ AI ಮಾದರಿ ಮತ್ತು ಧ್ವನಿಗೆ Sarvam ಮೇಲೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
     "intro": "ನನಗೆ ಒಂದು ಬಿಲ್ ಕಳಿಸಿ, ಅದನ್ನು ಓದಿ, ಪರಿಶೀಲಿಸಿ ಏನು ಮಾಡಬೇಕು ಎಂದು ಹೇಳುತ್ತೇನೆ. ಕೆಳಗಿನ ಮಾದರಿ ಬಿಲ್ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಫೋಟೋ ಅಥವಾ PDF ಸೇರಿಸಿ."
   },
   "agents": {
@@ -515,7 +515,7 @@
     "ev_offline": "AI ಕೀ ಬೇಕಿಲ್ಲ",
     "ev_ai": "AI ಪೈಪ್‌ಲೈನ್ ಬಳಸುತ್ತದೆ",
     "ev_cases": "{total} ರಲ್ಲಿ {ok} ಕೇಸ್ ಪಾಸ್ — ಎಲ್ಲಾ ತೋರಿಸಿ",
-    "ev_cmd": "pnpm eval ಎಲ್ಲಾ ಸೂಟ್ ಓಡಿಸುತ್ತದೆ (GEMINI_API_KEY ಇದ್ದರೆ AI ಸೂಟ್ ಕೂಡ) · pnpm eval:offline · Promptfoo ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ pnpm eval:promptfoo ನಂತರ pnpm eval:view."
+    "ev_cmd": "pnpm eval ಎಲ್ಲಾ ಸೂಟ್ ಓಡಿಸುತ್ತದೆ (LLM_BASE_URL ಅಥವಾ GEMINI_API_KEY ಇದ್ದರೆ AI ಸೂಟ್ ಕೂಡ) · pnpm eval:offline · Promptfoo ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ pnpm eval:promptfoo ನಂತರ pnpm eval:view."
   },
   "login": {
     "title": "WhatsApp ನಿಂದ ಲಾಗಿನ್",

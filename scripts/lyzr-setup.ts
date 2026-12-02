@@ -1,6 +1,7 @@
 /**
- * Creates (or re-creates) the seven Lekha.ai agents in Lyzr Studio from src/agents/defs.ts
- * and writes their IDs into .env.local. Run: pnpm lyzr:setup
+ * Syncs the Lekha.ai agents in Lyzr Studio with src/agents/defs.ts. An agent whose ID is already in .env.local is
+ * updated in place (instructions, model); a missing one is created and its ID written to .env.local.
+ * Safe to re-run after changing prompts or LYZR_MODEL. Run: pnpm lyzr:setup
  */
 import { config } from "dotenv";
 config({ path: ".env.local" });
@@ -20,9 +21,11 @@ async function main() {
       agent_role: def.role,
       agent_goal: "Help Indian small businesses with GST paperwork accurately, in simple words, never inventing facts.",
       agent_instructions: def.instructions,
-      provider_id: process.env.LYZR_PROVIDER_ID ?? "google",
-      model: process.env.LYZR_MODEL ?? "gemini/gemini-2.5-flash",
-      llm_credential_id: process.env.LYZR_CREDENTIAL_ID ?? "lyzr_google",
+      provider_id: process.env.LYZR_PROVIDER_ID ?? "openai",
+      model: process.env.LYZR_MODEL ?? "openai/gpt-6-luna",
+      llm_credential_id: process.env.LYZR_CREDENTIAL_ID ?? "lyzr_openai",
+      // An agent can pin its own model (the Reader does).
+      ...("lyzr" in def ? def.lyzr : {}),
       temperature: 0.2,
       top_p: 0.9,
       features: [],
@@ -30,9 +33,15 @@ async function main() {
       response_format: { type: "json_object" },
       store_messages: false,
     };
-    const res = await fetch(`${base}/v3/agents/`, {
-      method: "POST", headers: { "content-type": "application/json", "x-api-key": key }, body: JSON.stringify(body),
-    });
+    const headers = { "content-type": "application/json", "x-api-key": key };
+    const existing = process.env[def.env];
+    if (existing) {
+      const put = await fetch(`${base}/v3/agents/${existing}`, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (put.ok) { console.log(`↻ ${def.name}: ${existing} (updated)`); continue; }
+      if (put.status !== 404) { console.error(`✗ ${name}: update ${put.status} ${(await put.text()).slice(0, 300)}`); continue; }
+      console.log(`  ${def.name}: ${existing} no longer exists, creating a new one`);
+    }
+    const res = await fetch(`${base}/v3/agents/`, { method: "POST", headers, body: JSON.stringify(body) });
     const text = await res.text();
     if (!res.ok) { console.error(`✗ ${name}: ${res.status} ${text.slice(0, 300)}`); continue; }
     const { agent_id } = JSON.parse(text) as { agent_id: string };

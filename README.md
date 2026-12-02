@@ -7,7 +7,7 @@ Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
 ## What it does
 | Feature | Where | Notes |
 |---|---|---|
-| Read any bill | WhatsApp, Telegram, web | Gemini vision reads, the Lyzr **Intake** agent cleans up. Unclear fields are asked, never guessed. |
+| Read any bill | WhatsApp, Telegram, web | A vision model reads (OpenAI-compatible via `LLM_BASE_URL`, or Gemini), a second pass cross-checks, the Lyzr **Intake** agent cleans up. Unclear fields are asked, never guessed. |
 | Bill checks | all | Real GSTIN checksum, CGST/SGST vs IGST, totals, GST 2.0 rates (22 Sep 2025), duplicates, wrong buyer GSTIN, 30-Nov credit deadline. |
 | Credit Guard | all | Tax credit per bill, supplier filing status from a real **GSTR-2B upload** (never guessed), accept/reject/wait advice (IMS), a polite supplier reminder the owner approves and forwards. |
 | Truck Shield | all | Sales > ₹50,000 → e-way bill draft, driver adds the vehicle number on a one-field link, Rule 138(10) validity, expiry alert. Generation is **simulated** and labelled. |
@@ -22,13 +22,13 @@ Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
 ## Architecture
 ```
 WhatsApp (Meta Cloud API) ─┐
-Telegram (grammY Api)  ────┼─► webhooks ─► queue (QStash, or in-process `after`) ─► engine ─► Lyzr agents (Gemini fallback)
+Telegram (grammY Api)  ────┼─► webhooks ─► queue (QStash, or in-process `after`) ─► engine ─► Lyzr agents (LLM fallback)
 Web chat + dashboard  ─────┘                                                        │
                                 Postgres (Drizzle, pgvector) · Supabase Storage · outbox + retries · audit log
 ```
 - `src/engine/` — one conversation engine for every channel (`flows/*`: onboarding, bills, credit, eway, returns, ask, g2b, sale, account).
 - `src/channels/` — WhatsApp / Telegram adapters (buttons, lists, links, documents, voice).
-- `src/agents/` — seven Lyzr agents defined once in `defs.ts` (Router, Intake, Credit Guard, Truck Shield, Return, GST Rules, Notice Triage); `pnpm lyzr:setup` creates them in Lyzr Studio. If an agent isn't configured or Lyzr fails, the same instructions run on Gemini.
+- `src/agents/` — seven Lyzr agents defined once in `defs.ts` (Router, Intake, Credit Guard, Truck Shield, Return, GST Rules, Notice Triage); `pnpm lyzr:setup` creates them in Lyzr Studio. If an agent isn't configured or Lyzr fails, the same instructions run on an OpenAI-compatible LLM (`LLM_BASE_URL`, e.g. OpenRouter) or Gemini (`src/agents/llm.ts`).
 - `src/gst/` — pure, tested tax logic (`pnpm test`): IMS, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight.
 - `src/portal/` — the one swappable connector to the (simulated) GST portal; everything from it carries the **SIMULATED MOCK GST PORTAL** badge.
 - Decisions: `GLOSSARY.md`, `docs/adr/`, `DESIGN.md`, `PRODUCT.md`.
@@ -38,7 +38,8 @@ Web chat + dashboard  ─────┘                                        
 pnpm install
 cp .env.example .env.local        # fill in keys (see below)
 pnpm db:push                       # create tables (Postgres with pgvector) + append-only audit_log trigger
-pnpm rules:seed                    # GST rule library (+ embeddings when GEMINI_API_KEY is set)
+pnpm rules:seed                    # GST rule library (+ embeddings when LLM_EMBED_MODEL or GEMINI_API_KEY is set)
+pnpm bills:embed                   # re-embed saved bills after changing the embedding model
 pnpm db:seed                       # labelled demo businesses + sample bills
 pnpm gauntlet                      # second demo business with the 6-mistake gauntlet (+ 6/6 check)
 pnpm lyzr:setup                    # create the 7 Lyzr agents, writes their IDs to .env.local
@@ -46,7 +47,7 @@ pnpm dev                           # http://localhost:3000
 pnpm webhooks                      # register Telegram webhook, print WhatsApp webhook settings
 pnpm cron:schedule                 # QStash: run /api/cron/tick every 5 minutes (needs a public APP_URL)
 ```
-Keys: `GEMINI_API_KEY`, `LYZR_API_KEY` (+ `LYZR_PROVIDER_ID`/`LYZR_MODEL`/`LYZR_CREDENTIAL_ID` matching your Lyzr account), `SARVAM_API_KEY`, `DATABASE_URL` (Supabase), `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (bill files; without them files go to `./storage`), WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_DISPLAY_NUMBER`), Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`), optional QStash, `CRON_SECRET`, `APP_URL`.
+Keys: `LLM_BASE_URL` + `LLM_API_KEY` + `LLM_MODEL` (OpenAI-compatible, e.g. OpenRouter; see `.env.example` for vision/draft/fallback/embedding models) or `GEMINI_API_KEY`, `LYZR_API_KEY` (+ `LYZR_PROVIDER_ID`/`LYZR_MODEL`/`LYZR_CREDENTIAL_ID` matching your Lyzr account), `SARVAM_API_KEY`, `DATABASE_URL` (Supabase), `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (bill files; without them files go to `./storage`), WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_DISPLAY_NUMBER`), Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`), optional QStash, `CRON_SECRET`, `APP_URL`.
 
 For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http://localhost:3000`) and set `APP_URL` to that URL.
 
@@ -79,7 +80,7 @@ Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Pre
 - **QRMP:** set *Monthly / Quarterly (QRMP)* on the Return page, in WhatsApp (menu → More) or at JanAI onboarding. Quarterly filers get one return per quarter (GSTR-1 by the 13th, GSTR-3B by the 22nd/24th by State), PMT-06 and optional IFF reminders in months 1–2, and quarterly GSTR-2B / IMS deemed acceptance.
 - **Supplier trust:** GREEN / AMBER / RED from GSTR-2B evidence only (on time, late, missing); *Insufficient data* under 3 bills. Labelled as demo data on demo businesses. Shown on the Credit Guard card, the bill page and Tax credit → Suppliers.
 - **CA exports** (return page): *Excel registers (Tally layout)* and, for accountants, the *Scrutiny-ready working file* (ZIP: registers + CSV, source bills, IMS decisions and credit-note reversals, s.17(5) flags and overrides, dated rule citations, notice drafts, audit log, return JSON with SIMULATED refs).
-- **Evals:** `pnpm eval:offline` (no keys: gauntlet 6/6, notice clocks/reconciliation 10/10, rule retrieval, 50-bill answer key) · `pnpm eval` (adds 50-bill read time & field accuracy, 30 rule questions incl. 6 out-of-scope traps, 10 notice drafts — runs when `GEMINI_API_KEY` is set, otherwise SKIPPED) · `pnpm eval:promptfoo` + `pnpm eval:view` (same AI suites in Promptfoo, needs the dev server) · results on `/ca/evals`. The 50 bills are synthetic SAMPLE documents generated from a fixed seed; add real shop photos for a field benchmark. Targets stay targets until a keyed run is recorded.
+- **Evals:** `pnpm eval:offline` (no keys: gauntlet 6/6, notice clocks/reconciliation 10/10, rule retrieval, 50-bill answer key) · `pnpm eval` (adds 50-bill read time & field accuracy, 30 rule questions incl. 6 out-of-scope traps, 10 notice drafts — runs when `LLM_BASE_URL` or `GEMINI_API_KEY` is set, otherwise SKIPPED) · `pnpm eval:promptfoo` + `pnpm eval:view` (same AI suites in Promptfoo, needs the dev server) · results on `/ca/evals`. The 50 bills are synthetic SAMPLE documents generated from a fixed seed; add real shop photos for a field benchmark. Targets stay targets until a keyed run is recorded.
 
 ## Honesty rules (see `docs/adr/0001-no-invented-data.md`)
 Real bills are processed for real. A supplier's filing status comes only from a GSTR-2B upload, a person's mark, or the labelled demo data — otherwise it says "not checked yet". E-way bill numbers and filing receipts come from the mock portal and are labelled SIMULATED everywhere.

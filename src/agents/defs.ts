@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { READER_SYSTEM, VERIFIER_SYSTEM, crossSchema, visionSchema } from "./reader-defs";
 
 const STYLE = `Write for a small shop owner in India. Use short sentences and simple everyday words. Avoid tax jargon; if you must use a term, explain it in a few words.
 Write in the language given as "lang": en = English, hi = Hindi in Devanagari script, kn = Kannada in Kannada script. Keep amounts like ₹4,320, GSTINs, invoice numbers and vehicle numbers exactly as given, in Latin digits.
@@ -124,6 +125,26 @@ Write:
 ${STYLE}
 Reply ONLY with JSON: {"owner_message": string, "reply_draft": string}`,
     schema: z.object({ owner_message: z.string(), reply_draft: z.string() }),
+  },
+
+  // Document reading (vision.ts). Photos only: Lyzr gives PDFs to the model as text, so PDFs are read by the LLM directly.
+  reader: {
+    env: "LYZR_AGENT_READER",
+    name: "Lekha Reader",
+    role: "Reads photos of Indian GST bills, notices and certificates, copying exactly what is printed",
+    // Faster than LYZR_MODEL for reading photos (avg 3.3 s vs 7.3 s, same accuracy on the 50-bill set). The Verifier keeps
+    // LYZR_MODEL on purpose, so the cross-check is done by a different model.
+    lyzr: { provider_id: "google", model: "gemini/gemini-3.1-flash-lite", llm_credential_id: "lyzr_google" },
+    instructions: `${READER_SYSTEM}\nReply ONLY with JSON matching this JSON Schema:\n${JSON.stringify(z.toJSONSchema(visionSchema))}`,
+    schema: visionSchema,
+  },
+
+  verifier: {
+    env: "LYZR_AGENT_VERIFIER",
+    name: "Lekha Verifier",
+    role: "Independently checks the Reader's key fields against the bill photo",
+    instructions: `${VERIFIER_SYSTEM}\nThe message is the fields to check. Reply ONLY with JSON: {"mismatched": [field names]}, using only these names: invoice_no, invoice_date, seller.gstin, buyer.gstin, taxable, cgst, sgst, igst, total.`,
+    schema: crossSchema,
   },
 } as const;
 

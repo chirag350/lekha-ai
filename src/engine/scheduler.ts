@@ -7,6 +7,7 @@ import { ewayTick } from "./flows/eway";
 import { imsTick, rule37Tick } from "./flows/credit";
 import { noticeTick } from "./flows/notices";
 import { currentPeriod } from "@/gst/period";
+import { lyzrSweepUploads } from "@/agents/lyzr";
 
 /**
  * Every scheduled job, run every 5 minutes by /api/cron/tick. Each job is idempotent (alerts record the stage they
@@ -22,6 +23,8 @@ export async function runScheduler() {
     ["rule37", () => rule37Tick()],
     ["notices", () => noticeTick()],
     ["dues", () => dueTick()],
+    // Bill photos uploaded to Lyzr are deleted seconds after reading; this catches any a stopped process left behind.
+    ["lyzr_uploads", () => lyzrSweepUploads()],
     ["plans", async () => {
       const period = currentPeriod();
       for (const b of await db.query.businesses.findMany({ where: eq(t.businesses.plan, "plus") })) await chargeMonth(b.id, period);

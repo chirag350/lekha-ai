@@ -32,7 +32,7 @@ Owner chats with the bot (WhatsApp, Telegram, or the web chat). Bills arrive as 
 
 ## Capabilities and Constraints
 
-- Seven Lyzr agents: Router, Intake (bill reading), Credit Guard, Truck Shield (Consignment Shield), Return, GST Rules (cited answers), Notice Triage (DRC-01B / DRC-01C / ASMT-10 replies for the accountant to sign). Gemini vision reads documents, and a second Gemini pass cross-checks key fields; Sarvam handles voice. All tax arithmetic, dates and penalties are tested code in src/gst, never the AI.
+- Seven Lyzr agents: Router, Intake (bill reading), Credit Guard, Truck Shield (Consignment Shield), Return, GST Rules (cited answers), Notice Triage (DRC-01B / DRC-01C / ASMT-10 replies for the accountant to sign). A vision model (OpenAI-compatible via OpenRouter, or Gemini) reads documents, and a second pass cross-checks key fields; Sarvam handles voice. All tax arithmetic, dates and penalties are tested code in src/gst, never the AI.
 - Approval Gate: supplier reminders, accept/reject bill decisions, e-way bills and returns need a person's yes.
 - No invented data (docs/adr/0001-no-invented-data.md): supplier filing status comes only from a real GSTR-2B upload, a person's mark, or the labelled Demo Business.
 - Languages: English, Hindi, Kannada across bots and web.

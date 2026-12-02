@@ -4,12 +4,12 @@ Grand Finale: 27 December 2026. Everything below runs from the repo root.
 
 ## 1. One-time production setup (in this order)
 
-Fill `.env.local` (or the Vercel project env) first: `DATABASE_URL` (Supabase, pgvector enabled), `SESSION_SECRET`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `LYZR_API_KEY` (+ `LYZR_PROVIDER_ID` / `LYZR_MODEL` / `LYZR_CREDENTIAL_ID`), `SARVAM_API_KEY`, WhatsApp / Telegram keys, `QSTASH_TOKEN` + both `QSTASH_*_SIGNING_KEY`, `CRON_SECRET`, and `APP_URL` = the public URL.
+Fill `.env.local` (or the Vercel project env) first: `DATABASE_URL` (Supabase, pgvector enabled), `SESSION_SECRET`, `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, `LLM_BASE_URL` + `LLM_API_KEY` + the `LLM_*` models (or `GEMINI_API_KEY`), `LYZR_API_KEY` (+ `LYZR_PROVIDER_ID` / `LYZR_MODEL` / `LYZR_CREDENTIAL_ID`), `SARVAM_API_KEY`, WhatsApp / Telegram keys, `QSTASH_TOKEN` + both `QSTASH_*_SIGNING_KEY`, `CRON_SECRET`, and `APP_URL` = the public URL.
 
 ```bash
 pnpm install
 pnpm db:push          # tables + append-only audit_log trigger (point DATABASE_URL at Supabase)
-pnpm rules:seed       # dated GST rule library (32 rules) + embeddings (needs GEMINI_API_KEY)
+pnpm rules:seed       # dated GST rule library (32 rules) + embeddings (needs LLM_EMBED_MODEL or GEMINI_API_KEY)
 pnpm lyzr:setup       # creates the 7 Lyzr agents, writes LYZR_AGENT_* into .env.local — copy them to Vercel
 pnpm db:seed          # labelled demo business (Manjunath Hardware) + demo accountant
 pnpm gauntlet         # second demo business (Vijaya Precision Works) + JanAI demo operator
@@ -22,7 +22,7 @@ Check: open `APP_URL/mock-portal` and `APP_URL/demo` — both should load.
 
 ## 2. Keyed evaluation run (before the finale)
 
-Needs `GEMINI_API_KEY` (Lyzr optional — agents fall back to Gemini) and the local or production database.
+Needs `LLM_BASE_URL` or `GEMINI_API_KEY` (Lyzr optional — agents fall back to the LLM) and the local or production database.
 
 ```bash
 pnpm eval:offline     # no keys: gauntlet 6/6, notice clocks 10/10, rule retrieval, 50-bill answer key

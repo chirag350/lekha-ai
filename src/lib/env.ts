@@ -44,6 +44,10 @@ const schema = z.object({
   LYZR_AGENT_RETURN: opt,
   LYZR_AGENT_RULES: opt,
   LYZR_AGENT_NOTICE: opt,
+  /** Reads bill/notice photos (PDFs go to the LLM directly). */
+  LYZR_AGENT_READER: opt,
+  /** Second pass that cross-checks the Reader's key fields against the photo. */
+  LYZR_AGENT_VERIFIER: opt,
   SARVAM_API_KEY: opt,
   SARVAM_STT_MODEL: z.string().default("saaras:v4"),
   SARVAM_TTS_MODEL: z.string().default("bulbul:v4-flash"),

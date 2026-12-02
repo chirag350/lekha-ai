@@ -152,7 +152,7 @@
     "slow": "Too many messages. Wait a minute, then try again",
     "start": "Start chatting",
     "open_bill": "Open bill",
-    "stack": "Runs on six Lyzr agents, Gemini for reading and Sarvam for voice",
+    "stack": "Runs on seven Lyzr agents, a vision AI model for reading bills and Sarvam for voice",
     "intro": "Send me a bill and I will read it, check it and tell you what to do. Try one of the sample bills below, or attach your own photo or PDF."
   },
   "agents": {
@@ -515,7 +515,7 @@
     "ev_offline": "No AI keys needed",
     "ev_ai": "Uses the AI pipeline",
     "ev_cases": "{ok} of {total} cases passed — show all",
-    "ev_cmd": "pnpm eval runs every suite (AI suites run when GEMINI_API_KEY is set) · pnpm eval:offline · pnpm eval:promptfoo then pnpm eval:view for the Promptfoo dashboard."
+    "ev_cmd": "pnpm eval runs every suite (AI suites run when LLM_BASE_URL or GEMINI_API_KEY is set) · pnpm eval:offline · pnpm eval:promptfoo then pnpm eval:view for the Promptfoo dashboard."
   },
   "login": {
     "title": "Log in with WhatsApp",

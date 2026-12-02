@@ -12,6 +12,7 @@
     "db:push": "drizzle-kit push && tsx scripts/db-guards.ts",
     "db:seed": "tsx scripts/seed.ts",
     "rules:seed": "tsx scripts/seed-rules.ts",
+    "bills:embed": "tsx scripts/embed-bills.ts",
     "lyzr:setup": "tsx scripts/lyzr-setup.ts",
     "webhooks": "tsx scripts/set-webhooks.ts",
     "shots": "node scripts/shot.mjs",
