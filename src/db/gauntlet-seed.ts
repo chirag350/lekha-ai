@@ -284,7 +284,8 @@ export async function checkGauntlet(now = new Date()): Promise<GauntletCheck[]> 
   const dc = byNo("VPW/DC/014");
   const dce = dc ? await db.query.ewayBills.findFirst({ where: eq(t.ewayBills.billId, dc.id) }) : undefined;
   const age = dc?.invoiceDate ? baseDocCheck(dc.invoiceDate, today) : null;
-  out.push({ n: 4, name: "190-day-old challan blocked by the 180-day e-way bill rule", ok: dce?.status === "blocked" && age?.ageDays === 190 && !age.ok,
+  // Planted 190 days old on the seeding day; it ages a day each day after, so check the rule (> 180 days), not the exact age.
+  out.push({ n: 4, name: "190-day-old challan blocked by the 180-day e-way bill rule", ok: dce?.status === "blocked" && !!age && age.ageDays > age.maxDays && !age.ok,
     detail: age ? `${age.ageDays} days old, e-way bill ${dce?.status ?? "none"}` : "missing" });
 
   const lb = byNo("VPW/26-27/209");

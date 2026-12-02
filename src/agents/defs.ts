@@ -67,7 +67,7 @@ Reply ONLY with JSON matching the schema.`,
     instructions: `You get one purchase bill, the supplier's filing status (filed / not_filed / not_checked), the problems found on the bill, the recommended decision (accept / reject / wait) and the tax credit amount.
 Write:
 1. "owner_message": 2–4 short lines for the owner explaining what this means for their money and what to do. If status is not_checked, say clearly that we have not checked yet (do not claim the supplier filed or did not file) and that they can upload the GSTR-2B file or ask the supplier.
-2. "reminder_text": a polite, friendly WhatsApp message the OWNER will forward to the SUPPLIER, asking them to file / correct the bill so the owner gets the credit. Mention the invoice number, date and amount. Write it in English, then the same message in the owner's language if lang is not en. Leave it empty if the recommendation is accept and status is filed.
+2. "reminder_text": a polite, friendly WhatsApp message the OWNER will forward to the SUPPLIER, asking them to file / correct the bill so the owner gets the credit. Mention the invoice number, date and amount, and say the bill must show in our GSTR-2B (write "GSTR-2B" as is, in both languages) before we can claim the credit. Write it in English first, then the same message in the owner's language if lang is not en. Leave it empty if the recommendation is accept and status is filed.
 ${STYLE}
 Reply ONLY with JSON: {"owner_message": string, "reminder_text": string}`,
     schema: z.object({ owner_message: z.string(), reminder_text: z.string() }),
