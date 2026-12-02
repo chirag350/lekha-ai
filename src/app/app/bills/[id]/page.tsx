@@ -7,6 +7,7 @@ import { db, t as T } from "@/db";
 import type { Lang } from "@/db/schema";
 import { requireOwner } from "@/lib/guard";
 import { formatINR } from "@/gst/money";
+import { plain } from "@/lib/plain";
 import { tr, dateTime } from "@/engine/i18n";
 import { rule37Status } from "@/gst/payment";
 import { effectiveImsStatus, gstr2bDate } from "@/gst/ims";
@@ -14,7 +15,7 @@ import { expiryStage, partBRequired } from "@/gst/eway";
 import { section129 } from "@/gst/penalty";
 import { blockedCredit } from "@/gst/blocked";
 import { todayIST } from "@/gst/period";
-import { Panel, FilingStamp } from "@/components/app/ui";
+import { Panel, FilingChip } from "@/components/app/ui";
 import { dmy } from "@/components/app/BillList";
 import { BillActions } from "./BillActions";
 import { vendorScores } from "@/lib/vendors";
@@ -47,28 +48,28 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const kindLabel = b.docType === "CREDIT_NOTE" ? t("kind_credit_note") : b.docType === "DEBIT_NOTE" ? t("kind_debit_note") : b.docType === "DELIVERY_CHALLAN" ? t("kind_challan") : b.kind ? t(`kind_${b.kind}`) : "—";
   const fields: [string, string][] = [
     [t("party"), b.partyName ?? "—"], ["GSTIN", b.partyGstin ?? "—"], [t("bill_no"), b.invoiceNo ?? "—"], [t("date"), dmy(b.invoiceDate)],
-    ["Taxable", R(b.taxablePaise)], ["CGST", R(b.cgstPaise)], ["SGST", R(b.sgstPaise)], ["IGST", R(b.igstPaise)], [t("total"), R(b.totalPaise)],
+    [t("taxable"), R(b.taxablePaise)], ["CGST", R(b.cgstPaise)], ["SGST", R(b.sgstPaise)], ["IGST", R(b.igstPaise)], [t("total"), R(b.totalPaise)],
   ];
   const issueText = (code: string, params?: Record<string, string | number>) =>
-    tr(lang, `issue_${code}` as Parameters<typeof tr>[1], Object.fromEntries(Object.entries(params ?? {}).map(([k, v]) => [k, typeof v === "number" && k !== "rate" ? R(v) : k === "deadline" ? dmy(String(v)) : String(v)])));
+    plain(tr(lang, `issue_${code}` as Parameters<typeof tr>[1], Object.fromEntries(Object.entries(params ?? {}).map(([k, v]) => [k, typeof v === "number" && k !== "rate" ? R(v) : k === "deadline" ? dmy(String(v)) : String(v)]))));
 
   return (
     <>
-      <Link href="/app/bills" className="mb-5 inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><ArrowLeft className="size-4" />{t("bills")}</Link>
+      <Link href="/app/bills" className="mb-5 inline-flex min-h-10 items-center gap-1.5 rounded-lg pr-2 font-medium text-ink-2 transition-colors duration-150 hover:text-ink"><ArrowLeft className="size-4" />{t("bills")}</Link>
       <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[0.95rem] font-medium text-cloth">{kindLabel}</p>
-          <h1 className="headline text-[clamp(1.8rem,4vw,2.5rem)]">{b.partyName ?? "—"}</h1>
-          <p className="text-ink-2">{b.invoiceNo} · {dmy(b.invoiceDate)}</p>
+          <span className={`inline-flex rounded-md px-2 py-0.5 text-[0.85rem] font-medium ${b.kind === "sale" ? "bg-blue-soft text-blue" : "bg-ground-2 text-ink-2"}`}>{kindLabel}</span>
+          <h1 className="headline mt-2 text-[1.75rem] sm:text-[2.1rem]">{b.partyName ?? "—"}</h1>
+          <p className="mt-1 text-ink-2"><span className="mono">{b.invoiceNo}</span> · {dmy(b.invoiceDate)}</p>
         </div>
-        <div className="text-right"><div className="text-[0.9rem] text-ink-3">{t("total")}</div><div className="headline tnum text-[2.2rem]">{R(b.totalPaise)}</div><div className="tnum text-ink-3">{t("tax")} {R(tax)}</div></div>
+        <div className="sm:text-right"><div className="text-[0.9rem] text-ink-2">{t("total")}</div><div className="amount mt-1 text-[2.3rem]">{R(b.totalPaise)}</div><div className="tnum mt-1 text-ink-2">{t("tax")} {R(tax)}</div></div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <Panel>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3">
-              {fields.map(([k, v]) => <div key={k}><dt className="text-[0.85rem] text-ink-3">{k}</dt><dd className="tnum font-medium break-words">{v}</dd></div>)}
+              {fields.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-[0.85rem] text-ink-3">{k}</dt><dd className={`mt-0.5 font-medium break-words ${k === "GSTIN" ? "mono" : "tnum"}`}>{v}</dd></div>)}
             </dl>
             {b.items.length > 0 && (
               <div className="border-t border-line px-5 py-4">
@@ -81,22 +82,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           <Panel title={t("problems")}>
             {b.issues.length ? (
               <ul className="divide-y divide-line">{b.issues.map((i, n) => <li key={n} className="flex gap-3 px-5 py-3.5"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-risk" />{issueText(i.code, i.params)}</li>)}</ul>
-            ) : <p className="flex items-center gap-2 px-5 py-5 text-ink-2"><CheckCircle2 className="size-5 text-leaf" />{t("no_problems")}</p>}
+            ) : <p className="flex items-center gap-2 px-5 py-5 text-ink-2"><CheckCircle2 className="size-5 text-safe" />{t("no_problems")}</p>}
           </Panel>
-          {b.filePath && (
-            <Panel title={t("view_file")} action={<a href={`/api/files/${b.filePath}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.95rem] font-medium text-royal"><ExternalLink className="size-4" />{t("view_file")}</a>}>
-              {b.fileMime?.includes("pdf")
-                ? <iframe src={`/api/files/${b.filePath}#toolbar=0`} title={t("view_file")} className="h-[480px] w-full rounded-b-[var(--radius)]" />
-                // eslint-disable-next-line @next/next/no-img-element
-                : <img src={`/api/files/${b.filePath}`} alt={t("view_file")} className="max-h-[520px] w-full rounded-b-[var(--radius)] object-contain" />}
-            </Panel>
-          )}
         </div>
         <div className="space-y-6 lg:col-span-2">
           {check && (
             <Panel title={t("credit")}>
               <div className="space-y-3 p-5">
-                <div className="flex items-center justify-between"><span className="headline tnum text-[1.8rem]">{R(check.creditPaise)}</span><FilingStamp status={check.status} label={t(`status_${check.status}`)} /></div>
+                <div className="flex items-center justify-between"><span className="amount text-[2rem]">{R(check.creditPaise)}</span><FilingChip status={check.status} label={t(`status_${check.status}`)} /></div>
                 {check.source !== "none" && <p className="text-[0.88rem] text-ink-3">{t(`source_${check.source}`)}</p>}
                 {vendor && <div className="border-t border-line pt-3"><p className="mb-1 text-[0.85rem] font-medium">{t("vendor_title")}</p><VendorBadge v={vendor} /></div>}
               </div>
@@ -119,6 +112,14 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
               exposure: eway.status === "generated" ? { forward: R(exp.ownerComesForward), absent: R(exp.ownerAbsent), clerical: R(exp.clericalOnly) } : null,
             } : null}
           />
+          {b.filePath && (
+            <Panel title={t("view_file")} action={<a href={`/api/files/${b.filePath}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[0.95rem] font-medium text-blue"><ExternalLink className="size-4" />{t("open_tab")}</a>}>
+              {b.fileMime?.includes("pdf")
+                ? <iframe src={`/api/files/${b.filePath}#toolbar=0`} title={t("view_file")} className="h-[520px] w-full rounded-b-[var(--radius)]" />
+                // eslint-disable-next-line @next/next/no-img-element
+                : <img src={`/api/files/${b.filePath}`} alt={t("view_file")} className="max-h-[520px] w-full rounded-b-[var(--radius)] object-contain" />}
+            </Panel>
+          )}
         </div>
       </div>
     </>

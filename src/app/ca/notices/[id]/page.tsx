@@ -9,7 +9,7 @@ import { requireAccountant } from "@/lib/guard";
 import { formatINR } from "@/gst/money";
 import { noticeClock, NOTICE_RULES, type Explanation } from "@/gst/notices";
 import { Panel } from "@/components/app/ui";
-import { Stamp, SimBadge } from "@/components/brand";
+import { Chip, SimBadge } from "@/components/brand";
 import { dmy } from "@/components/app/BillList";
 import { SignOff } from "./SignOff";
 
@@ -35,32 +35,32 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
       <Link href="/ca/notices" className="mb-5 inline-flex items-center gap-1.5 font-medium text-ink-2 hover:text-ink"><ArrowLeft className="size-4" />{t("notices")}</Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-medium text-cloth">{biz?.name.replace(/^Demo: /, "")}</p>
+          <p className="font-medium text-ink-2">{biz?.name.replace(/^Demo: /, "")}</p>
           <h1 className="headline text-[clamp(1.8rem,4vw,2.5rem)]">{n.noticeType} · {n.refNo ?? "—"}</h1>
-          <p className="text-ink-2">{rule.mismatch} · {rule.rule}</p>
+          <p className="text-ink-2">{t(`mm_${n.noticeType.replace("-", "")}` as "mm_DRC01B")} · {rule.rule}</p>
         </div>
-        <div className={`rounded-2xl px-5 py-3 text-right ring-1 ${clock.overdue || clock.daysLeft <= 2 ? "bg-risk/5 ring-risk/40" : "bg-sheet ring-line"}`}>
+        <div className={`rounded-2xl px-5 py-3 text-right ring-1 ${clock.overdue || clock.daysLeft <= 2 ? "bg-risk/5 ring-risk/40" : "bg-card ring-line"}`}>
           <div className="text-[0.85rem] text-ink-3">{t("reply_by", { date: dmy(clock.dueOn) })}</div>
-          <div className={`headline tnum text-[2rem] ${clock.overdue || clock.daysLeft <= 2 ? "text-risk" : ""}`}>{clock.overdue ? t("overdue") : t("days_left", { days: clock.daysLeft })}</div>
+          <div className={`amount text-[2rem] ${clock.overdue || clock.daysLeft <= 2 ? "text-risk" : ""}`}>{clock.overdue ? t("overdue") : t("days_left", { days: clock.daysLeft })}</div>
         </div>
       </div>
       {rule.blocksGstr1 && n.status !== "replied" && (
-        <p className="mb-6 flex gap-2 rounded-xl bg-turmeric-soft/50 px-4 py-3 text-[0.95rem]"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-risk" />{t("rule596", { rule: rule.blocksGstr1 })}</p>
+        <p className="mb-6 flex gap-2 rounded-xl bg-amber-soft/50 px-4 py-3 text-[0.95rem]"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-risk" />{t("rule596", { rule: rule.blocksGstr1 })}</p>
       )}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <Panel title={t("reconciliation")}>
             <dl className="divide-y divide-line">
-              <div className="flex justify-between px-5 py-3"><dt>{t("gap")}</dt><dd className="headline tnum text-[1.3rem]">{R(n.gapPaise)}</dd></div>
+              <div className="flex justify-between px-5 py-3"><dt>{t("gap")}</dt><dd className="amount text-[1.3rem]">{R(n.gapPaise)}</dd></div>
               {lines.map((l, i) => (
                 <div key={i} className="flex justify-between gap-4 px-5 py-3">
                   <dt><span className="font-medium">{t(`why_${l.kind}`)}</span>
                     <span className="block text-[0.85rem] text-ink-3">{l.billIds.map((b) => bills.find((x) => x.id === b)?.invoiceNo ?? "?").join(", ")}</span></dt>
-                  <dd className="tnum text-leaf">− {R(l.usedPaise ?? l.amountPaise)}</dd>
+                  <dd className="tnum text-safe">− {R(l.usedPaise ?? l.amountPaise)}</dd>
                 </div>
               ))}
               {!lines.length && <div className="px-5 py-3 text-ink-3">{t("no_explanations")}</div>}
-              <div className="flex justify-between bg-ink px-5 py-4 text-paper"><dt className="font-medium">{t("drc03")}</dt><dd className="headline tnum text-[1.6rem]">{R(n.drc03Paise)}</dd></div>
+              <div className="flex justify-between bg-band px-5 py-4 text-band-ink"><dt className="font-medium">{t("drc03")}</dt><dd className="amount text-[1.6rem]">{R(n.drc03Paise)}</dd></div>
             </dl>
           </Panel>
           <Panel title={t("draft_reply", { form: rule.replyForm })}>
@@ -72,7 +72,7 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
             <div className="space-y-4 p-5">
               {n.status === "replied" ? (
                 <>
-                  <Stamp tone="leaf" tilt={-3} className="text-[0.8rem]">{t("st_replied")}</Stamp>
+                  <Chip tone="safe">{t("st_replied")}</Chip>
                   <p className="text-[0.9rem] text-ink-2">{t("sent_ref", { ref: n.simRef ?? "" })}</p>
                   <SimBadge />
                 </>

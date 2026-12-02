@@ -9,10 +9,10 @@ export function DemoBanner() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-line bg-paper-2 px-4 py-2 text-[0.875rem] sm:px-8">
-      <span className="flex-1 text-ink-2">{t("demo_banner")}</span>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-amber-bright/40 bg-amber-soft px-4 py-2 text-[0.875rem] sm:px-8">
+      <span className="inline-flex flex-1 items-center gap-2 text-ink"><span className="size-1.5 shrink-0 rounded-full bg-amber-bright" />{t("demo_banner")}</span>
       <button disabled={busy} onClick={async () => { setBusy(true); await fetch("/api/demo/reset", { method: "POST" }); router.refresh(); setBusy(false); }}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-sheet px-3 font-medium ring-1 ring-line transition-colors duration-150 hover:ring-ink/30 disabled:opacity-50"><RotateCcw className={`size-4 ${busy ? "animate-spin" : ""}`} strokeWidth={1.5} />{t("reset")}</button>
+        className="press inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line-strong bg-card px-3 font-medium hover:border-ink-3 disabled:opacity-50"><RotateCcw className={`size-4 ${busy ? "animate-spin" : ""}`} strokeWidth={1.5} />{t("reset")}</button>
     </div>
   );
 }

@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin, Anek_Devanagari, Anek_Kannada } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "sonner";
 import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
 
-const latin = Anek_Latin({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--f-latin", display: "swap" });
-const deva = Anek_Devanagari({ subsets: ["devanagari"], axes: ["wdth"], variable: "--f-deva", display: "swap" });
-const kann = Anek_Kannada({ subsets: ["kannada"], axes: ["wdth"], variable: "--f-kann", display: "swap" });
+// Geist for Latin and numerals; Noto Sans for Devanagari and Kannada (the same scripts the PDFs use); Geist Mono for IDs.
+const latin = Geist({ subsets: ["latin", "latin-ext"], variable: "--f-latin", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap" });
+const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: "variable", variable: "--f-deva", display: "swap" });
+const kann = Noto_Sans_Kannada({ subsets: ["kannada"], weight: "variable", variable: "--f-kann", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -19,12 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f6f1e6", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#eff1ec", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} suppressHydrationWarning className={`${latin.variable} ${deva.variable} ${kann.variable}`} data-lang={locale}>
+    <html lang={locale} suppressHydrationWarning className={`${latin.variable} ${mono.variable} ${deva.variable} ${kann.variable}`} data-lang={locale}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>

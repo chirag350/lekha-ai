@@ -9,7 +9,7 @@ import { monthName } from "@/engine/i18n";
 import { creditTotals } from "@/engine/flows/credit";
 import { defaultPeriod, buildReturn } from "@/engine/flows/returns";
 import { Panel, PageTitle } from "@/components/app/ui";
-import { Stamp } from "@/components/brand";
+import { Chip } from "@/components/brand";
 import { ApproveBox } from "@/components/app/ApproveBox";
 
 export default async function Clients() {
@@ -44,7 +44,7 @@ export default async function Clients() {
                 <div><div className="text-[0.8rem] text-ink-3">{t("cash")}</div><div className="tnum font-medium">{R(cash)}</div></div>
                 <div><div className="text-[0.8rem] text-ink-3">{t("risk")}</div><div className={`tnum font-medium ${risk ? "text-risk" : ""}`}>{R(risk)}</div></div>
                 <div className="flex items-center gap-3 md:justify-end">
-                  {r ? <Stamp tone={r.status === "filed" ? "leaf" : r.status === "approved" ? "royal" : "turmeric"} tilt={-3} className="text-[0.66rem]">{ta(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Stamp> : <span className="text-ink-3">—</span>}
+                  {r ? <Chip tone={r.status === "filed" ? "safe" : r.status === "approved" ? "blue" : "amber"}>{ta(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Chip> : <span className="text-ink-3">—</span>}
                   {r?.status === "draft" && <div className="w-36"><ApproveBox period={period} returnId={r.id} mode="accountant" /></div>}
                 </div>
               </div>

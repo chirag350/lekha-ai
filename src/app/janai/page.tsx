@@ -24,7 +24,7 @@ export default async function Janai({ searchParams }: { searchParams: Promise<{ 
   }
   const recent = await db.selectDistinct({ id: T.businesses.id, name: T.businesses.name }).from(T.auditLog).innerJoin(T.businesses, eq(T.businesses.id, T.auditLog.businessId))
     .where(and(eq(T.auditLog.actorId, op.id), eq(T.auditLog.action, "janai.visit_started"))).limit(8);
-  const row = "flex items-center justify-between gap-3 rounded-[var(--radius)] bg-sheet px-4 py-3.5 ring-1 ring-line";
+  const row = "flex items-center justify-between gap-3 rounded-[var(--radius)] bg-card px-4 py-3.5 ring-1 ring-line";
   return (
     <div className="space-y-6">
       <section>
@@ -32,8 +32,8 @@ export default async function Janai({ searchParams }: { searchParams: Promise<{ 
         <form className="mt-3 flex gap-2">
           <label htmlFor="q" className="sr-only">{t("find_ph")}</label>
           <input id="q" name="q" defaultValue={q} inputMode="text" placeholder={t("find_ph")} autoComplete="off"
-            className="h-12 min-w-0 flex-1 rounded-full bg-sheet px-4 text-[1.05rem] ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
-          <button className="press grid size-12 place-items-center rounded-full bg-ink text-paper" aria-label={t("find")}><Search className="size-5" /></button>
+            className="h-12 min-w-0 flex-1 rounded-xl bg-card px-4 text-[1.05rem] ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
+          <button className="press grid size-12 place-items-center rounded-full bg-band text-band-ink" aria-label={t("find")}><Search className="size-5" /></button>
         </form>
         <p className="mt-2 text-[0.85rem] text-ink-3">{t("find_hint")}</p>
         {q.trim() && (
@@ -44,7 +44,7 @@ export default async function Janai({ searchParams }: { searchParams: Promise<{ 
                   <span className="text-[0.85rem] text-ink-3">{f.phone4 ? `•••• ${f.phone4}` : ""} {f.pin ? "" : `· ${t("no_pin_yet")}`}</span></span>
                 <ChevronRight className="size-5 text-ink-3" /></Link></li>
             ))}
-            {!found.length && <li className="rounded-[var(--radius)] bg-sheet px-4 py-4 text-ink-2 ring-1 ring-line">{t("not_found")}</li>}
+            {!found.length && <li className="rounded-[var(--radius)] bg-card px-4 py-4 text-ink-2 ring-1 ring-line">{t("not_found")}</li>}
           </ul>
         )}
       </section>

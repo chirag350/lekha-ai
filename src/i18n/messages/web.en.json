@@ -23,7 +23,8 @@
     "scan": "Scan to chat",
     "promise1": "No app to install",
     "promise2": "No forms to fill",
-    "promise3": "Nothing is filed without your OK"
+    "promise3": "Nothing is filed without your OK",
+    "demo_note": "Demo chat with a sample bill"
   },
   "phone": {
     "name": "Lekha",
@@ -86,7 +87,11 @@
     "unchecked": "Not checked",
     "remind": "Remind supplier",
     "reminder": "Hello! Our bill DPH/26/772 (₹63,720) is not in our GSTR-2B yet. Please file it in your GSTR-1 so we can take the credit. Thank you!",
-    "honest": "We never guess. Until you upload your GSTR-2B, a bill shows “Not checked”."
+    "honest": "We never guess. Until you upload your GSTR-2B, a bill shows “Not checked”.",
+    "month": "November 2026",
+    "panel": "Credit Guard",
+    "preview": "Reminder ready — you send it",
+    "to": "To"
   },
   "truck": {
     "title": "Keep your trucks moving",
@@ -100,7 +105,8 @@
     "driver": "Add vehicle number",
     "sim": "Simulated",
     "bill": "Bill",
-    "value": "Value"
+    "value": "Value",
+    "panel": "Truck Shield"
   },
   "ret": {
     "title": "Your monthly return, ready for your OK",
@@ -113,7 +119,8 @@
     "bills": "bills",
     "hover": "Tap a number to see its bills",
     "approve": "Approve with PIN",
-    "draft": "Draft · November 2026"
+    "draft": "Draft · November 2026",
+    "draft_chip": "Draft"
   },
   "ask": {
     "title": "Ask anything. Get the rule, not a guess",
@@ -130,11 +137,14 @@
     "s1": "Check which supplier bills are missing in GSTR-2B.",
     "s2": "Pay back the extra credit, or explain the difference.",
     "s3": "Reply on the portal within 7 days.",
-    "by": "Reply by"
+    "by": "Reply by",
+    "days": "7 days left"
   },
   "voice": {
     "title": "Speak in your language",
-    "sub": "Type or send a voice note in English, हिन्दी or ಕನ್ನಡ — even mixed. Lekha answers in your language, and can reply with voice too."
+    "sub": "Type or send a voice note in English, हिन्दी or ಕನ್ನಡ — even mixed. Lekha answers in your language, and can reply with voice too.",
+    "engine": "Voice by Sarvam AI",
+    "heard": "Lekha heard"
   },
   "try": {
     "title": "Try it right here",
@@ -171,7 +181,11 @@
     "rules": "GST Rules",
     "rulesd": "Answers only with a source.",
     "you": "You approve",
-    "youd": "Supplier messages, accept or reject, e-way bills and returns."
+    "youd": "Supplier messages, accept or reject, e-way bills and returns.",
+    "ev_router": "photo · Kannada",
+    "ev_return": "GSTR-3B · Nov 2026",
+    "ev_guard": "GSTR-2B · filed",
+    "pin_log": "PIN · every step logged"
   },
   "where": {
     "title": "Works where you already are",
@@ -231,7 +245,8 @@
     "slip3": "Credit protected",
     "slip4": "Return",
     "slip4v": "Ready for your OK",
-    "slip_demo": "Demo business"
+    "slip_demo": "Demo business",
+    "standee": "Scan to say hi"
   },
   "footer": {
     "made": "Made for Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech",
@@ -442,7 +457,13 @@
     "suppliers": "Suppliers",
     "suppliers_none": "Upload GSTR-2B files to build each supplier's record.",
     "export_xlsx": "Excel registers (Tally layout)",
-    "export_zip": "Scrutiny-ready working file (ZIP)"
+    "export_zip": "Scrutiny-ready working file (ZIP)",
+    "demo_tag": "Demo data",
+    "your_business": "Your business",
+    "ca_console": "Accountant",
+    "this_month": "This month so far",
+    "taxable": "Taxable value",
+    "open_tab": "Open"
   },
   "ca": {
     "title": "Your clients",
@@ -515,7 +536,10 @@
     "ev_offline": "No AI keys needed",
     "ev_ai": "Uses the AI pipeline",
     "ev_cases": "{ok} of {total} cases passed — show all",
-    "ev_cmd": "pnpm eval runs every suite (AI suites run when LLM_BASE_URL or GEMINI_API_KEY is set) · pnpm eval:offline · pnpm eval:promptfoo then pnpm eval:view for the Promptfoo dashboard."
+    "ev_cmd": "pnpm eval runs every suite (AI suites run when LLM_BASE_URL or GEMINI_API_KEY is set) · pnpm eval:offline · pnpm eval:promptfoo then pnpm eval:view for the Promptfoo dashboard.",
+    "mm_DRC01B": "Sales tax in GSTR-1 is more than in GSTR-3B",
+    "mm_DRC01C": "Credit claimed in GSTR-3B is more than in GSTR-2B",
+    "mm_ASMT10": "Officer found discrepancies in returns"
   },
   "login": {
     "title": "Log in with WhatsApp",
@@ -672,6 +696,18 @@
     "end_visit": "End visit",
     "f_filing": "Filing",
     "f_monthly": "Monthly returns",
-    "f_qrmp": "Quarterly (QRMP)"
+    "f_qrmp": "Quarterly (QRMP)",
+    "owner_lang": "In the owner's language"
+  },
+  "standee": {
+    "reading": "Reading the bill",
+    "checked": "Checking the supplier",
+    "safe": "Tax credit safe",
+    "title": "Lekha · this bill",
+    "speaks": "Lekha can say it out loud",
+    "demo": "Sample bill"
+  },
+  "chat": {
+    "ready": "Ready"
   }
 }

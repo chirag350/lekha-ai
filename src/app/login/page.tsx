@@ -8,7 +8,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const t = await getTranslations("login");
   const sp = await searchParams;
   return (
-    <main className="ledger-soft min-h-dvh">
+    <main className=" min-h-dvh">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <Link href="/"><Wordmark /></Link><LangSwitch />
       </div>
@@ -19,8 +19,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <div className="mt-10 border-t border-dashed border-ink/20 pt-6">
             <p className="font-semibold">{t("or_demo")}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href="/demo" className="rounded-full bg-ink px-5 py-3 font-semibold text-paper">{t("demo")}</a>
-              <a href="/demo?as=accountant" className="rounded-full border-2 border-ink/15 bg-sheet px-5 py-3 font-semibold">{t("demo_acc")}</a>
+              <a href="/demo" className="press rounded-xl bg-band px-5 py-3 font-semibold text-band-ink">{t("demo")}</a>
+              <a href="/demo?as=accountant" className="rounded-xl border-2 border-ink/15 bg-card px-5 py-3 font-semibold">{t("demo_acc")}</a>
             </div>
           </div>
         </div>

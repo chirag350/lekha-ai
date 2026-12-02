@@ -10,18 +10,13 @@ import { formatINR } from "@/gst/money";
 import { monthName, tr } from "@/engine/i18n";
 import type { PreflightIssue } from "@/gst/preflight";
 import { Panel, PageTitle } from "./ui";
-import { Stamp, SimBadge } from "@/components/brand";
+import { Chip, SimBadge } from "@/components/brand";
 import { RcmButtons, Gstr1Box, FrequencyToggle } from "./ReturnActions";
 import { quarterEnd, quarterLabel, type DueDate } from "@/gst/qrmp";
 import { dmy } from "./BillList";
 import { ApproveBox } from "./ApproveBox";
 
 /** True for a few seconds after filing or approval, so the status stamp lands once. */
-function justStamped(r: GstReturn) {
-  const at = r.filedAt ?? r.approvedAt;
-  return !!at && Date.now() - at.getTime() < 20_000;
-}
-
 type Data = { gstr3b: ReturnType<typeof buildGstr3b>; dueDate: string; preflight?: PreflightIssue[]; locked?: boolean; gstr1a?: { billId: string; at: string }[];
   frequency?: "MONTHLY" | "QRMP"; months?: string[]; quarter?: string | null; dues?: (DueDate & { month: string })[]; iff?: { month: string; due: string; billIds: string[] }[];
   bills: Record<string, { no: string | null; party: string | null; total: number; kind: string }> };
@@ -41,9 +36,9 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
   const label = (p: string) => (qrmp ? quarterLabel(p) : monthName(p, lang));
   const month = label(period);
   const picker = (
-    <nav className="flex gap-1 overflow-x-auto rounded-full bg-paper-2 p-1 ring-1 ring-line" aria-label={t("period")}>
+    <nav className="flex gap-1 overflow-x-auto rounded-xl bg-ground-2 p-1 ring-1 ring-line" aria-label={t("period")}>
       {(periods.includes(period) ? periods : [period, ...periods]).map((p) => (
-        <Link key={p} href={`${base}/${p}`} aria-current={p === period ? "page" : undefined} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9rem] font-medium ${p === period ? "bg-ink text-paper" : "text-ink-2"}`}>{label(p)}</Link>
+        <Link key={p} href={`${base}/${p}`} aria-current={p === period ? "page" : undefined} className={`inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3.5 text-[0.9rem] font-medium ${p === period ? "bg-band text-band-ink" : "text-ink-2"}`}>{label(p)}</Link>
       ))}
     </nav>
   );
@@ -53,7 +48,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
   const sumT = (l: { igst: number; cgst: number; sgst: number; cess: number }) => l.igst + l.cgst + l.sgst + l.cess;
   const lines = [
     { k: "r_sales", line: g.outward, amount: g.outward.taxable, sub: `${t("tax")} ${R(sumT(g.outward))}` },
-    { k: "r_itc", line: g.itcAvailable, amount: sumT(g.itcAvailable), tone: "text-leaf" },
+    { k: "r_itc", line: g.itcAvailable, amount: sumT(g.itcAvailable), tone: "text-safe" },
     { k: "r_waiting", line: g.itcWaiting, amount: sumT(g.itcWaiting), tone: "text-risk" },
     { k: "r_rejected", line: g.itcRejected, amount: sumT(g.itcRejected), tone: "text-ink-3" },
     ...(g.itcBlocked?.billIds.length ? [{ k: "r_blocked", line: g.itcBlocked, amount: sumT(g.itcBlocked), tone: "text-risk" }] : []),
@@ -74,13 +69,13 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
               {lines.map((l) => (
                 <li key={l.k}>
                   <details className="group">
-                    <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-paper-2/50 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-ground-2/50 [&::-webkit-details-marker]:hidden">
                       <span><span className="block text-[1.02rem]">{t(l.k)}</span><span className="text-[0.85rem] text-ink-3 underline decoration-dotted underline-offset-4">{t("r_bills", { count: l.line.billIds.length })}</span></span>
-                      <span className="text-right"><span className={`headline tnum block text-[1.6rem] ${"tone" in l ? l.tone : ""}`}>{R(l.amount)}</span>{"sub" in l && <span className="tnum text-[0.85rem] text-ink-3">{l.sub}</span>}</span>
+                      <span className="text-right"><span className={`amount block text-[1.6rem] ${"tone" in l ? l.tone : ""}`}>{R(l.amount)}</span>{"sub" in l && <span className="tnum text-[0.85rem] text-ink-3">{l.sub}</span>}</span>
                     </summary>
-                    <div className="flex flex-wrap gap-2 bg-turmeric-soft/40 px-5 py-3">
+                    <div className="flex flex-wrap gap-2 bg-amber-soft/40 px-5 py-3">
                       {l.line.billIds.map((id) => (
-                        <Link key={id} href={mode === "owner" ? `/app/bills/${id}` : "#"} className="rounded-md bg-sheet px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line hover:ring-ink/30">
+                        <Link key={id} href={mode === "owner" ? `/app/bills/${id}` : "#"} className="rounded-md bg-card px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">
                           {d.bills[id]?.no ?? "?"} · <span className="tnum">{R(d.bills[id]?.total ?? 0)}</span>
                         </Link>
                       ))}
@@ -118,8 +113,8 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                 </tbody>
               </table>
             </div>
-            <div className="flex items-baseline justify-between rounded-b-[var(--radius)] bg-ink px-5 py-4 text-paper">
-              <span className="font-medium">{t("r_cash")}</span><span className="headline tnum text-[2rem]">{R(g.cashTotal)}</span>
+            <div className="flex items-baseline justify-between rounded-b-[var(--radius)] bg-band px-5 py-4 text-band-ink">
+              <span className="font-medium">{t("r_cash")}</span><span className="amount text-[2rem]">{R(g.cashTotal)}</span>
             </div>
           </Panel>
         </div>
@@ -127,12 +122,11 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
           <Panel>
             <div className="space-y-4 p-5">
               <div className="flex items-center justify-between">
-                <Stamp tone={r.status === "filed" ? "leaf" : r.status === "approved" ? "royal" : "turmeric"} tilt={-4} className="text-[0.8rem]"
-                  thump={justStamped(r)}>{t(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Stamp>
+                <Chip tone={r.status === "filed" ? "safe" : r.status === "approved" ? "blue" : "amber"}>{t(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Chip>
                 {r.simRef && <span className="text-[0.85rem] text-ink-3">{t("sim_ref")}: <b className="text-ink">{r.simRef}</b></span>}
               </div>
               {(r.simRef || r.gstr1Ref) && <SimBadge />}
-              <div className="space-y-2 rounded-xl bg-paper p-3 ring-1 ring-line">
+              <div className="space-y-2 rounded-xl bg-ground p-3 ring-1 ring-line">
                 <p className="text-[0.88rem] font-medium">{t("filing")}{qrmp && d.months ? ` · ${d.months.map((m) => monthName(m, lang)).join(", ")}` : ""}</p>
                 {mode === "owner" && <FrequencyToggle value={business.filingFrequency} />}
                 {!!d.dues?.length && (
@@ -146,23 +140,23 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
               </div>
               {r.gstr1Ref && <p className="text-[0.9rem] text-ink-2">{t("gstr1_filed", { ref: r.gstr1Ref })}</p>}
               {!r.gstr1FiledAt && r.status === "draft" && mode === "owner" && (
-                <div className="space-y-2 rounded-xl bg-paper p-3 ring-1 ring-line">
+                <div className="space-y-2 rounded-xl bg-ground p-3 ring-1 ring-line">
                   <p className="text-[0.88rem] text-ink-2">{t("gstr1_hint")}</p>
                   <Gstr1Box period={period} />
                 </div>
               )}
               {!!d.gstr1a?.length && (
-                <div className="rounded-xl bg-turmeric-soft/40 p-3 text-[0.9rem]">
+                <div className="rounded-xl bg-amber-soft/40 p-3 text-[0.9rem]">
                   <p className="font-medium">{t("gstr1a_title")}</p>
                   <p className="text-ink-2">{d.gstr1a.map((x) => d.bills[x.billId]?.no ?? "?").join(", ")}</p>
                 </div>
               )}
               {r.status === "draft" && <ApproveBox period={period} returnId={r.id} mode={mode} demo={business.isDemo} />}
               <div className="grid gap-2">
-                <a href={`/api/returns/${r.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2.5 font-medium ring-1 ring-line hover:ring-ink/30"><Download className="size-4" />{t("download_pdf")}</a>
-                <a href={`/api/export/${business.id}/${period}/registers.xlsx`} className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2.5 font-medium ring-1 ring-line hover:ring-ink/30"><FileSpreadsheet className="size-4" />{t("export_xlsx")}</a>
-                {mode === "accountant" && <a href={`/api/export/${business.id}/${period}/scrutiny.zip`} className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 font-medium text-paper"><FolderArchive className="size-4" />{t("export_zip")}</a>}
-                {business.gstin && <a href={`/api/returns/${r.id}/gstr1.json`} className="inline-flex items-center gap-2 rounded-full bg-sheet px-4 py-2.5 font-medium ring-1 ring-line hover:ring-ink/30"><FileJson className="size-4" />{t("download_json")}</a>}
+                <a href={`/api/returns/${r.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><Download className="size-4" />{t("download_pdf")}</a>
+                <a href={`/api/export/${business.id}/${period}/registers.xlsx`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileSpreadsheet className="size-4" />{t("export_xlsx")}</a>
+                {mode === "accountant" && <a href={`/api/export/${business.id}/${period}/scrutiny.zip`} className="press inline-flex items-center gap-2 rounded-xl bg-band px-4 py-2.5 font-medium text-band-ink"><FolderArchive className="size-4" />{t("export_zip")}</a>}
+                {business.gstin && <a href={`/api/returns/${r.id}/gstr1.json`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileJson className="size-4" />{t("download_json")}</a>}
               </div>
             </div>
           </Panel>

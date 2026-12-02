@@ -10,7 +10,7 @@ export function ApproveBox({ period, returnId, mode, demo = false }: { period: s
   const [pin, setPin] = useState("");
   const [pending, start] = useTransition();
   if (mode === "accountant")
-    return <button disabled={pending} onClick={() => start(async () => { await caApprove(returnId); toast.success(t("ca.approved_note")); })} className="press inline-flex w-full items-center justify-center gap-2 rounded-full bg-cloth px-5 py-3.5 font-medium text-cloth-ink"><Lock className="size-4" />{t("ca.approve")}</button>;
+    return <button disabled={pending} onClick={() => start(async () => { await caApprove(returnId); toast.success(t("ca.approved_note")); })} className="press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-band px-5 py-3.5 font-medium text-band-ink"><Lock className="size-4" />{t("ca.approve")}</button>;
   return (
     <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); start(async () => {
       const r = await approveReturn(period, pin);
@@ -19,9 +19,9 @@ export function ApproveBox({ period, returnId, mode, demo = false }: { period: s
     }); }}>
       <label className="block text-[0.95rem] font-medium" htmlFor="pin">{t("app.pin")}</label>
       <input id="pin" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="one-time-code" type="password"
-        className="tnum h-14 w-full rounded-xl bg-paper px-4 text-center text-[1.6rem] tracking-[0.6em] ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
+        className="tnum h-14 w-full rounded-xl bg-ground px-4 text-center text-[1.6rem] tracking-[0.6em] ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
       <p className="text-[0.85rem] text-ink-3">{t("app.pin_hint")}{demo && <b className="ml-1 text-ink">{t("app.pin_demo")}</b>}</p>
-      <button disabled={pending || pin.length !== 4} className="press inline-flex w-full items-center justify-center gap-2 rounded-full bg-cloth px-5 py-3.5 font-medium text-cloth-ink disabled:opacity-50"><Lock className="size-4" />{t("app.approve")}</button>
+      <button disabled={pending || pin.length !== 4} className="press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-band px-5 py-3.5 font-medium text-band-ink disabled:opacity-50"><Lock className="size-4" />{t("app.approve")}</button>
     </form>
   );
 }

@@ -10,7 +10,7 @@ export default async function ClientReturn({ params }: { params: Promise<{ id: s
   if (!biz || !/^\d{4}-\d{2}$/.test(period)) notFound();
   return (
     <>
-      <p className="mb-2 text-[1rem] font-semibold text-cloth">{biz.name.replace(/^Demo: /, "")}</p>
+      <p className="mb-2 text-[1rem] font-semibold text-band">{biz.name.replace(/^Demo: /, "")}</p>
       <ReturnView business={biz} period={period} mode="accountant" base={`/ca/client/${id}`} />
     </>
   );

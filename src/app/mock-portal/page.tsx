@@ -34,21 +34,21 @@ export default async function MockPortal() {
     .where(inArray(T.auditLog.action, [...EVENTS])).orderBy(desc(T.auditLog.createdAt)).limit(10) : [];
   const mask = (n: string) => (n.startsWith("Demo:") ? n : `${n.slice(0, 2)}${"•".repeat(Math.max(3, n.length - 2))}`);
   return (
-    <main className="min-h-dvh bg-paper">
-      <div className="bg-violet py-2 text-center text-[0.95rem] font-bold uppercase tracking-[0.12em] text-white">{SIM_BADGE}</div>
+    <main className="min-h-dvh bg-ground">
+      <div className="bg-sim py-2 text-center text-[0.95rem] font-bold uppercase tracking-[0.12em] text-white">{SIM_BADGE}</div>
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="flex items-center justify-between"><Link href="/"><Wordmark /></Link><LangSwitch /></div>
         <h1 className="headline mt-10 text-[clamp(2rem,5vw,3rem)]">{t("title")}</h1>
         <p className="mt-3 max-w-2xl text-[1.1rem] text-ink-2">{t("sub")}</p>
         {showDemo && (
-          <section className="mt-8 rounded-[var(--radius)] bg-sheet p-5 ring-1 ring-line">
+          <section className="mt-8 rounded-[var(--radius)] bg-card p-5 ring-1 ring-line">
             <h2 className="text-[1.3rem] font-semibold">{t("demo_title")}</h2>
             <p className="mt-1 max-w-2xl text-ink-2">{t("demo_sub")}</p>
             <div className="mt-4"><DemoControls armed={armed} /></div>
-            <ol className="mt-5 divide-y divide-line rounded-xl bg-paper ring-1 ring-line">
+            <ol className="mt-5 divide-y divide-line rounded-xl bg-ground ring-1 ring-line">
               {events.map(({ a, name }) => (
                 <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-[0.93rem]">
-                  <span className={a.action === "return.portal_retry_queued" ? "font-medium text-risk" : a.action.startsWith("demo.") ? "font-medium text-cloth" : ""}>
+                  <span className={a.action === "return.portal_retry_queued" ? "font-medium text-risk" : a.action.startsWith("demo.") ? "font-medium text-band" : ""}>
                     {t(`ev_${a.action.replace(/\./g, "_")}`)}{name ? <span className="text-ink-3"> · {mask(name)}</span> : null}
                   </span>
                   <span className="tnum text-[0.85rem] text-ink-3">{dateTime(a.createdAt, lang)}</span>
@@ -64,7 +64,7 @@ export default async function MockPortal() {
           { title: t("replies"), rows: replies.map(({ n, name }) => [n.simRef!, mask(name), n.noticeType ?? "—", n.approvedAt ? dateTime(n.approvedAt, lang) : "—"]), head: [t("ref"), t("business"), t("notice"), t("when")] }].map((s) => (
           <section key={s.title} className="mt-10">
             <div className="flex items-center gap-3"><h2 className="text-[1.3rem] font-semibold">{s.title}</h2><SimBadge /></div>
-            <div className="mt-3 overflow-x-auto rounded-[var(--radius)] bg-sheet ring-1 ring-line">
+            <div className="mt-3 overflow-x-auto rounded-[var(--radius)] bg-card ring-1 ring-line">
               <table className="w-full min-w-[36rem] text-[0.95rem]">
                 <thead><tr className="text-left text-[0.82rem] text-ink-3">{s.head.map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
                 <tbody>{s.rows.length ? s.rows.map((r, i) => <tr key={i} className="border-t border-line">{r.map((c, j) => <td key={j} className={`px-4 py-2.5 ${j === 0 ? "font-semibold" : ""}`}>{c}</td>)}</tr>)

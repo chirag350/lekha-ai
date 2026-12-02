@@ -10,8 +10,8 @@ import {
   onboardOwner, sendSetupCode, setOwnerPin, giveConsent, startVisitAction, setBillField, confirmBillAssisted, sendReminderAssisted, approveReturnAssisted,
 } from "./actions";
 
-const input = "h-12 w-full rounded-xl bg-sheet px-4 text-[1.05rem] ring-1 ring-line outline-none focus:ring-2 focus:ring-royal";
-const big = "press inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[1.05rem] font-semibold disabled:opacity-50";
+const input = "h-12 w-full rounded-xl bg-card px-4 text-[1.05rem] ring-1 ring-line outline-none focus:ring-2 focus:ring-blue";
+const big = "press inline-flex w-full items-center justify-center gap-2 min-h-13 rounded-xl px-5 py-3 text-[1.05rem] font-semibold disabled:opacity-50";
 type Res = { ok: true } | { error: string } | { ok: true; [k: string]: unknown };
 
 /** The owner types their own PIN here. Nothing that matters happens without it. */
@@ -23,7 +23,7 @@ export function PinModal({ title, onClose, onPin }: { title: string; onClose: ()
   useEffect(() => { ref.current?.focus(); }, []);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="pin-title">
-      <form className="w-full max-w-sm rounded-[1.25rem] bg-sheet p-5 shadow-xl" onSubmit={(e) => { e.preventDefault(); start(async () => {
+      <form className="w-full max-w-sm rounded-[1.25rem] bg-card p-5 shadow-xl" onSubmit={(e) => { e.preventDefault(); start(async () => {
         const r = await onPin(pin);
         if ("error" in r) { toast.error(t(`err_${r.error}`)); setPin(""); } else onClose();
       }); }}>
@@ -31,10 +31,10 @@ export function PinModal({ title, onClose, onPin }: { title: string; onClose: ()
           <h2 id="pin-title" className="text-[1.15rem] font-semibold">{title}</h2>
           <button type="button" onClick={onClose} aria-label={t("cancel")} className="grid size-9 place-items-center rounded-full text-ink-3"><X className="size-5" /></button>
         </div>
-        <p className="mt-1 flex items-center gap-2 text-[0.95rem] text-ink-2"><Lock className="size-4 text-cloth" />{t("pin_owner_only")}</p>
+        <p className="mt-1 flex items-center gap-2 text-[0.95rem] text-ink-2"><Lock className="size-4 text-band" />{t("pin_owner_only")}</p>
         <input ref={ref} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" autoComplete="off"
-          aria-label={t("pin")} className="tnum mt-4 h-16 w-full rounded-xl bg-paper text-center text-[2rem] tracking-[0.5em] ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
-        <button disabled={pending || !(pin.length === 4 || pin.length === 6)} className={`${big} mt-4 bg-cloth text-cloth-ink`}>
+          aria-label={t("pin")} className="tnum mt-4 h-16 w-full rounded-xl bg-ground text-center text-[2rem] tracking-[0.5em] ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
+        <button disabled={pending || !(pin.length === 4 || pin.length === 6)} className={`${big} mt-4 bg-band text-band-ink`}>
           {pending ? <Loader2 className="size-5 animate-spin" /> : <CheckCircle2 className="size-5" />}{t("pin_confirm")}
         </button>
       </form>
@@ -58,7 +58,7 @@ export function NewOwner() {
         <input name="pin" required inputMode="numeric" type="password" pattern="\d{4}|\d{6}" placeholder={t("pin")} aria-label={t("pin")} className={`${input} tnum text-center tracking-[0.3em]`} />
         <input name="pin2" required inputMode="numeric" type="password" pattern="\d{4}|\d{6}" placeholder={t("pin_again")} aria-label={t("pin_again")} className={`${input} tnum text-center tracking-[0.3em]`} />
       </div>
-      <button disabled={pending} className={`${big} bg-ink text-paper`}>{t("f_create")}</button>
+      <button disabled={pending} className={`${big} bg-band text-band-ink`}>{t("f_create")}</button>
     </form>
   );
 }
@@ -71,11 +71,11 @@ export function SetPin({ businessId }: { businessId: string }) {
   const [code, setCode] = useState(""), [pin, setPin] = useState(""), [pin2, setPin2] = useState("");
   const [pending, start] = useTransition();
   return (
-    <section className="space-y-3 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+    <section className="space-y-3 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
       <h2 className="text-[1.15rem] font-semibold">{t("setpin_title")}</h2>
       <p className="text-ink-2">{t("setpin_sub")}</p>
       {!sent ? (
-        <button className={`${big} bg-ink text-paper`} disabled={pending} onClick={() => start(async () => { const r = await sendSetupCode(businessId); if ("ok" in r) setSent(true); else toast.error(t(`err_${r.error}`)); })}>
+        <button className={`${big} bg-band text-band-ink`} disabled={pending} onClick={() => start(async () => { const r = await sendSetupCode(businessId); if ("ok" in r) setSent(true); else toast.error(t(`err_${r.error}`)); })}>
           <Send className="size-5" />{t("send_code")}</button>
       ) : (
         <form className="space-y-2.5" onSubmit={(e) => { e.preventDefault(); start(async () => {
@@ -87,7 +87,7 @@ export function SetPin({ businessId }: { businessId: string }) {
             <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" placeholder={t("pin")} aria-label={t("pin")} className={`${input} tnum text-center tracking-[0.3em]`} />
             <input value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" placeholder={t("pin_again")} aria-label={t("pin_again")} className={`${input} tnum text-center tracking-[0.3em]`} />
           </div>
-          <button disabled={pending || code.length !== 6} className={`${big} bg-cloth text-cloth-ink`}>{t("pin_save")}</button>
+          <button disabled={pending || code.length !== 6} className={`${big} bg-band text-band-ink`}>{t("pin_save")}</button>
         </form>
       )}
     </section>
@@ -111,13 +111,14 @@ export function Consent({ businessId, text, lang }: { businessId: string; text: 
     void player.current.play();
   };
   return (
-    <section className="space-y-4 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+    <section className="space-y-4 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
       <h2 className="text-[1.15rem] font-semibold">{t("consent_title")}</h2>
+      <p className="inline-flex items-center gap-2 rounded-md bg-blue-soft px-2 py-1 text-[0.85rem] font-medium text-blue">{t("owner_lang")}: <span lang={lang}>{{ kn: "ಕನ್ನಡ", hi: "हिन्दी", en: "English" }[lang as "kn"] ?? lang}</span></p>
       <p lang={lang} className="whitespace-pre-line text-[1.12rem] leading-relaxed">{text}</p>
       {audio === "none" ? <p className="text-[0.9rem] text-ink-3">{t("audio_none")}</p> : (
-        <button onClick={play} className={`${big} bg-paper-2 text-ink ring-1 ring-line`}>{audio === "loading" ? <Loader2 className="size-5 animate-spin" /> : <Volume2 className="size-5" />}{t("listen")}</button>
+        <button onClick={play} className={`${big} bg-ground-2 text-ink ring-1 ring-line`}>{audio === "loading" ? <Loader2 className="size-5 animate-spin" /> : <Volume2 className="size-5" />}{t("listen")}</button>
       )}
-      <button onClick={() => setAsk(true)} className={`${big} bg-cloth text-cloth-ink`}><CheckCircle2 className="size-5" />{t("agree")}</button>
+      <button onClick={() => setAsk(true)} className={`${big} bg-band text-band-ink`}><CheckCircle2 className="size-5" />{t("agree")}</button>
       {ask && <PinModal title={t("agree")} onClose={() => setAsk(false)} onPin={async (pin) => { const r = await giveConsent(businessId, pin); if ("ok" in r) { toast.success(t("consent_saved")); router.refresh(); } return r; }} />}
     </section>
   );
@@ -189,12 +190,12 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
   };
 
   if (!active) return (
-    <section className="space-y-3 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+    <section className="space-y-3 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
       <h2 className="text-[1.15rem] font-semibold">{t("start_title")}</h2>
       <p className="text-ink-2">{t("start_sub")}</p>
-      <button className={`${big} bg-cloth text-cloth-ink`} onClick={() => setModal({ title: t("start_title"), run: async (pin) => { const r = await startVisitAction(businessId, pin); if ("ok" in r) router.refresh(); return r; } })}>
+      <button className={`${big} bg-band text-band-ink`} onClick={() => setModal({ title: t("start_title"), run: async (pin) => { const r = await startVisitAction(businessId, pin); if ("ok" in r) router.refresh(); return r; } })}>
         <Lock className="size-5" />{t("start_btn")}</button>
-      {waiting > 0 && <p className="flex items-center gap-2 rounded-xl bg-turmeric-soft/50 px-3 py-2 text-[0.92rem]"><CloudOff className="size-4 text-cloth" />{t("waiting_pin", { count: waiting })}</p>}
+      {waiting > 0 && <p className="flex items-center gap-2 rounded-xl bg-amber-soft/50 px-3 py-2 text-[0.92rem]"><CloudOff className="size-4 text-band" />{t("waiting_pin", { count: waiting })}</p>}
       {modal && <PinModal title={modal.title} onClose={() => setModal(null)} onPin={modal.run} />}
     </section>
   );
@@ -202,22 +203,22 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
   const pinFor = (title: string, run: (pin: string) => Promise<Res>) => setModal({ title, run: async (pin) => { const r = await run(pin); if ("ok" in r) { toast.success(t("done")); router.refresh(); } return r; } });
   return (
     <div className="space-y-5">
-      <section className="rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+      <section className="rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
         <h2 className="text-[1.15rem] font-semibold">{t("capture_title")}</h2>
         <p className="text-[0.92rem] text-ink-2">{t("capture_sub")}</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <button disabled={busy} onClick={() => photo.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-ink py-4 font-semibold text-paper disabled:opacity-50"><Camera className="size-7" />{t("photo")}</button>
-          <button disabled={busy} onClick={() => pdf.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-paper-2 py-4 font-semibold ring-1 ring-line disabled:opacity-50"><FileText className="size-7" />{t("pdf")}</button>
+          <button disabled={busy} onClick={() => photo.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-band py-4 font-semibold text-band-ink disabled:opacity-50"><Camera className="size-7" />{t("photo")}</button>
+          <button disabled={busy} onClick={() => pdf.current?.click()} className="press flex flex-col items-center gap-1 rounded-2xl bg-ground-2 py-4 font-semibold ring-1 ring-line disabled:opacity-50"><FileText className="size-7" />{t("pdf")}</button>
           <button disabled={busy} onClick={voice} className={`press flex flex-col items-center gap-1 rounded-2xl py-4 font-semibold text-white disabled:opacity-50 ${recording ? "animate-pulse bg-risk" : "bg-wa"}`}>
             {recording ? <Square className="size-7 fill-white" /> : <Mic className="size-7" />}{recording ? t("stop") : t("voice")}</button>
         </div>
         <input ref={photo} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
         <input ref={pdf} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
         {busy && <p className="mt-3 flex items-center gap-2 text-ink-2"><Loader2 className="size-4 animate-spin" />{t("reading")}</p>}
-        {waiting > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-turmeric-soft/50 px-3 py-2 text-[0.92rem]" role="status"><CloudOff className="size-4 text-cloth" />{t("waiting", { count: waiting })}</p>}
+        {waiting > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-soft/50 px-3 py-2 text-[0.92rem]" role="status"><CloudOff className="size-4 text-band" />{t("waiting", { count: waiting })}</p>}
         {!!replies.length && (
           <div className="mt-3 space-y-2" aria-live="polite">
-            {replies.map((r, i) => <p key={i} className="whitespace-pre-wrap rounded-2xl rounded-tl-md bg-paper px-3 py-2 text-[0.95rem] ring-1 ring-line">{r}</p>)}
+            {replies.map((r, i) => <p key={i} className="whitespace-pre-wrap rounded-2xl rounded-tl-md bg-ground px-3 py-2 text-[0.95rem] ring-1 ring-line">{r}</p>)}
           </div>
         )}
       </section>
@@ -225,33 +226,33 @@ export function Desk({ businessId, active, bills, reminders, ret }: { businessId
       <section>
         <h2 className="mb-2 text-[1.05rem] font-semibold">{t("bills_title")}</h2>
         {bills.length ? <ul className="space-y-2">{bills.map((b) => <BillRow key={b.id} b={b} businessId={businessId} onConfirm={() => pinFor(t("confirm_title", { no: b.no }), (pin) => confirmBillAssisted(businessId, b.id, pin))} />)}</ul>
-          : <p className="rounded-[var(--radius)] bg-sheet px-4 py-4 text-ink-2 ring-1 ring-line">{t("bills_none")}</p>}
+          : <p className="rounded-[var(--radius)] bg-card px-4 py-4 text-ink-2 ring-1 ring-line">{t("bills_none")}</p>}
       </section>
 
       {!!reminders.length && (
         <section>
           <h2 className="mb-2 text-[1.05rem] font-semibold">{t("rem_title")}</h2>
           <ul className="space-y-2">{reminders.map((r) => (
-            <li key={r.id} className="space-y-2 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+            <li key={r.id} className="space-y-2 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
               <p className="font-medium">{r.supplier}</p>
               <p className="max-h-32 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--wa-out)] px-3 py-2 text-[0.92rem]">{r.text}</p>
-              <button className={`${big} bg-ink text-paper`} onClick={() => pinFor(t("rem_send"), (pin) => sendReminderAssisted(businessId, r.id, pin))}><Send className="size-5" />{t("rem_send")}</button>
+              <button className={`${big} bg-band text-band-ink`} onClick={() => pinFor(t("rem_send"), (pin) => sendReminderAssisted(businessId, r.id, pin))}><Send className="size-5" />{t("rem_send")}</button>
             </li>
           ))}</ul>
         </section>
       )}
 
       {ret && (
-        <section className="space-y-3 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
-          <div className="flex items-baseline justify-between gap-3"><h2 className="text-[1.05rem] font-semibold">{t("ret_title", { month: ret.month })}</h2><span className="headline tnum text-[1.5rem]">{ret.cash}</span></div>
+        <section className="space-y-3 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
+          <div className="flex items-baseline justify-between gap-3"><h2 className="text-[1.05rem] font-semibold">{t("ret_title", { month: ret.month })}</h2><span className="amount text-[1.5rem]">{ret.cash}</span></div>
           <p className="text-[0.92rem] text-ink-2">{t("ret_cash")}</p>
           {ret.status === "draft"
-            ? <button className={`${big} bg-cloth text-cloth-ink`} onClick={() => pinFor(t("ret_approve"), async (pin) => {
+            ? <button className={`${big} bg-band text-band-ink`} onClick={() => pinFor(t("ret_approve"), async (pin) => {
                 const r = await approveReturnAssisted(businessId, ret.period, pin);
                 if ("ok" in r && r.queued) toast.info(t("ret_queued"));
                 return r;
               })}><Lock className="size-5" />{t("ret_approve")}</button>
-            : <p className="font-medium text-leaf">{t(`ret_${ret.status}`)}{ret.simRef ? ` · ${ret.simRef}` : ""}</p>}
+            : <p className="font-medium text-safe">{t(`ret_${ret.status}`)}{ret.simRef ? ` · ${ret.simRef}` : ""}</p>}
           {ret.simRef && <SimBadge />}
         </section>
       )}
@@ -266,7 +267,7 @@ function BillRow({ b, businessId, onConfirm }: { b: Bill; businessId: string; on
   const [v, setV] = useState("");
   const [pending, start] = useTransition();
   return (
-    <li className="space-y-2 rounded-[var(--radius)] bg-sheet p-4 ring-1 ring-line">
+    <li className="space-y-2 rounded-[var(--radius)] bg-card p-4 ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3">
         <span><span className="block font-medium">{b.party}</span><span className="text-[0.85rem] text-ink-3">{b.no} · {b.date}</span></span>
         <span className="tnum font-semibold">{b.total}</span>
@@ -278,11 +279,11 @@ function BillRow({ b, businessId, onConfirm }: { b: Bill; businessId: string; on
           if ("ok" in r) { setV(""); router.refresh(); } else toast.error(t(`err_${r.error}`));
         }); }}>
           <label className="sr-only" htmlFor={`f-${b.id}`}>{b.fieldLabel}</label>
-          <input id={`f-${b.id}`} value={v} onChange={(e) => setV(e.target.value)} placeholder={b.fieldLabel} className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 ring-1 ring-line" />
-          <button disabled={pending || !v.trim()} className="press rounded-full bg-ink px-4 font-medium text-paper disabled:opacity-50">{t("save")}</button>
+          <input id={`f-${b.id}`} value={v} onChange={(e) => setV(e.target.value)} placeholder={b.fieldLabel} className="h-11 min-w-0 flex-1 rounded-xl bg-ground px-4 ring-1 ring-line" />
+          <button disabled={pending || !v.trim()} className="press rounded-xl bg-band px-4 font-medium text-band-ink disabled:opacity-50">{t("save")}</button>
         </form>
       ) : (
-        <button onClick={onConfirm} className={`${big} bg-leaf text-white`}><CheckCircle2 className="size-5" />{t("confirm_btn")}</button>
+        <button onClick={onConfirm} className={`${big} bg-safe text-white`}><CheckCircle2 className="size-5" />{t("confirm_btn")}</button>
       )}
     </li>
   );

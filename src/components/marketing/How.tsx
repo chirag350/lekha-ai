@@ -1,23 +1,30 @@
 import { getTranslations } from "next-intl/server";
-import { Stamp } from "@/components/brand";
+import { Camera, ScanText, ShieldCheck, FileSpreadsheet, Lock } from "lucide-react";
 
-/** One bill's path, written as columns on a single ruled sheet. The stamp appears only where a person approves. */
+/** One bill's path as a track. Only the last step needs a person. */
 export async function How() {
   const t = await getTranslations("how");
-  const ta = await getTranslations("app");
-  const steps = ["s1", "s2", "s3", "s4", "s5"] as const;
+  const steps = [
+    { k: "s1", Icon: Camera }, { k: "s2", Icon: ScanText }, { k: "s3", Icon: ShieldCheck },
+    { k: "s4", Icon: FileSpreadsheet }, { k: "s5", Icon: Lock },
+  ] as const;
   return (
     <section id="how" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32" aria-labelledby="how-title">
       <h2 id="how-title" className="display max-w-3xl text-[clamp(2.2rem,4.8vw,3.75rem)]">{t("title")}</h2>
-      <ol className="ledger-soft mt-12 grid overflow-hidden rounded-2xl ring-1 ring-line sm:grid-cols-2 lg:grid-cols-5">
-        {steps.map((k, i) => (
-          <li key={k} className="relative flex flex-col border-line px-6 py-7 max-lg:border-b lg:border-l lg:first:border-l-0 sm:max-lg:odd:border-r">
-            <span className="tnum text-[0.875rem] text-ink-3">{i + 1}</span>
-            <h3 className="headline mt-2 text-[1.6rem]">{t(k)}</h3>
-            <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t(`${k}d`)}</p>
-            {i === 4 && <div className="mt-5"><Stamp tone="leaf" tilt={-5} className="text-[0.8rem]">{ta("approved")}</Stamp></div>}
-          </li>
-        ))}
+      <ol className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+        <span aria-hidden="true" className="absolute left-6 right-6 top-6 hidden h-px bg-line-strong lg:block" />
+        {steps.map(({ k, Icon }, i) => {
+          const you = i === 4;
+          return (
+            <li key={k} className="relative">
+              <span className={`relative grid size-12 place-items-center rounded-xl ${you ? "bg-safe text-white" : "border border-line-strong bg-card text-band"}`}>
+                <Icon className="size-[22px]" strokeWidth={1.75} />
+              </span>
+              <h3 className="headline mt-5 text-[1.5rem]">{t(k)}</h3>
+              <p className="mt-2 max-w-[22rem] text-[1rem] leading-relaxed text-ink-2">{t(`${k}d`)}</p>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

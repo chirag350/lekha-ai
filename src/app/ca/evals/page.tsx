@@ -5,7 +5,7 @@ import type { Lang } from "@/db/schema";
 import { requireAccountant } from "@/lib/guard";
 import { dateTime } from "@/engine/i18n";
 import { Panel, PageTitle } from "@/components/app/ui";
-import { Stamp } from "@/components/brand";
+import { Chip } from "@/components/brand";
 
 const ORDER = ["gauntlet", "bills.read", "bills.key", "rules.answers", "rules.retrieval", "notices.drafts", "notices.math"];
 type Summary = { title: string; metrics: Record<string, string | number>; targets: Record<string, string>; reason: string | null };
@@ -25,13 +25,13 @@ export default async function Evals() {
         <div className="space-y-3">
           {latest.map((r) => {
             const s = r.summary as Summary, cases = r.cases as Case[];
-            const tone = r.status === "pass" ? "leaf" : r.status === "fail" ? "risk" : "ink";
+            const tone = r.status === "pass" ? "safe" : r.status === "fail" ? "risk" : "ink";
             return (
               <Panel key={r.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4">
                   <div><h2 className="text-[1.1rem] font-semibold">{s.title}</h2>
                     <p className="text-[0.85rem] text-ink-3">{t(r.mode === "ai" ? "ev_ai" : "ev_offline")} · {dateTime(r.createdAt, lang)}</p></div>
-                  <Stamp tone={tone} tilt={-2} className="text-[0.68rem]">{t(`ev_${r.status}`)}</Stamp>
+                  <Chip tone={tone}>{t(`ev_${r.status}`)}</Chip>
                 </div>
                 {s.reason && <p className="px-5 pt-2 text-[0.92rem] text-ink-2">{s.reason}</p>}
                 <dl className="grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-3">
@@ -45,9 +45,9 @@ export default async function Evals() {
                 </dl>
                 {!!cases.length && (
                   <details className="border-t border-line">
-                    <summary className="cursor-pointer px-5 py-3 text-[0.9rem] font-medium text-royal">{t("ev_cases", { ok: cases.filter((c) => c.ok).length, total: cases.length })}</summary>
+                    <summary className="cursor-pointer px-5 py-3 text-[0.9rem] font-medium text-blue">{t("ev_cases", { ok: cases.filter((c) => c.ok).length, total: cases.length })}</summary>
                     <ul className="divide-y divide-line">{cases.map((c) => (
-                      <li key={c.id} className="flex gap-3 px-5 py-2 text-[0.88rem]"><span className={c.ok ? "text-leaf" : "text-risk"}>{c.ok ? "✓" : "✗"}</span>
+                      <li key={c.id} className="flex gap-3 px-5 py-2 text-[0.88rem]"><span className={c.ok ? "text-safe" : "text-risk"}>{c.ok ? "✓" : "✗"}</span>
                         <span className="min-w-0"><b>{c.id}</b> <span className="text-ink-2">{c.detail}</span>{c.ms ? <span className="tnum text-ink-3"> · {(c.ms / 1000).toFixed(1)} s</span> : null}</span></li>
                     ))}</ul>
                   </details>

@@ -1,12 +1,12 @@
 import { SIM_BADGE } from "@/portal/badge";
 
+/** The mark: a standee tile in the band colour, an L that ends in a tick. */
 export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--cloth)" />
-      <rect x="4.5" y="4.5" width="23" height="23" rx="5" fill="none" stroke="var(--gold)" strokeWidth="1.2" strokeDasharray="2.2 1.8" />
-      <path d="M9 9.5v13h7" fill="none" stroke="#fff8ee" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16.5 17.5l3 3 5.5-7" fill="none" stroke="var(--gold)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="9" fill="var(--band)" />
+      <path d="M10 8.5v14h5.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M17 17.8l2.9 2.9 5.6-6.9" fill="none" stroke="#3ddc84" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -15,9 +15,9 @@ export function Wordmark({ className = "", light = false }: { className?: string
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={30} />
-      <span className="text-[1.35rem] font-bold leading-none" style={{ fontStretch: "108%", letterSpacing: "-0.02em" }}>
-        <span className={light ? "text-cloth-ink" : "text-ink"}>Lekha</span>
-        <span className={light ? "text-gold" : "text-cloth"}>.ai</span>
+      <span className="text-[1.3rem] font-semibold leading-none tracking-[-0.03em]">
+        <span className={light ? "text-band-ink" : "text-ink"}>Lekha</span>
+        <span className={light ? "text-band-ink/60" : "text-ink-3"}>.ai</span>
       </span>
     </span>
   );
@@ -39,13 +39,23 @@ export function TelegramIcon({ className = "size-5" }: { className?: string }) {
   );
 }
 
-const STAMP_TONE = { leaf: "text-leaf", risk: "text-risk", royal: "text-royal", violet: "text-violet", ink: "text-ink-2", turmeric: "text-[#a86f06]" } as const;
-export type StampTone = keyof typeof STAMP_TONE;
+export type ChipTone = "safe" | "risk" | "amber" | "ink" | "blue";
+const CHIP: Record<ChipTone, string> = {
+  safe: "bg-safe-soft text-safe",
+  risk: "bg-risk-soft text-risk",
+  amber: "bg-amber-soft text-amber",
+  ink: "bg-ground-2 text-ink-2",
+  blue: "bg-blue-soft text-blue",
+};
+const DOT: Record<ChipTone, string> = { safe: "bg-safe", risk: "bg-risk", amber: "bg-amber-bright", ink: "bg-ink-3", blue: "bg-blue" };
 
-/** The rubber-stamp impression: the only way the product shows a state. */
-export function Stamp({ children, tone = "leaf", tilt = -6, className = "", thump = false }: { children: React.ReactNode; tone?: StampTone; tilt?: number; className?: string; thump?: boolean }) {
+/** A state chip: a dot (or tick) and a plain word. Colour by job only — green safe, red at risk, amber needs you. */
+export function Chip({ children, tone = "ink", className = "", size = "sm" }: { children: React.ReactNode; tone?: ChipTone; className?: string; size?: "sm" | "md" }) {
   return (
-    <span className={`stamp ${STAMP_TONE[tone]} ${thump ? "stamp-thump" : ""} ${className}`} style={{ transform: `rotate(${tilt}deg)`, "--tilt": `${tilt}deg` } as React.CSSProperties}>
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full font-medium ${size === "md" ? "px-3 py-1 text-[0.9rem]" : "px-2.5 py-0.5 text-[0.8rem]"} ${CHIP[tone]} ${className}`}>
+      {tone === "safe"
+        ? <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true"><path d="M2.5 6.3l2.3 2.2 4.7-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        : <span className={`size-1.5 rounded-full ${DOT[tone]}`} aria-hidden="true" />}
       {children}
     </span>
   );
@@ -53,5 +63,9 @@ export function Stamp({ children, tone = "leaf", tilt = -6, className = "", thum
 
 /** The one disclosure badge for anything from the mock GST portal. Same words in every language, on purpose. */
 export function SimBadge({ className = "" }: { className?: string }) {
-  return <Stamp tone="violet" tilt={-2} className={`text-[0.62rem] tracking-[0.08em] ${className}`}>{SIM_BADGE}</Stamp>;
+  return (
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-dashed border-sim/60 bg-card px-2 py-0.5 font-mono text-[0.68rem] font-medium tracking-[0.04em] text-sim ${className}`}>
+      {SIM_BADGE}
+    </span>
+  );
 }

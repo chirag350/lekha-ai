@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T04:00:00+05:30",
+  "title": "Design System: Lekha.ai",
+  "extensions": {
+    "colorMeta": {
+      "band": { "role": "primary", "displayName": "Standee Band" },
+      "counter-grey": { "role": "neutral", "displayName": "Counter Grey" },
+      "standee-white": { "role": "neutral", "displayName": "Standee White" },
+      "safe": { "role": "state", "displayName": "Safe Green" },
+      "risk": { "role": "state", "displayName": "Risk Red" },
+      "amber": { "role": "state", "displayName": "Needs-you Amber" },
+      "blue": { "role": "state", "displayName": "Link Blue" },
+      "whatsapp": { "role": "external", "displayName": "WhatsApp Green (hero phone and WhatsApp buttons only)" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing headings only." },
+      "amount": { "displayName": "Amount", "purpose": "Every rupee figure; tabular, Indian grouping." },
+      "mono": { "displayName": "Mono", "purpose": "Bill numbers, GSTINs, vehicle numbers, refs." }
+    },
+    "shadows": [
+      { "name": "shadow-sm", "value": "0 1px 2px rgb(18 26 61 / 0.06), 0 2px 6px -2px rgb(18 26 61 / 0.08)", "purpose": "App month summary." },
+      { "name": "shadow", "value": "0 1px 2px rgb(18 26 61 / 0.05), 0 10px 28px -12px rgb(18 26 61 / 0.22)", "purpose": "Landing product cards; hover lift." },
+      { "name": "shadow-lg", "value": "0 2px 6px rgb(18 26 61 / 0.06), 0 36px 70px -28px rgb(18 26 61 / 0.42)", "purpose": "Hero phone, standee, chat panel." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "All transitions." },
+      { "name": "press", "value": "140ms", "purpose": "Button hover step (-1px) and press (scale 0.97)." },
+      { "name": "lift", "value": "200ms", "purpose": "Linked cards rise 2px on hover." },
+      { "name": "count-up", "value": "0.9s expo", "purpose": "React Bits CountUp on the hero standee." }
+    ],
+    "breakpoints": [ { "name": "sm", "value": "640px" }, { "name": "lg", "value": "1024px" }, { "name": "xl", "value": "1280px" } ]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Band-filled action in the app and on the landing page.",
+      "html": "<button class=\"ds-btn\">See the demo</button>",
+      "css": ".ds-btn{background:#16235f;color:#f3f5ff;min-height:44px;padding:0 16px;border:0;border-radius:12px;font:500 15px/1 Geist,system-ui,sans-serif;transition:transform 140ms cubic-bezier(.22,1,.36,1),background 150ms}.ds-btn:hover{background:#2a3a85;transform:translateY(-1px)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2.5px solid #2147c2;outline-offset:3px}" },
+    { "name": "Ghost Button", "kind": "button", "refersTo": "button-ghost", "description": "Secondary action.",
+      "html": "<button class=\"ds-ghost\">Try it with a bill</button>",
+      "css": ".ds-ghost{background:#fff;color:#121a3d;min-height:44px;padding:0 16px;border:1px solid #c3c8bc;border-radius:12px;font:500 15px/1 Geist,system-ui,sans-serif;transition:border-color 150ms,transform 140ms}.ds-ghost:hover{border-color:#5c6380;transform:translateY(-1px)}" },
+    { "name": "Safe Chip", "kind": "chip", "refersTo": "chip-safe", "description": "State chip; tick for safe, dot for others.",
+      "html": "<span class=\"ds-chip\"><svg viewBox=\"0 0 12 12\" width=\"12\" height=\"12\"><path d=\"M2.5 6.3l2.3 2.2 4.7-5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>Tax credit safe</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;background:#dcf1e5;color:#0a7342;border-radius:9999px;padding:2px 10px;font:500 13px/1.4 Geist,system-ui,sans-serif}" },
+    { "name": "Standee Card", "kind": "card", "refersTo": "card", "description": "Band header, big rupee amount, state chip, mono ref.",
+      "html": "<div class=\"ds-standee\"><div class=\"ds-band\">Lekha · this bill</div><div class=\"ds-body\"><span class=\"ds-chip\">Tax credit safe</span><div class=\"ds-amt\">₹11,520</div><div class=\"ds-ref\">SCD/1184 · 29AABCS7741K1Z2</div></div></div>",
+      "css": ".ds-standee{width:260px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 6px rgb(18 26 61/.06),0 36px 70px -28px rgb(18 26 61/.42);font-family:Geist,system-ui,sans-serif}.ds-band{background:#16235f;color:#f3f5ff;padding:10px 16px;font-size:14px;font-weight:500}.ds-body{padding:14px 16px 16px}.ds-chip{display:inline-flex;background:#dcf1e5;color:#0a7342;border-radius:9999px;padding:2px 10px;font-size:13px;font-weight:500}.ds-amt{color:#0a7342;font-size:42px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:10px}.ds-ref{font-family:'Geist Mono',monospace;font-size:12px;color:#5c6380;margin-top:8px}" },
+    { "name": "Simulated Badge", "kind": "chip", "refersTo": "chip-amber", "description": "Disclosure for anything from the mock portal; exact words in every language.",
+      "html": "<span class=\"ds-sim\">SIMULATED MOCK GST PORTAL</span>",
+      "css": ".ds-sim{display:inline-flex;border:1px dashed rgba(74,81,112,.6);background:#fff;color:#4a5170;border-radius:6px;padding:2px 8px;font:500 11px/1.4 'Geist Mono',monospace;letter-spacing:.04em}" }
+  ],
+  "narrative": {
+    "northStar": "The Counter Standee",
+    "overview": "Lekha announces money the way a shop counter's standee and speaker box do: one big rupee amount, one plain state, in the owner's language. Flat, light, white cards on counter-grey, a deep ink band for anything official, colour with one job each.",
+    "keyCharacteristics": ["Amount-first cards", "Standee band headers", "Plain state chips", "Mono IDs", "WhatsApp green only in the hero phone"],
+    "rules": [
+      { "name": "The One Job Rule", "body": "Green = safe/done, red = money or deadline at risk, amber = a person is needed, blue = link/draft/focus.", "section": "colors" },
+      { "name": "Every Word Translated", "body": "Only proper names, form names and the SIMULATED badge stay fixed across languages.", "section": "typography" }
+    ],
+    "dos": ["Lead with the rupee amount", "Set IDs in mono", "Keep content visible without JS"],
+    "donts": ["No stamps, ledger rules or thump animations", "No WhatsApp imitation outside the hero phone", "No violet, gradient text, glass or eyebrow labels"]
+  }
+}

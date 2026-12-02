@@ -12,7 +12,7 @@ export function SignOff({ id }: { id: string }) {
     <button disabled={pending} onClick={() => start(async () => {
       const r = await caApproveNotice(id);
       if ("ok" in r) toast.success(t("signed")); else toast.error(t("portal_down"));
-    })} className="press inline-flex w-full items-center justify-center gap-2 rounded-full bg-cloth px-5 py-3.5 font-medium text-cloth-ink disabled:opacity-50">
+    })} className="press inline-flex w-full items-center justify-center gap-2 rounded-xl bg-band px-5 py-3.5 font-medium text-band-ink disabled:opacity-50">
       <Lock className="size-4" />{t("sign")}
     </button>
   );

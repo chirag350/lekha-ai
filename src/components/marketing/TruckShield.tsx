@@ -1,9 +1,8 @@
 "use client";
-import { SIM_BADGE } from "@/portal/badge";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link2, Truck } from "lucide-react";
-import { Stamp } from "@/components/brand";
+import { SimBadge } from "@/components/brand";
 
 /** A permit slip with a live countdown. Validity follows Rule 138(10): 180 km → valid till midnight of the next day. */
 export function TruckShield() {
@@ -16,7 +15,7 @@ export function TruckShield() {
       const end = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + 1, 23, 59, 59) - 5.5 * 3600_000;
       const s = Math.max(0, Math.floor((end - now.getTime()) / 1000));
       const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-      setLeft(`${h}h ${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`);
+      setLeft(`${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`);
     };
     tick();
     const id = setInterval(tick, 1000);
@@ -26,30 +25,30 @@ export function TruckShield() {
     <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
       <div className="order-2 lg:order-1 lg:col-span-7">
         <div className="relative mx-auto max-w-xl">
-          <div className="rounded-2xl bg-sheet shadow-[0_8px_24px_rgb(27_32_69/0.08)] ring-1 ring-line">
-            <div className="flex items-center justify-between rounded-t-2xl bg-ink px-5 py-3 text-paper">
-              <span className="inline-flex items-center gap-2 font-medium"><Truck className="size-[18px] text-paper/70" strokeWidth={1.5} />Truck Shield · {t("ewb")}</span>
-              <Stamp tone="violet" tilt={0} className="bg-paper text-[0.62rem] !mix-blend-normal !opacity-100">{SIM_BADGE}</Stamp>
+          <div className="overflow-hidden rounded-2xl bg-card shadow-[var(--shadow)] ring-1 ring-line">
+            <div className="band flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+              <span className="inline-flex items-center gap-2 font-medium"><Truck className="size-[18px] opacity-70" strokeWidth={1.75} />{t("panel")} · {t("ewb")}</span>
+              <SimBadge />
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 text-[0.98rem] sm:grid-cols-3">
-              <div><dt className="text-[0.8rem] text-ink-3">{t("bill")}</dt><dd className="font-medium">MH/26-27/0413</dd></div>
-              <div><dt className="text-[0.8rem] text-ink-3">{t("value")}</dt><dd className="tnum font-medium">₹1,13,280</dd></div>
+              <div><dt className="text-[0.8rem] text-ink-3">{t("bill")}</dt><dd className="mono font-medium">MH/26-27/0413</dd></div>
+              <div><dt className="text-[0.8rem] text-ink-3">{t("value")}</dt><dd className="amount text-[1.1rem]">₹1,13,280</dd></div>
               <div><dt className="text-[0.8rem] text-ink-3">{t("distance")}</dt><dd className="font-medium">180 km</dd></div>
               <div className="col-span-2 sm:col-span-3">
                 <dt className="mb-1.5 text-[0.8rem] text-ink-3">{t("vehicle")}</dt>
                 {/* An Indian number plate, drawn as one. */}
                 <dd className="inline-flex items-stretch overflow-hidden rounded-md border-2 border-ink bg-white font-bold">
                   <span className="flex items-end justify-center bg-[#1f4fa8] px-1.5 pb-1 text-[0.6rem] font-medium leading-none text-white">IND</span>
-                  <span className="px-3 py-1.5 text-[1.35rem] tracking-[0.12em] condensed">KA 05 AB 4821</span>
+                  <span className="mono px-3 py-1.5 text-[1.25rem] tracking-[0.1em]">KA 05 AB 4821</span>
                 </dd>
               </div>
             </dl>
-            <div className="perforated flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-ink/25 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-amber-soft/50 px-5 py-4">
               <div>
                 <div className="text-[0.8rem] text-ink-3">{t("valid")}</div>
-                <div className="headline tnum text-[1.6rem] text-cloth" suppressHydrationWarning>{left} <span className="text-[1rem] font-medium text-ink-3">{t("left")}</span></div>
+                <div className="amount mt-1 text-[1.75rem] text-ink" suppressHydrationWarning>{left} <span className="text-[1rem] font-medium text-ink-3">{t("left")}</span></div>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-lg bg-paper-2 px-3 py-2 text-[0.95rem] text-ink-2 ring-1 ring-line"><Link2 className="size-4" strokeWidth={1.5} />{t("link")}: <span className="text-royal">lekha.ai/t/…</span></span>
+              <span className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3 py-2 text-[0.95rem] text-ink-2"><Link2 className="size-4" strokeWidth={1.75} />{t("link")}: <span className="mono text-blue">lekha.ai/t/…</span></span>
             </div>
           </div>
         </div>

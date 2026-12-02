@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { db, t as T } from "@/db";
 import { requireAccountant } from "@/lib/guard";
 import { Panel, PageTitle } from "@/components/app/ui";
-import { Stamp } from "@/components/brand";
+import { Chip } from "@/components/brand";
 import { AnswerForm } from "./AnswerForm";
 
 /** Questions Lekha was not sure about, escalated from clients. */
@@ -22,10 +22,10 @@ export default async function Questions() {
           <Panel key={q.id}>
             <div className="space-y-3 p-5">
               <div className="flex items-start justify-between gap-3">
-                <div><p className="text-[0.85rem] font-medium text-cloth">{name.replace(/^Demo: /, "")}</p><p className="text-[1.05rem]">“{q.question}”</p></div>
-                {q.status === "answered" && <Stamp tone="leaf" tilt={-2} className="text-[0.62rem]">{t("answered")}</Stamp>}
+                <div><p className="text-[0.85rem] font-medium text-band">{name.replace(/^Demo: /, "")}</p><p className="text-[1.05rem]">“{q.question}”</p></div>
+                {q.status === "answered" && <Chip tone="safe">{t("answered")}</Chip>}
               </div>
-              {q.status === "answered" ? <p className="rounded-xl bg-paper px-4 py-3 text-[0.95rem] ring-1 ring-line whitespace-pre-wrap">{q.answer}</p> : <AnswerForm id={q.id} />}
+              {q.status === "answered" ? <p className="rounded-xl bg-ground px-4 py-3 text-[0.95rem] ring-1 ring-line whitespace-pre-wrap">{q.answer}</p> : <AnswerForm id={q.id} />}
             </div>
           </Panel>
         ))}

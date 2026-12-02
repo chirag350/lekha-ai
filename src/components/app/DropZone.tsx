@@ -59,15 +59,15 @@ export function DropZone() {
       <button type="button" onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); upload(e.dataTransfer.files); }}
-        className={`flex w-full flex-col items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed px-6 py-8 text-center transition-colors ${over ? "border-cloth bg-cloth/5" : "border-ink/20 bg-sheet hover:border-ink/40"}`}>
-        {busy ? <Loader2 className="size-8 animate-spin text-cloth" /> : <UploadCloud className="size-8 text-cloth" />}
+        className={`flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-[var(--radius)] border-2 border-dashed px-6 py-8 text-center transition-colors duration-150 ${over ? "border-blue bg-blue-soft" : "border-line-strong bg-card hover:border-ink-3"}`}>
+        <span className="grid size-12 place-items-center rounded-xl bg-blue-soft text-blue">{busy ? <Loader2 className="size-6 animate-spin" /> : <UploadCloud className="size-6" strokeWidth={1.75} />}</span>
         <span className="text-[1.05rem] font-semibold">{busy ? t("uploading") : t("drop")}</span>
         <span className="text-[0.9rem] text-ink-3">{t("drop_hint")}</span>
         <input ref={input} type="file" multiple accept="image/*,application/pdf,.json" className="hidden" onChange={(e) => e.target.files && upload(e.target.files)} />
       </button>
       {waiting > 0 && (
-        <p className="flex items-center gap-2 rounded-xl bg-turmeric-soft/50 px-4 py-2.5 text-[0.92rem]" role="status">
-          <CloudOff className="size-4 shrink-0 text-cloth" />{t("offline_waiting", { count: waiting })}
+        <p className="flex items-center gap-2 rounded-xl bg-amber-soft/50 px-4 py-2.5 text-[0.92rem]" role="status">
+          <CloudOff className="size-4 shrink-0 text-amber" />{t("offline_waiting", { count: waiting })}
         </p>
       )}
     </div>

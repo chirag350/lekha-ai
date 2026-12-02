@@ -29,16 +29,16 @@ export default async function Bills({ searchParams }: { searchParams: Promise<{ 
     <>
       <PageTitle title={t("bills")} />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <nav className="flex gap-1 overflow-x-auto rounded-full bg-paper-2 p-1 ring-1 ring-line" aria-label={t("bills")}>
+        <nav className="flex gap-1 overflow-x-auto rounded-xl bg-card p-1 ring-1 ring-line" aria-label={t("bills")}>
           {filters.map((k) => (
             <Link key={k} href={`/app/bills?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} aria-current={f === k ? "page" : undefined}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-[0.92rem] font-medium ${f === k ? "bg-ink text-paper" : "text-ink-2 hover:text-ink"}`}>{t(`filter_${k}`)}</Link>
+              className={`inline-flex min-h-10 items-center whitespace-nowrap rounded-lg px-4 text-[0.92rem] font-medium transition-colors duration-150 ${f === k ? "bg-band text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink"}`}>{t(`filter_${k}`)}</Link>
           ))}
         </nav>
         <form className="relative flex-1 sm:max-w-sm">
           <input type="hidden" name="f" value={f} />
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
-          <input name="q" defaultValue={q} placeholder={t("search")} aria-label={t("search")} className="h-11 w-full rounded-full bg-sheet pl-10 pr-4 ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
+          <input name="q" defaultValue={q} placeholder={t("search")} aria-label={t("search")} className="h-12 w-full rounded-xl bg-card pl-10 pr-4 ring-1 ring-line outline-none transition-shadow duration-150 focus:ring-2 focus:ring-blue" />
         </form>
       </div>
       <Panel><BillList rows={rows} /></Panel>

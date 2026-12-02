@@ -66,7 +66,7 @@ export default async function Owner({ params }: { params: Promise<{ id: string }
       </div>
       <ol className="grid grid-cols-3 gap-2 text-[0.82rem]">
         {steps.map((s, i) => (
-          <li key={s.k} className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 ring-1 ${s.done ? "bg-leaf/10 text-leaf ring-leaf/30" : "bg-sheet text-ink-2 ring-line"}`}>
+          <li key={s.k} className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 ring-1 ${s.done ? "bg-safe/10 text-safe ring-safe/30" : "bg-card text-ink-2 ring-line"}`}>
             {s.done ? <CheckCircle2 className="size-4 shrink-0" /> : <span className="grid size-4 shrink-0 place-items-center rounded-full bg-ink/10 text-[0.7rem]">{i + 1}</span>}{t(s.k)}
           </li>
         ))}
@@ -74,7 +74,7 @@ export default async function Owner({ params }: { params: Promise<{ id: string }
       {!biz.assistedPinHash ? <SetPin businessId={biz.id} />
         : !biz.assistedConsentAt ? <Consent businessId={biz.id} text={CONSENT[owner.lang]} lang={owner.lang} />
         : desk && <Desk {...desk} />}
-      {visit && <form action={endVisitAction}><button className="w-full rounded-full py-3 font-medium text-ink-2 ring-1 ring-line">{t("end_visit")}</button></form>}
+      {visit && <form action={endVisitAction}><button className="w-full rounded-xl py-3 font-medium text-ink-2 ring-1 ring-line">{t("end_visit")}</button></form>}
     </div>
   );
 }

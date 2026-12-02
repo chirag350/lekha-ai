@@ -30,7 +30,7 @@ export function Gstr1Box({ period }: { period: string }) {
       setPin("");
     }); }}>
       <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" type="password" autoComplete="one-time-code"
-        aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-full bg-paper px-4 text-center tracking-[0.3em] ring-1 ring-line" />
+        aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-xl bg-ground px-4 text-center tracking-[0.3em] ring-1 ring-line" />
       <button className={`${btn.ghost} flex-1`} disabled={pending || pin.length !== 4}><Send className="size-4" />{t("file_gstr1")}</button>
     </form>
   );
@@ -42,10 +42,10 @@ export function FrequencyToggle({ value }: { value: "MONTHLY" | "QRMP" }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div className="flex gap-1 rounded-full bg-paper-2 p-1 ring-1 ring-line" role="group" aria-label={t("filing")}>
+    <div className="flex gap-1 rounded-xl bg-ground-2 p-1 ring-1 ring-line" role="group" aria-label={t("filing")}>
       {(["MONTHLY", "QRMP"] as const).map((f) => (
         <button key={f} disabled={pending} aria-pressed={value === f} onClick={() => start(async () => { await setFrequency(f); router.push("/app/return"); })}
-          className={`flex-1 rounded-full px-3 py-1.5 text-[0.9rem] font-medium ${value === f ? "bg-ink text-paper" : "text-ink-2"}`}>{t(`freq_${f}`)}</button>
+          className={`flex-1 rounded-lg px-3 min-h-9 text-[0.9rem] font-medium ${value === f ? "bg-band text-band-ink" : "text-ink-2"}`}>{t(`freq_${f}`)}</button>
       ))}
     </div>
   );

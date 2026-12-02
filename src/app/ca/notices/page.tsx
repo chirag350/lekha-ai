@@ -8,7 +8,7 @@ import { requireAccountant } from "@/lib/guard";
 import { formatINR } from "@/gst/money";
 import { noticeClock } from "@/gst/notices";
 import { Panel, PageTitle } from "@/components/app/ui";
-import { Stamp } from "@/components/brand";
+import { Chip } from "@/components/brand";
 import { dmy } from "@/components/app/BillList";
 
 /** Notices across all clients, most urgent first. */
@@ -29,14 +29,14 @@ export default async function Notices() {
         <ul className="divide-y divide-line">
           {list.map(({ n, name, clock }) => (
             <li key={n.id}>
-              <Link href={`/ca/notices/${n.id}`} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-5 py-4 hover:bg-paper-2/50">
+              <Link href={`/ca/notices/${n.id}`} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-5 py-4 hover:bg-ground-2/50">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{name.replace(/^Demo: /, "")} · {n.noticeType}</span>
                   <span className="block text-[0.88rem] text-ink-3">{n.refNo ?? "—"} · {t("drc03")}: <span className="tnum">{formatINR(n.drc03Paise, lang)}</span></span>
                 </span>
                 <span className="text-right text-[0.9rem]">
                   {n.status === "replied"
-                    ? <Stamp tone="leaf" tilt={-2} className="text-[0.62rem]">{t("st_replied")}</Stamp>
+                    ? <Chip tone="safe">{t("st_replied")}</Chip>
                     : <span className={clock.overdue || clock.daysLeft <= 2 ? "font-semibold text-risk" : "text-ink-2"}>
                         {clock.overdue ? t("overdue") : t("days_left", { days: clock.daysLeft })}<span className="block text-ink-3">{dmy(clock.dueOn)}</span></span>}
                 </span>

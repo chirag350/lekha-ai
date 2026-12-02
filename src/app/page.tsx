@@ -7,7 +7,6 @@ import { CreditGuard } from "@/components/marketing/CreditGuard";
 import { TruckShield } from "@/components/marketing/TruckShield";
 import { ReturnDemo } from "@/components/marketing/ReturnDemo";
 import { AskNotice } from "@/components/marketing/AskNotice";
-import { Reveal } from "@/components/marketing/Reveal";
 import { TryIt, Agents, WhereAndBharat, Accountants, Pricing, FinalCta, Footer } from "@/components/marketing/Sections";
 
 export const dynamic = "force-dynamic";
@@ -21,10 +20,10 @@ export default async function Home() {
         <Hero />
         <Pain />
         <How />
-        <section id="features" aria-label={t("features")} className="space-y-28 pb-28 sm:space-y-36 sm:pb-36">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><Reveal><CreditGuard /></Reveal></div>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><Reveal><TruckShield /></Reveal></div>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6"><Reveal><ReturnDemo /></Reveal></div>
+        <section id="features" aria-label={t("features")} className="space-y-28 py-28 sm:space-y-36 sm:py-36">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6"><CreditGuard /></div>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6"><TruckShield /></div>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6"><ReturnDemo /></div>
           <div className="mx-auto max-w-7xl px-4 sm:px-6"><AskNotice /></div>
         </section>
         <TryIt />

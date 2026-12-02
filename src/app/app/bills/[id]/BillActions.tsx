@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Copy, Send, Truck, Wallet, ShieldAlert } from "lucide-react";
-import { Stamp, SimBadge } from "@/components/brand";
+import { Chip, SimBadge } from "@/components/brand";
 import { Panel, btn } from "@/components/app/ui";
 import {
   confirmBill, notABill, setKind, decide, markFiled, createEway, setEwayDistance, imsAccept, payBill, overrideBlockedAction,
@@ -24,7 +24,7 @@ type Props = {
   } | null;
 };
 
-const IMS_TONE: Record<Ims, "leaf" | "risk" | "turmeric" | "ink" | "royal"> = { ACCEPTED: "leaf", DEEMED_ACCEPTED: "royal", REJECTED: "risk", PENDING: "turmeric", PENDING_ACTION: "ink" };
+const IMS_TONE: Record<Ims, "safe" | "risk" | "amber" | "ink" | "blue"> = { ACCEPTED: "safe", DEEMED_ACCEPTED: "blue", REJECTED: "risk", PENDING: "amber", PENDING_ACTION: "ink" };
 
 export function BillActions(p: Props) {
   const t = useTranslations("app");
@@ -64,20 +64,20 @@ export function BillActions(p: Props) {
         <Panel title={t("ims_title")}>
           <div className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-3">
-              <Stamp tone={IMS_TONE[p.ims]} tilt={-2} className="text-[0.66rem]">{t(`ims_${p.ims}`)}</Stamp>
+              <Chip tone={IMS_TONE[p.ims]}>{t(`ims_${p.ims}`)}</Chip>
               {p.rec && !isCN && <span className="text-[0.9rem] text-ink-2">{t("rec")}: <b className="text-ink">{t(`rec_${p.rec}`)}</b></span>}
             </div>
             {p.ims === "PENDING_ACTION" && p.imsDate && <p className="text-[0.9rem] text-ink-2">{t("ims_2b_date", { date: p.imsDate })}</p>}
             {isCN && <p className="text-[0.9rem] text-ink-2">{t("cn_pending_note")}</p>}
             {isCN && (
-              <fieldset className="space-y-2 rounded-xl bg-paper p-3 ring-1 ring-line">
+              <fieldset className="space-y-2 rounded-xl bg-ground p-3 ring-1 ring-line">
                 <legend className="px-1 text-[0.9rem] font-medium">{t("cn_reversal")}</legend>
                 {(["FULL", "PARTIAL", "NO_REVERSAL"] as const).map((k) => (
                   <label key={k} className="flex items-center gap-2 text-[0.95rem]">
-                    <input type="radio" name="rev" checked={rev === k} onChange={() => setRev(k)} className="accent-[var(--royal)]" />{t(`rev_${k}`)}
+                    <input type="radio" name="rev" checked={rev === k} onChange={() => setRev(k)} className="accent-[var(--blue)]" />{t(`rev_${k}`)}
                     {k === "PARTIAL" && rev === "PARTIAL" && (
                       <input value={revAmt} onChange={(e) => setRevAmt(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder="₹" aria-label={t("rev_PARTIAL")}
-                        className="ml-auto h-9 w-28 rounded-full bg-sheet px-3 ring-1 ring-line" />
+                        className="ml-auto h-9 w-28 rounded-xl bg-card px-3 ring-1 ring-line" />
                     )}
                   </label>
                 ))}
@@ -101,11 +101,11 @@ export function BillActions(p: Props) {
           <div className="space-y-3 p-5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="flex items-center gap-2 text-ink-2"><ShieldAlert className="size-4 text-risk" />{t(p.blocked.override ? "blocked_overridden" : "blocked_amount")}</span>
-              <span className={`headline tnum text-[1.5rem] ${p.blocked.override ? "text-ink-3 line-through" : "text-risk"}`}>{p.blocked.amount}</span>
+              <span className={`amount text-[1.5rem] ${p.blocked.override ? "text-ink-3 line-through" : "text-risk"}`}>{p.blocked.amount}</span>
             </div>
             <ul className="space-y-2 text-[0.92rem]">
               {p.blocked.items.map((i, n) => (
-                <li key={n} className="rounded-lg bg-paper px-3 py-2 ring-1 ring-line"><b>{i.text}</b> · <span className="text-cloth">{i.cite}</span>
+                <li key={n} className="rounded-lg bg-ground px-3 py-2 ring-1 ring-line"><b>{i.text}</b> · <span className="text-band">{i.cite}</span>
                   <span className="block text-[0.85rem] text-ink-3">{t("blocked_exception")} {i.exception}</span></li>
               ))}
             </ul>
@@ -116,7 +116,7 @@ export function BillActions(p: Props) {
               }); }}>
                 <label htmlFor="reason" className="block text-[0.9rem] font-medium">{t("blocked_override")}</label>
                 <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder={t("blocked_reason_ph")}
-                  className="w-full rounded-xl bg-paper px-3 py-2 ring-1 ring-line outline-none focus:ring-2 focus:ring-royal" />
+                  className="w-full rounded-xl bg-ground px-3 py-2 ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
                 <button className={`${btn.ghost} w-full`} disabled={pending || reason.trim().length < 10}>{t("blocked_save")}</button>
               </form>
             )}
@@ -127,7 +127,7 @@ export function BillActions(p: Props) {
         <Panel title={t("pay_title")}>
           <div className="space-y-3 p-5">
             <div className="flex items-center justify-between gap-3">
-              <Stamp tone={p.payment.status === "PAID" ? "leaf" : p.payment.overdue ? "risk" : "turmeric"} tilt={-2} className="text-[0.66rem]">{t(`pay_${p.payment.status}`)}</Stamp>
+              <Chip tone={p.payment.status === "PAID" ? "safe" : p.payment.overdue ? "risk" : "amber"}>{t(`pay_${p.payment.status}`)}</Chip>
               {p.payment.status !== "PAID" && <span className={`text-[0.92rem] ${p.payment.overdue ? "font-medium text-risk" : "text-ink-2"}`}>
                 {p.payment.overdue ? t("pay_overdue", { amount: p.payment.reverse }) : t("pay_by", { date: p.payment.deadline, days: p.payment.daysLeft })}</span>}
             </div>
@@ -136,7 +136,7 @@ export function BillActions(p: Props) {
                 <button className={`${btn.leaf} w-full`} disabled={pending} onClick={() => run(() => payBill(p.id))}><Wallet className="size-4" />{t("mark_paid")}</button>
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const n = Number(paid); if (n > 0) run(() => payBill(p.id, n)); }}>
                   <input value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" placeholder={t("paid_amount")} aria-label={t("paid_amount")}
-                    className="h-11 min-w-0 flex-1 rounded-full bg-paper px-4 ring-1 ring-line" />
+                    className="h-11 min-w-0 flex-1 rounded-xl bg-ground px-4 ring-1 ring-line" />
                   <button className={btn.ghost} disabled={pending || !Number(paid)}>{t("save")}</button>
                 </form>
               </>
@@ -167,9 +167,9 @@ export function BillActions(p: Props) {
                 <p className="text-[0.95rem]">{p.eway.until ? t("eway_valid", { time: p.eway.until }) : t("eway_no_partb")}</p>
                 {p.eway.status === "delivered" ? <p className="text-ink-2">{t("eway_delivered")}</p> : (
                   <>
-                    {p.eway.stage && p.eway.stage !== "ok" && <Stamp tone="risk" tilt={-2} className="text-[0.66rem]">{t(`stage_${p.eway.stage}`)}</Stamp>}
+                    {p.eway.stage && p.eway.stage !== "ok" && <Chip tone="risk">{t(`stage_${p.eway.stage}`)}</Chip>}
                     {p.eway.exposure && (
-                      <dl className="rounded-xl bg-paper p-3 text-[0.92rem] ring-1 ring-line">
+                      <dl className="rounded-xl bg-ground p-3 text-[0.92rem] ring-1 ring-line">
                         <dt className="mb-1 font-medium">{t("exposure_title")}</dt>
                         <dd className="flex justify-between"><span>{t("exp_forward")}</span><b className="tnum text-risk">{p.eway.exposure.forward}</b></dd>
                         <dd className="flex justify-between"><span>{t("exp_absent")}</span><b className="tnum">{p.eway.exposure.absent}</b></dd>
@@ -182,7 +182,7 @@ export function BillActions(p: Props) {
                         if ("ok" in r) toast.success(t("extended")); else toast.error(t(`ext_${r.error}`));
                       }); }}>
                         <input value={kmLeft} onChange={(e) => setKmLeft(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={t("km_left")} aria-label={t("km_left")}
-                          className="h-11 w-28 rounded-full bg-paper px-4 ring-1 ring-line" />
+                          className="h-11 w-28 rounded-xl bg-ground px-4 ring-1 ring-line" />
                         <button className={btn.ink} disabled={pending || !Number(kmLeft)}>{t("extend")}</button>
                       </form>
                     )}
@@ -195,10 +195,10 @@ export function BillActions(p: Props) {
             ) : p.eway.status === "draft" ? (
               <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); const n = Number(km); if (n > 0) run(() => setEwayDistance(p.id, n, odc)); }}>
                 <div className="flex gap-2">
-                  <input value={km} onChange={(e) => setKm(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={t("km")} aria-label={t("km")} className="h-11 w-28 rounded-full bg-paper px-4 ring-1 ring-line" />
+                  <input value={km} onChange={(e) => setKm(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={t("km")} aria-label={t("km")} className="h-11 w-28 rounded-xl bg-ground px-4 ring-1 ring-line" />
                   <button className={btn.ink} disabled={pending}>{t("eway_draft")}</button>
                 </div>
-                <label className="flex items-center gap-2 text-[0.92rem] text-ink-2"><input type="checkbox" checked={odc} onChange={(e) => setOdc(e.target.checked)} className="accent-[var(--royal)]" />{t("odc")}</label>
+                <label className="flex items-center gap-2 text-[0.92rem] text-ink-2"><input type="checkbox" checked={odc} onChange={(e) => setOdc(e.target.checked)} className="accent-[var(--blue)]" />{t("odc")}</label>
               </form>
             ) : <p className="text-ink-2">{t("eway_waiting")}</p>}
           </div>

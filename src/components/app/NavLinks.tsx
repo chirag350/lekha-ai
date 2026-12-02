@@ -25,21 +25,21 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
   const active = (href: string) => (href === "/app" || href === "/ca" ? path === href : path.startsWith(href));
   if (variant === "side")
     return (
-      <nav className="mt-6 space-y-1">
+      <nav className="mt-5 space-y-0.5">
         {items.map(({ href, label, Icon }) => (
           <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-            className={`flex h-10 items-center gap-2.5 rounded-lg px-3 text-[0.95rem] transition-colors duration-150 ${active(href) ? "bg-paper-2 font-medium text-ink ring-1 ring-line" : "text-ink-2 hover:bg-paper-2/70 hover:text-ink"}`}>
-            <Icon className={`size-[18px] ${active(href) ? "text-cloth" : "text-ink-3"}`} strokeWidth={1.5} />{label}
+            className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[0.98rem] transition-colors duration-150 ${active(href) ? "bg-band font-medium text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink"}`}>
+            <Icon className={`size-[19px] ${active(href) ? "text-band-ink" : "text-ink-3"}`} strokeWidth={1.75} />{label}
           </Link>
         ))}
       </nav>
     );
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid border-t border-line bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
       {items.map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}
-          className={`flex flex-col items-center gap-0.5 py-2.5 text-[0.75rem] font-medium ${active(href) ? "text-cloth" : "text-ink-3"}`}>
-          <Icon className="size-[22px]" strokeWidth={active(href) ? 2 : 1.5} /><span className="max-w-full truncate px-1">{label}</span>
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 py-1.5 text-[0.72rem] font-medium ${active(href) ? "text-band" : "text-ink-3"}`}>
+          <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-150 ${active(href) ? "bg-blue-soft" : ""}`}><Icon className="size-[20px]" strokeWidth={active(href) ? 2 : 1.75} /></span><span className="max-w-full truncate px-1">{label}</span>
         </Link>
       ))}
     </nav>

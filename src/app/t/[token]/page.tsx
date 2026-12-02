@@ -17,10 +17,10 @@ export default async function Transporter({ params }: { params: Promise<{ token:
   const bill = e ? await db.query.bills.findFirst({ where: eq(T.bills.id, e.billId) }) : null;
   const biz = e ? await db.query.businesses.findFirst({ where: eq(T.businesses.id, e.businessId) }) : null;
   return (
-    <main className="ledger-soft min-h-dvh px-4 py-6">
+    <main className=" min-h-dvh px-4 py-6">
       <div className="mx-auto max-w-md">
         <div className="flex items-center justify-between"><LogoMark size={36} /><LangSwitch /></div>
-        <div className="mt-8 rounded-2xl bg-sheet p-6 shadow-[var(--shadow-lg)] ring-1 ring-line">
+        <div className="mt-8 rounded-2xl bg-card p-6 shadow-[var(--shadow-lg)] ring-1 ring-line">
           <h1 className="headline text-[2rem]">{t("title")}</h1>
           {!e || !bill || !biz ? <p className="mt-4 text-[1.1rem] text-risk">{t("expired")}</p> : (
             <>

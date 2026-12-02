@@ -13,10 +13,10 @@ export default async function JanaiLayout({ children }: { children: React.ReactN
   const op = await requireOperator();
   const t = await getTranslations("janai");
   return (
-    <div className="min-h-dvh bg-paper">
-      <header className="sticky top-0 z-30 border-b border-line bg-paper/95">
+    <div className="min-h-dvh bg-ground">
+      <header className="sticky top-0 z-30 border-b border-line bg-ground/95">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/janai" className="flex items-center gap-2"><Wordmark /><span className="rounded-full bg-cloth px-2 py-0.5 text-[0.72rem] font-semibold text-cloth-ink">JanAI</span></Link>
+          <Link href="/janai" className="flex items-center gap-2"><Wordmark /><span className="rounded-full bg-band px-2 py-0.5 text-[0.72rem] font-semibold text-band-ink">JanAI</span></Link>
           <div className="flex items-center gap-1"><LangSwitch />
             <form action={logout}><button aria-label={t("logout")} className="grid size-10 place-items-center rounded-full text-ink-3"><LogOut className="size-5" /></button></form>
           </div>

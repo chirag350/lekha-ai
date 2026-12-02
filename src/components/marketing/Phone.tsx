@@ -2,8 +2,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { Check, CheckCheck, FileText, Mic, Paperclip, Play } from "lucide-react";
-import { LogoMark, Stamp } from "@/components/brand";
+import { CheckCheck, FileText, Mic, Paperclip, Play } from "lucide-react";
+import { LogoMark } from "@/components/brand";
+import { Standee } from "./Standee";
 
 type Msg =
   | { id: string; at: number; side: "in" | "out"; kind: "photo" | "text" | "card" | "voice" | "doc" | "typing"; textKey?: string; pressed?: number };
@@ -21,8 +22,9 @@ const SCRIPT: Msg[] = [
   { id: "heard", at: 10400, side: "in", kind: "text", textKey: "voice_said" },
   { id: "reply", at: 11300, side: "in", kind: "doc", textKey: "voice_reply" },
 ];
-const STAMP_AT = 6900;
 const LOOP = 16500;
+// The page opens with the bill already sent, so the first frame is never an empty chat.
+const OPEN_AT = 1500;
 
 export function Phone() {
   const t = useTranslations("phone");
@@ -32,17 +34,17 @@ export function Phone() {
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
-  const [tick, setNow] = useState(0);
+  const [tick, setNow] = useState(OPEN_AT);
   // Under reduced motion, show the finished conversation without animating it.
   const now = reduce ? 13_000 : tick;
 
   useEffect(() => {
     if (reduce) return;
-    let start = performance.now();
+    let start = performance.now() - OPEN_AT;
     let raf = 0;
     const tick = (ts: number) => {
       let el = ts - start;
-      if (el > LOOP) { start = ts; el = 0; }
+      if (el > LOOP) { start = ts - OPEN_AT; el = OPEN_AT; }
       setNow(el);
       raf = requestAnimationFrame(tick);
     };
@@ -56,30 +58,17 @@ export function Phone() {
     return true;
   });
   const pressed = now > 5000;
-  const stamped = now > STAMP_AT;
+  const stage = now < 2100 ? 0 : now < 5200 ? 1 : now < 6200 ? 2 : 3;
   const fading = now > LOOP - 700;
 
   return (
-    <div className="relative mx-auto w-[min(100%,350px)]">
-      {/* The stamp lands on the ledger, outside the phone: the work is done in the real world. */}
-      <AnimatePresence>
-        {stamped && !fading && (
-          <motion.div key="stamp" className="pointer-events-none absolute -bottom-6 right-2 z-20 sm:-left-48 sm:bottom-auto sm:right-auto sm:top-[58%]"
-            initial={{ scale: 1.6, opacity: 0, rotate: -18 }} animate={{ scale: 1, opacity: 1, rotate: -11 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}>
-            <Stamp tone="leaf" tilt={0} className="bg-sheet/70 px-4 py-2 text-lg sm:text-xl">
-              <Check className="size-5" strokeWidth={3.2} />{t("stamp")} · ₹11,520
-            </Stamp>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="relative rounded-[2.6rem] bg-ink p-2.5 shadow-[var(--shadow-lg)] ring-1 ring-black/40">
-        <div className="absolute left-1/2 top-3.5 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-ink" aria-hidden="true" />
+    <div className="relative mx-auto w-full max-w-[38rem]">
+      <div className="relative mx-auto w-[min(100%,350px)] rounded-[2.6rem] bg-[#111527] p-2.5 xl:mr-0 shadow-[var(--shadow-lg)] ring-1 ring-black/40">
+        <div className="absolute left-1/2 top-3.5 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-[#111527]" aria-hidden="true" />
         <div className="relative flex h-[600px] flex-col overflow-hidden rounded-[2.05rem] bg-[var(--wa-wall)] sm:h-[640px]">
           {/* Chat header */}
           <div className="flex items-center gap-2.5 bg-wa-deep px-4 pb-3 pt-9 text-white">
-            <span className="grid size-9 place-items-center rounded-full bg-[#fff8ee]"><LogoMark size={26} /></span>
+            <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-white"><LogoMark size={36} /></span>
             <div className="leading-tight">
               <div className="font-semibold">{t("name")}</div>
               <div className="text-xs text-white/75">{t("status")}</div>
@@ -109,6 +98,12 @@ export function Phone() {
           </div>
         </div>
       </div>
+      {/* The standee on the counter beside the phone: it announces the rupee result as the chat resolves.
+          Wide screens: it stands to the left of the phone; narrower: it sits under the phone's bottom edge. */}
+      <div className="relative z-20 order-last mx-auto -mt-3 w-[16rem] xl:absolute xl:bottom-14 xl:left-0 xl:mt-0 xl:w-[16.5rem]">
+        <Standee stage={fading ? 0 : stage} />
+      </div>
+
     </div>
   );
 }
@@ -165,7 +160,7 @@ function Bubble({ m, pressed, t }: { m: Msg; pressed: boolean; t: ReturnType<typ
     return (
       <div className={`${base}`}>
         <div>{t("voice_reply")}</div>
-        <div className="mt-1.5 flex items-center gap-2 rounded-lg bg-paper-2 px-2 py-1.5 text-[0.8rem]"><FileText className="size-5 text-cloth" /><span className="font-medium">LK-26-27-0012.pdf</span></div>
+        <div className="mt-1.5 flex items-center gap-2 rounded-lg bg-[#f0f2f5] px-2 py-1.5 text-[0.8rem]"><FileText className="size-5 text-risk" /><span className="font-medium">LK-26-27-0012.pdf</span></div>
       </div>
     );
   const text = t(m.textKey!);

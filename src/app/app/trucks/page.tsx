@@ -8,7 +8,7 @@ import { env } from "@/lib/env";
 import { formatINR } from "@/gst/money";
 import { dateTime } from "@/engine/i18n";
 import { Panel, PageTitle } from "@/components/app/ui";
-import { Stamp, SimBadge } from "@/components/brand";
+import { Chip, SimBadge } from "@/components/brand";
 import { expiryStage } from "@/gst/eway";
 import { section129 } from "@/gst/penalty";
 import { CopyLink } from "./CopyLink";
@@ -17,6 +17,7 @@ import { dmy } from "@/components/app/BillList";
 export default async function Trucks() {
   const { business } = await requireOwner();
   const t = await getTranslations("app");
+  const tt = await getTranslations("truck");
   const lang = (await getLocale()) as Lang;
   const rows = await db.select({ e: T.ewayBills, b: T.bills }).from(T.ewayBills).innerJoin(T.bills, eq(T.bills.id, T.ewayBills.billId))
     .where(eq(T.ewayBills.businessId, business.id)).orderBy(desc(T.ewayBills.createdAt));
@@ -39,14 +40,14 @@ export default async function Trucks() {
               <Panel key={e.id}>
                 <div className="flex items-start justify-between gap-3 border-b border-dashed border-ink/20 px-5 py-4">
                   <div><Link href={`/app/bills/${b.id}`} className="font-medium hover:underline">{b.invoiceNo}</Link><div className="text-[0.9rem] text-ink-3">{b.partyName} · {dmy(b.invoiceDate)}</div></div>
-                  <Stamp tone={e.status === "blocked" ? "risk" : e.status === "generated" ? (live ? "violet" : "ink") : e.status === "ready" ? "royal" : e.status === "delivered" ? "leaf" : "turmeric"} tilt={-3} className="text-[0.66rem]">{t(label[e.status])}</Stamp>
+                  <Chip tone={e.status === "blocked" ? "risk" : e.status === "generated" ? (live ? "blue" : "ink") : e.status === "ready" ? "blue" : e.status === "delivered" ? "safe" : "amber"}>{t(label[e.status])}</Chip>
                 </div>
                 <dl className="grid grid-cols-2 gap-4 px-5 py-4 text-[0.95rem]">
                   <div><dt className="text-[0.82rem] text-ink-3">{t("total")}</dt><dd className="tnum font-medium">{formatINR(b.totalPaise, lang)}</dd></div>
                   <div><dt className="text-[0.82rem] text-ink-3">{t("km")}</dt><dd className="font-medium">{e.distanceKm ?? "—"}</dd></div>
-                  <div><dt className="text-[0.82rem] text-ink-3">Vehicle</dt><dd className="font-medium tracking-wide">{e.vehicleNo ?? "—"}</dd></div>
+                  <div><dt className="text-[0.82rem] text-ink-3">{tt("vehicle")}</dt><dd className="mono font-medium tracking-wide">{e.vehicleNo ?? "—"}</dd></div>
                   {e.simRef && <div><dt className="text-[0.82rem] text-ink-3">{t("sim_ref")}</dt><dd className="font-medium">{e.simRef}</dd></div>}
-                  {e.validUntil && <div className="col-span-2"><dt className="text-[0.82rem] text-ink-3">{t("valid_till")}</dt><dd className={`font-medium ${live ? "text-cloth" : "text-ink-3 line-through"}`}>{dateTime(e.validUntil, lang)}</dd></div>}
+                  {e.validUntil && <div className="col-span-2"><dt className="text-[0.82rem] text-ink-3">{t("valid_till")}</dt><dd className={`font-medium ${live ? "text-band" : "text-ink-3 line-through"}`}>{dateTime(e.validUntil, lang)}</dd></div>}
                   {e.status === "generated" && !e.validUntil && <div className="col-span-2 text-ink-2">{t("eway_no_partb")}</div>}
                 </dl>
                 {e.simRef && <div className="px-5 pb-3"><SimBadge /></div>}
@@ -54,13 +55,13 @@ export default async function Trucks() {
                   <div className="mx-5 mb-4 rounded-xl bg-risk/5 p-3 text-[0.92rem] ring-1 ring-risk/30">
                     <p className="font-medium text-risk">{t(`stage_${stage}`)}</p>
                     <p className="mt-1">{t("exp_forward")}: <b className="tnum">{formatINR(exp.ownerComesForward, lang)}</b> · {t("exp_absent")}: <b className="tnum">{formatINR(exp.ownerAbsent, lang)}</b></p>
-                    <Link href={`/app/bills/${b.id}`} className="mt-2 inline-flex rounded-full bg-ink px-4 py-2 font-medium text-paper">{t("extend")}</Link>
+                    <Link href={`/app/bills/${b.id}`} className="press mt-2 inline-flex rounded-xl bg-band px-4 py-2 font-medium text-band-ink">{t("extend")}</Link>
                   </div>
                 )}
                 {e.status !== "generated" && e.status !== "blocked" && e.status !== "delivered" && (
                   <div className="flex flex-wrap gap-2 px-5 pb-5">
                     {tok && e.status === "awaiting_vehicle" && <CopyLink url={`${env.APP_URL}/t/${tok.token}`} label={t("copy_link")} done={t("copied")} />}
-                    <Link href={`/app/bills/${b.id}`} className="inline-flex items-center rounded-full bg-ink px-4 py-2.5 text-[0.95rem] font-medium text-paper">{t(e.status === "ready" ? "create_eway" : "decide")}</Link>
+                    <Link href={`/app/bills/${b.id}`} className="press inline-flex items-center rounded-xl bg-band px-4 py-2.5 text-[0.95rem] font-medium text-band-ink">{t(e.status === "ready" ? "create_eway" : "decide")}</Link>
                   </div>
                 )}
               </Panel>
