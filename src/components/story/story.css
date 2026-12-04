@@ -1,0 +1,54 @@
+/* Story mode. One room, lit two ways: after hours (band) and daylight (ground). The highlighter follows the voice. */
+
+.story { --room: var(--ground); --room-ink: var(--ink); --room-ink-2: var(--ink-2); --room-ink-3: var(--ink-3); --room-line: var(--line);
+  background: var(--room); color: var(--room-ink); transition: background-color 700ms var(--ease-out), color 700ms var(--ease-out); }
+.story[data-dark="true"] { --room: var(--band); --room-ink: var(--band-ink); --room-ink-2: rgb(247 246 242 / 0.78); --room-ink-3: rgb(247 246 242 / 0.56); --room-line: rgb(255 255 255 / 0.14); }
+
+/* The read-along: lines already spoken stay ink, the one being spoken gets the marker, the rest wait in grey. */
+.say { cursor: pointer; border-radius: 3px; transition: color 300ms ease; color: var(--room-ink); }
+.say[data-state="next"] { color: var(--room-ink-3); }
+.say > .stroke { background: linear-gradient(transparent 12%, var(--mark) 12%, var(--mark) 94%, transparent 94%) 0 0 / 0% 100% no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 0.1em; margin: 0 -0.1em; transition: background-size 650ms var(--ease-out), color 200ms ease; }
+.say[data-state="now"] > .stroke { background-size: 100% 100%; color: var(--ink); }
+@media (hover: hover) { .say[data-state]:hover > .stroke { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: 0.2em; } }
+
+/* Scene pieces appear (rise 6px) and step back; they keep their space so nothing jumps. */
+.rv { transition: opacity 360ms var(--ease-out), transform 420ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.rv[data-on="false"] { opacity: 0; transform: translateY(6px); pointer-events: none; }
+.dim { transition: opacity 400ms var(--ease-out), filter 400ms var(--ease-out); }
+.dim[data-on="true"] { opacity: 0.32; filter: saturate(0.4); }
+
+/* A field on a bill lit by the highlighter. */
+.lit { background: linear-gradient(var(--mark), var(--mark)) 0 0 / 0% 100% no-repeat; border-radius: 2px; padding: 0 2px; margin: 0 -2px;
+  transition: background-size 520ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.lit[data-on="true"] { background-size: 100% 100%; }
+
+/* Thermal paper that has lost its ink. */
+.thermal { background: #fbfaf6; color: #8d8b84; font-family: var(--font-mono); }
+.thermal .gone { filter: blur(2.6px); opacity: 0.55; }
+
+/* A route drawn as the truck moves. */
+.route { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); transition: stroke-dashoffset 1600ms var(--ease-out); }
+.truck { offset-path: var(--path); offset-distance: calc(var(--p, 0) * 100%); offset-rotate: 0deg; transition: offset-distance 1600ms var(--ease-out); }
+
+/* The cover's highlighter: on the dark band it covers the whole line, with ink text on it. */
+.cover-mark { background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat; color: var(--ink); padding: 0 0.14em; margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.js .cover-mark { background-size: 0% 100%; animation: marker-in 900ms var(--ease-out) 350ms forwards; }
+
+/* Progress along the timeline, drawn as a highlighter stroke. */
+.tl-fill { background: var(--mark); transform-origin: left; }
+
+/* Lekha's turn: the story waits for the viewer's PIN. */
+@keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 216 74 / 0.0); } 50% { box-shadow: 0 0 0 6px rgb(255 216 74 / 0.55); } }
+.nudge { animation: nudge 1.8s ease-in-out infinite; }
+
+@keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.blink { animation: blink-dot 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story, .say, .say > .stroke, .rv, .dim, .lit, .route, .truck { transition: none !important; }
+  .rv[data-on="false"] { transform: none; }
+  .nudge, .blink { animation: none; }
+  .js .cover-mark { animation: none; background-size: 100% 100%; }
+}

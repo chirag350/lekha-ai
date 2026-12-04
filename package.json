@@ -6,6 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "cf:build": "opennextjs-cloudflare build && node scripts/cf-strip-env.mjs",
+    "cf:preview": "pnpm cf:build && wrangler dev --env-file .env.local",
+    "cf:deploy": "pnpm cf:build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -13,6 +17,7 @@
     "db:seed": "tsx scripts/seed.ts",
     "rules:seed": "tsx scripts/seed-rules.ts",
     "bills:embed": "tsx scripts/embed-bills.ts",
+    "story:voice": "tsx scripts/story-voice.ts",
     "lyzr:setup": "tsx scripts/lyzr-setup.ts",
     "webhooks": "tsx scripts/set-webhooks.ts",
     "shots": "node scripts/shot.mjs",
@@ -51,6 +56,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.17",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -64,7 +70,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "4.165.0"
   },
   "packageManager": "pnpm@11.21.0"
 }

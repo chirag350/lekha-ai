@@ -18,6 +18,8 @@ pnpm cron:schedule    # QStash runs /api/cron/tick every 5 minutes (needs the pu
 pnpm webhooks         # Telegram webhook + prints the WhatsApp webhook settings for Meta
 ```
 
+**Host on Vercel.** The app also builds for Cloudflare Workers (`wrangler.jsonc`, `pnpm cf:preview`, `pnpm cf:deploy` to the `lekha-ai` Worker), but it isn't the deploy target: `@react-pdf` can't run on Workers (it compiles WebAssembly at runtime and reads font data from disk), so sale invoices and the demo reset fail there, and the 6.6 MB Worker needs the Workers Paid plan. `pnpm cf:build` strips `.env.local` values out of the bundle (OpenNext would otherwise ship them as fallbacks).
+
 Check: open `APP_URL/mock-portal` and `APP_URL/demo` — both should load.
 
 ## 2. Keyed evaluation run (before the finale)
@@ -41,7 +43,11 @@ Results: `evals/results/latest.json` and `/ca/evals` (log in with `/demo?as=acco
 
 WhatsApp stays switched off for judging (Meta's approval process is closed to hackathon teams; see `docs/judge-access.md`). Leave `WHATSAPP_ENABLED` unset on Vercel; set it to `on` only to turn the bot back on. Telegram needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` and `pnpm webhooks`.
 
-## 4. Stage day
+## 4. Story mode
+
+`/story` plays the narrated walkthrough (audio is pre-recorded in `public/story/voice/`). After editing any line in `src/story/script.ts` or `src/story/research.ts`, run `pnpm story:voice` and commit the new MP3s and `src/story/voice-manifest.json`. **Before the finale:** the "Who we talked to" chapter is a placeholder (`RESEARCH_IS_DRAFT = true` shows a Draft label); replace it with the team's real notes.
+
+## 5. Stage day
 
 **Within 5 hours of presenting** (the live consignment's 8-hour extension window is set to close 5 hours after a reset):
 

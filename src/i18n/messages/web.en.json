@@ -11,7 +11,8 @@
     "demo": "Open demo",
     "login": "Log in",
     "lang": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "story": "Story mode"
   },
   "hero": {
     "title1": "Send a bill.",
@@ -27,7 +28,9 @@
     "demo_note": "Sample bill. Same steps as the live product.",
     "built": "Agents on Lyzr · Voice by Sarvam AI",
     "why_wa": "WhatsApp: built, waiting on Meta",
-    "wa_cta": "Say hi on WhatsApp"
+    "wa_cta": "Say hi on WhatsApp",
+    "story": "Play the story",
+    "story_note": "{min} min, with sound"
   },
   "phone": {
     "name": "Lekha",
@@ -289,7 +292,8 @@
     "made": "Made for Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech",
     "sim": "In this prototype the GST portal, e-way bill system and filing are simulated and clearly labelled.",
     "privacy": "Privacy",
-    "mock": "Simulated GST portal"
+    "mock": "Simulated GST portal",
+    "team": "Built by Arnav Singh, Chirag Lamba, Aarav Srivastava and Neerav Takkar."
   },
   "app": {
     "home": "Home",
@@ -952,5 +956,33 @@
     "empty": "Nothing yet today. Send Lekha a message and watch it show up here.",
     "scan": "Scan to try it",
     "updated": "Updates every 3 seconds"
+  },
+  "month": {
+    "title": "One month of bills, and the six problems inside",
+    "sub": "Vijaya Precision Works is a made-up machine shop in Peenya. The rules are real, and so are the rupees: they come from the demo you can open. This is what twenty bills in November were hiding.",
+    "nov": "Nov",
+    "stake": "At stake",
+    "r1": "A supplier hadn't filed its return",
+    "r1v": "₹54,000",
+    "r1d": "Lekha wrote the reminder. Vijaya approved it and sent it.",
+    "r2": "The staff Diwali lunch, claimed like any bill",
+    "r2v": "₹3,825",
+    "r2d": "Kept out. Food for staff is blocked credit, s.17(5).",
+    "r3": "The bill number had faded off the paper",
+    "r3v": "1 bill",
+    "r3d": "Asked instead of guessing. She answered with a Kannada voice note.",
+    "r4": "A DRC-01C notice about September",
+    "r4v": "₹30,800",
+    "r4d": "₹20,000 explained from her own books. Only ₹10,800 was owed.",
+    "r5": "A truck to Pune, its permit ending tonight",
+    "r5v": "₹1,80,000",
+    "r5d": "Warned inside the 8-hour window. Extended in one tap.",
+    "r6": "A delivery challan 190 days old",
+    "r6v": "1 truck",
+    "r6d": "Refused before loading. Over 180 days is too old.",
+    "cta": "Play the story",
+    "cta_note": "About {min} minutes, with sound. The second half is how we built it, and how it grows.",
+    "read": "Read it on one page",
+    "part": "Play this part"
   }
 }

@@ -1,0 +1,21 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Must match the Worker you created in the Cloudflare dashboard (its secrets live there).
+	"name": "lekha-ai",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-11-25",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		// Self-reference, used by OpenNext for caching. Must match "name".
+		{ "binding": "WORKER_SELF_REFERENCE", "service": "lekha-ai" }
+	],
+	"images": { "binding": "IMAGES" },
+	"observability": { "enabled": true },
+	// Secrets (DATABASE_URL, SESSION_SECRET, SUPABASE_*, QSTASH_*, API keys...) are set in the dashboard or with
+	// `wrangler secret put`, never here. Plain settings that differ from the defaults go in "vars".
+	"keep_vars": true
+}

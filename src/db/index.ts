@@ -3,14 +3,38 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-const g = globalThis as unknown as { __pg?: ReturnType<typeof postgres> };
-const client = g.__pg ?? postgres(process.env.DATABASE_URL!, { max: 5, prepare: false });
-if (process.env.NODE_ENV !== "production") g.__pg = client;
+const connect = (max: number) => drizzle(postgres(process.env.DATABASE_URL!, { max, prepare: false }), { schema });
+type DB = ReturnType<typeof connect>;
 
-export const db = drizzle(client, { schema });
+/**
+ * On Cloudflare Workers a socket opened in one request can't be used by another, so each request gets its own
+ * small client (keyed by the request's execution context, which OpenNext keeps per request). Everywhere else
+ * (next dev, next start, Vercel, scripts) one shared pool is used.
+ */
+const CF = Symbol.for("__cloudflare-context__");
+const perRequest = new WeakMap<object, DB>();
+const g = globalThis as unknown as { __db?: DB; [CF]?: { ctx?: object } };
+
+function current(): DB {
+  const ctx = g[CF]?.ctx;
+  if (ctx) {
+    let d = perRequest.get(ctx);
+    if (!d) perRequest.set(ctx, (d = connect(3)));
+    return d;
+  }
+  return (g.__db ??= connect(5));
+}
+
+export const db = new Proxy({} as DB, {
+  get(_, k) {
+    const d = current();
+    const v = Reflect.get(d, k, d);
+    return typeof v === "function" ? v.bind(d) : v;
+  },
+});
 export * as t from "./schema";
 
-export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Tx = Parameters<Parameters<DB["transaction"]>[0]>[0];
 
 /**
  * The ONLY way rows that audit_log points at may be deleted: a person erasing their own data, or the labelled

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowDown, Check } from "lucide-react";
+import { ArrowDown, Check, Play } from "lucide-react";
+import { storyMinutes } from "@/story/runtime";
 import { TelegramIcon, WhatsAppIcon } from "@/components/brand";
 import { channelLinks } from "@/lib/links";
 import { HeroDemo } from "./HeroDemo";
@@ -35,7 +36,12 @@ export async function Hero() {
             </a>
           </div>
 
-          <ul className="mt-9 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-ink-2">
+          <a href="/story" className="group mt-6 inline-flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-full bg-band text-mark transition-transform duration-200 group-hover:scale-105"><Play className="ml-0.5 size-4" fill="currentColor" /></span>
+            <span className="leading-tight"><span className="draw block font-semibold text-ink">{t("story")}</span><span className="text-[0.88rem] text-ink-3">{t("story_note", { min: storyMinutes() })}</span></span>
+          </a>
+
+          <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-ink-2">
             {(["promise1", "promise2", "promise3"] as const).map((k) => (
               <li key={k} className="inline-flex items-center gap-2"><Check className="size-4 text-safe" strokeWidth={2.5} />{t(k)}</li>
             ))}

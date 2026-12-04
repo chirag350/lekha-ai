@@ -1,0 +1,380 @@
+{
+ "model": "bulbul:v4-flash",
+ "lines": {
+  "bag.0": {
+   "src": "/story/voice/5058477252af.mp3",
+   "ms": 3932,
+   "t": "Vijaya runs a machine shop in Peenya, in the north of Bengaluru."
+  },
+  "bag.1": {
+   "src": "/story/voice/a743935f68f2.mp3",
+   "ms": 6453,
+   "t": "Two lathes, a milling machine and eleven people, making shafts and gears for bigger factories."
+  },
+  "bag.2": {
+   "src": "/story/voice/d29049880e28.mp3",
+   "ms": 7475,
+   "t": "Every bill goes into a plastic bag under the counter. Once a month, her accountant turns the bag into a GST return."
+  },
+  "bag.3": {
+   "src": "/story/voice/df20bdd10ffb.mp3",
+   "ms": 8854,
+   "t": "Owners like her lose fifteen to twenty hours a month to this paperwork, and most mistakes surface only after they've cost money."
+  },
+  "bag.4": {
+   "src": "/story/voice/42a21d060629.mp3",
+   "ms": 7482,
+   "t": "This month, twenty bills go into the bag. Five of them hide a problem, and a sixth is on its way from the tax department."
+  },
+  "send.0": {
+   "src": "/story/voice/1b15a44e47c9.mp3",
+   "ms": 6054,
+   "t": "This month, she tries something else. Each bill, the day it arrives, goes to Lekha as a photo."
+  },
+  "send.1": {
+   "src": "/story/voice/1b949ac2adf3.mp3",
+   "ms": 6695,
+   "t": "Lekha reads the seller, the GST number, the bill number and the tax, and sends back what it read."
+  },
+  "send.2": {
+   "src": "/story/voice/80fdbffde3ae.mp3",
+   "ms": 5709,
+   "t": "Shakti Steel Stockists. One lakh, forty-one thousand, six hundred rupees. Is this right?"
+  },
+  "send.3": {
+   "src": "/story/voice/b9c1a1d6ca3e.mp3",
+   "ms": 3498,
+   "t": "She taps yes. That's all she does for this bill."
+  },
+  "hosur.0": {
+   "src": "/story/voice/04da13114ddf.mp3",
+   "ms": 7736,
+   "t": "Castings arrive from Hosur Castings in Tamil Nadu. Three lakh rupees of iron, and fifty-four thousand rupees of GST on top."
+  },
+  "hosur.1": {
+   "src": "/story/voice/4b75b963282a.mp3",
+   "ms": 7262,
+   "t": "She can take that GST off her own tax. It's called input tax credit, but she only gets it once the supplier files its return."
+  },
+  "hosur.2": {
+   "src": "/story/voice/ef9cc07d26c3.mp3",
+   "ms": 3146,
+   "t": "Lekha checks. Hosur Castings hasn't filed."
+  },
+  "hosur.3": {
+   "src": "/story/voice/0faa84469b4a.mp3",
+   "ms": 6881,
+   "t": "So Lekha tells her what's at stake, fifty-four thousand rupees, and writes a polite reminder to the supplier."
+  },
+  "hosur.4": {
+   "src": "/story/voice/bb260c45c043.mp3",
+   "ms": 4990,
+   "t": "She approves it and sends it from her own phone. Lekha never writes to a supplier by itself."
+  },
+  "lunch.0": {
+   "src": "/story/voice/b10e488d03c9.mp3",
+   "ms": 9392,
+   "t": "For Diwali, Vijaya fed the whole team. Eighty-five plates from Annapoorna Caterers, with three thousand, eight hundred and twenty-five rupees of GST on the bill."
+  },
+  "lunch.1": {
+   "src": "/story/voice/7fe0913aa3e2.mp3",
+   "ms": 6775,
+   "t": "Most owners would claim that back like any other bill. The law says no. Food for staff is blocked credit."
+  },
+  "lunch.2": {
+   "src": "/story/voice/0df52453ab4b.mp3",
+   "ms": 4859,
+   "t": "Claim it anyway, and it comes back later as a notice, with interest."
+  },
+  "lunch.3": {
+   "src": "/story/voice/a43678a5a974.mp3",
+   "ms": 6852,
+   "t": "Lekha keeps it out of the return and shows her the law. She can still claim an exception, but she has to say why."
+  },
+  "faded.0": {
+   "src": "/story/voice/d5046cbff6d1.mp3",
+   "ms": 6149,
+   "t": "This bill from Sri Ganesh Hardware is on thermal paper, and the bill number has faded away."
+  },
+  "faded.1": {
+   "src": "/story/voice/4caa829eea22.mp3",
+   "ms": 7295,
+   "t": "Lekha reads every bill twice. This time, the two readings don't even agree on the tax."
+  },
+  "faded.2": {
+   "src": "/story/voice/5166bd60c0c0.mp3",
+   "ms": 4214,
+   "t": "A clerk that guesses is worse than no clerk. So Lekha asks."
+  },
+  "faded.3": {
+   "src": "/story/voice/31f0212f9501.mp3",
+   "ms": 4578,
+   "t": "I can't read the bill number on this one. Can you type it, or send me a voice note?"
+  },
+  "faded.4": {
+   "src": "/story/voice/7586f50639df.mp3",
+   "ms": 4267,
+   "t": "ಬಿಲ್ ನಂಬರ್ ಎಸ್ ಜಿ ನಾಲ್ಕು ನಾಲ್ಕು ಏಳು ಒಂದು ಅಂತ ಇದೆ."
+  },
+  "faded.5": {
+   "src": "/story/voice/c05d2bf2ffb4.mp3",
+   "ms": 6208,
+   "t": "She answers in Kannada, with oil on her hands. Lekha fills in the number, and asks her to check the tax."
+  },
+  "notice.0": {
+   "src": "/story/voice/b0258e93c510.mp3",
+   "ms": 8897,
+   "t": "Then a notice arrives about September. It says she claimed thirty thousand, eight hundred rupees more credit than her suppliers' filings show."
+  },
+  "notice.1": {
+   "src": "/story/voice/606a4a8292ea.mp3",
+   "ms": 7937,
+   "t": "She has seven days to explain it or pay it back. Until she does, the portal won't let her file her next sales return."
+  },
+  "notice.2": {
+   "src": "/story/voice/4821b3f7762a.mp3",
+   "ms": 10009,
+   "t": "Lekha goes back through September. Two thousand rupees is tax she paid herself on a transport bill. Eighteen thousand is a steel bill the supplier filed a month late."
+  },
+  "notice.3": {
+   "src": "/story/voice/56032f972c61.mp3",
+   "ms": 7932,
+   "t": "Only ten thousand, eight hundred rupees is really owed. Lekha drafts the reply, and her accountant checks it and signs."
+  },
+  "trucks.0": {
+   "src": "/story/voice/ed11d3e6fdce.mp3",
+   "ms": 6703,
+   "t": "A truck leaves for Pune with five lakh rupees of shafts, and ninety thousand rupees of GST on the bill."
+  },
+  "trucks.1": {
+   "src": "/story/voice/bbce3ff9a3ef.mp3",
+   "ms": 6692,
+   "t": "It carries an e-way bill, a permit that runs out on a set day. The truck is running late, and the permit ends tonight."
+  },
+  "trucks.2": {
+   "src": "/story/voice/847d8ca1f72d.mp3",
+   "ms": 7252,
+   "t": "If it's stopped after that, the goods are held, and the penalty is twice the tax. One lakh, eighty thousand rupees."
+  },
+  "trucks.3": {
+   "src": "/story/voice/4786de32deb1.mp3",
+   "ms": 8284,
+   "t": "A permit can only be extended in the eight hours either side of its end. Lekha warns her inside that window. One tap, and it's extended."
+  },
+  "trucks.4": {
+   "src": "/story/voice/6cae7480f0d1.mp3",
+   "ms": 8717,
+   "t": "A second truck is booked on a challan dated a hundred and ninety days ago. That's too old for an e-way bill, and Lekha says so before anything is loaded."
+  },
+  "cafe.0": {
+   "src": "/story/voice/af316ac29323.mp3",
+   "ms": 5019,
+   "t": "On the thirtieth, road digging cuts the internet cable on Vijaya's street. Again."
+  },
+  "cafe.1": {
+   "src": "/story/voice/c42e5e2e9e24.mp3",
+   "ms": 8754,
+   "t": "She walks to the JanAI Café by the bus stop, where an operator uploads bills for owners who can't, or would rather not, do it on a phone."
+  },
+  "cafe.2": {
+   "src": "/story/voice/e05b15a5b066.mp3",
+   "ms": 3394,
+   "t": "First, the consent is played in her own language."
+  },
+  "cafe.3": {
+   "src": "/story/voice/dec885f27dc8.mp3",
+   "ms": 5462,
+   "t": "ನಿಮ್ಮ ಪಿನ್ ಇಲ್ಲದೆ ಏನೂ ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ, ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ."
+  },
+  "cafe.4": {
+   "src": "/story/voice/dfcedbe56e98.mp3",
+   "ms": 7002,
+   "t": "The operator does the work, but every step waits for Vijaya's own PIN, and a receipt for it lands on her phone."
+  },
+  "return.0": {
+   "src": "/story/voice/d5c641c09889.mp3",
+   "ms": 5224,
+   "t": "By the eleventh of December, November's return is ready, and nobody typed it."
+  },
+  "return.1": {
+   "src": "/story/voice/694a336564c1.mp3",
+   "ms": 13719,
+   "t": "The sums are done by tested code, not by the AI. Fifty-nine thousand, six hundred and sixteen rupees of tax on her sales. Fifty-two thousand, five hundred and twenty-four of credit. Seven thousand and ninety-two to pay."
+  },
+  "return.2": {
+   "src": "/story/voice/378c19ee8714.mp3",
+   "ms": 7521,
+   "t": "Every number opens the bills behind it. Hosur's fifty-four thousand waits until they file, and the Diwali lunch stays out."
+  },
+  "return.3": {
+   "src": "/story/voice/a0827375fdab.mp3",
+   "ms": 9495,
+   "t": "Nothing is filed without a person's yes. Vijaya gives hers with her PIN. Now Lekha is waiting for yours. The demo PIN is one, two, three, four."
+  },
+  "return.4": {
+   "src": "/story/voice/ec303aec5e7d.mp3",
+   "ms": 5337,
+   "t": "Filed, on our mock GST portal, and labelled as simulated."
+  },
+  "tally.0": {
+   "src": "/story/voice/80de270cd6b6.mp3",
+   "ms": 2310,
+   "t": "So here's what was in the bag."
+  },
+  "tally.1": {
+   "src": "/story/voice/7cac4c16b96a.mp3",
+   "ms": 9048,
+   "t": "Fifty-four thousand rupees of credit nobody was chasing. A one lakh, eighty thousand rupee penalty that never happened, and a truck that never left on an old challan."
+  },
+  "tally.2": {
+   "src": "/story/voice/e36cb3000cfb.mp3",
+   "ms": 7276,
+   "t": "Twenty thousand rupees she didn't have to pay back, and three thousand, eight hundred and twenty-five she was never allowed to claim."
+  },
+  "tally.3": {
+   "src": "/story/voice/5205152fb446.mp3",
+   "ms": 5137,
+   "t": "Her part was twenty photos, one voice note, and her PIN when it mattered."
+  },
+  "idea.0": {
+   "src": "/story/voice/ef7d9176424f.mp3",
+   "ms": 6592,
+   "t": "That's the idea. Lekha is a GST clerk that lives in the chat app an owner already uses."
+  },
+  "idea.1": {
+   "src": "/story/voice/0e0e9ea34da5.mp3",
+   "ms": 5583,
+   "t": "She sends whatever she has: a photo, a PDF, a voice note. There are no forms."
+  },
+  "idea.2": {
+   "src": "/story/voice/efe3edb8f925.mp3",
+   "ms": 10261,
+   "t": "Lekha reads it, checks it against the law, warns her in rupees while there's time, and does the paperwork. A person says yes before anything goes out."
+  },
+  "idea.3": {
+   "src": "/story/voice/8b3d0489af3a.mp3",
+   "ms": 10249,
+   "t": "What's new is the order. Most software waits for the owner to type, then reports at month-end. Lekha reads first, warns early, and asks when it isn't sure."
+  },
+  "inside.0": {
+   "src": "/story/voice/08a2c8151bff.mp3",
+   "ms": 5784,
+   "t": "Behind the chat, every bill passes through nine Lyzr agents, each with one job."
+  },
+  "inside.1": {
+   "src": "/story/voice/ed289f3c3d90.mp3",
+   "ms": 6476,
+   "t": "A reader pulls out the fields, and a verifier reads them again. Where they disagree, Lekha asks."
+  },
+  "inside.2": {
+   "src": "/story/voice/81c25edb3096.mp3",
+   "ms": 9489,
+   "t": "Credit Guard checks suppliers, Truck Shield checks trips, the return agent builds the month, and GST Rules answers only from dated, sourced rules."
+  },
+  "inside.3": {
+   "src": "/story/voice/6214295ada62.mp3",
+   "ms": 6836,
+   "t": "None of them does the tax maths. That's plain code with tests, so the same bill always gives the same number."
+  },
+  "stack.0": {
+   "src": "/story/voice/36366fa34d19.mp3",
+   "ms": 4562,
+   "t": "A machine shop works from a bill of materials. Here's ours."
+  },
+  "stack.1": {
+   "src": "/story/voice/0a3f73a76bac.mp3",
+   "ms": 6925,
+   "t": "Lyzr runs the agents. Vision models read bills through OpenRouter, with a fallback if one provider fails."
+  },
+  "stack.2": {
+   "src": "/story/voice/a1d112f7d0f0.mp3",
+   "ms": 7416,
+   "t": "Sarvam does the voice. Saaras turns voice notes into text, and Bulbul speaks. Bulbul is telling you this story."
+  },
+  "stack.3": {
+   "src": "/story/voice/794f6f5b3746.mp3",
+   "ms": 6705,
+   "t": "The app is Next.js and TypeScript on Postgres, with a queue that retries whatever fails."
+  },
+  "stack.4": {
+   "src": "/story/voice/19d1404f2f82.mp3",
+   "ms": 9014,
+   "t": "There's no public dataset of Indian small-business bills, so we built our own test sets, and a library of thirty-two dated, sourced GST rules."
+  },
+  "build.0": {
+   "src": "/story/voice/7efb721a08ed.mp3",
+   "ms": 1336,
+   "t": "Plenty broke on the way."
+  },
+  "build.1": {
+   "src": "/story/voice/b109aef98ba6.mp3",
+   "ms": 7479,
+   "t": "Our first reader invented numbers it couldn't see. Now a second reading has to agree, and anything they disagree on becomes a question."
+  },
+  "build.2": {
+   "src": "/story/voice/45fad8f84680.mp3",
+   "ms": 8635,
+   "t": "We were tempted to make the demo look fully checked. Instead we wrote a rule: if Lekha doesn't know, it says not checked yet."
+  },
+  "build.3": {
+   "src": "/story/voice/c3140f95b870.mp3",
+   "ms": 9952,
+   "t": "WhatsApp asked us to wait: opening an AI bot to everyone takes weeks of review by Meta. So it's built and switched off, and Lekha runs on Telegram and the web."
+  },
+  "build.4": {
+   "src": "/story/voice/1d0a22372220.mp3",
+   "ms": 8524,
+   "t": "And our six-mistake test passed one day and failed the next, because a bill in it got a day older. Now it checks the rule, not the date."
+  },
+  "talked.0": {
+   "src": "/story/voice/4b765908d41b.mp3",
+   "ms": 4714,
+   "t": "We didn't run formal interviews. We did talk to people who live with this paperwork."
+  },
+  "talked.1": {
+   "src": "/story/voice/72424f84d3d5.mp3",
+   "ms": 8702,
+   "t": "A hardware shop owner told us his bills sit in a drawer until his accountant visits, and he only hears about a problem when she calls."
+  },
+  "talked.2": {
+   "src": "/story/voice/6a4c39343a10.mp3",
+   "ms": 6573,
+   "t": "An accountant said the slowest part of her month is chasing clients for bills, and then chasing their suppliers."
+  },
+  "talked.3": {
+   "src": "/story/voice/b9f9405ceba7.mp3",
+   "ms": 7230,
+   "t": "A relative who runs a trading business never types. He sends voice notes, half in Hindi, half in English."
+  },
+  "business.0": {
+   "src": "/story/voice/1eca2b2cb925.mp3",
+   "ms": 7836,
+   "t": "Owners use Lekha free. Accountants pay, ninety-nine to a hundred and forty-nine rupees per client a month, because they get the hours back."
+  },
+  "business.1": {
+   "src": "/story/voice/656143fd69ca.mp3",
+   "ms": 7130,
+   "t": "Owners who want more can pay for Plus. We aim to serve one business for about sixty rupees a month."
+  },
+  "business.2": {
+   "src": "/story/voice/a8ad3a00fca8.mp3",
+   "ms": 10982,
+   "t": "Accountants bring their clients and earn a commission. We start with three accountants and ten businesses for ninety days, then trade bodies, transporter unions and JanAI Cafés."
+  },
+  "business.3": {
+   "src": "/story/voice/39079c09450f.mp3",
+   "ms": 9103,
+   "t": "Growing is mostly configuration: a language is one file of messages, and the mock portal is one connector a licensed provider can replace."
+  },
+  "team.0": {
+   "src": "/story/voice/08d8a5f7ea0e.mp3",
+   "ms": 7004,
+   "t": "Lekha was built by Arnav Singh, Chirag Lamba, Aarav Srivastava and Neerav Takkar. Team wrapchiktech."
+  },
+  "team.1": {
+   "src": "/story/voice/810b3e2383e9.mp3",
+   "ms": 9811,
+   "t": "Everything in this story is running now. Open Vijaya's shop and find the six problems yourself, or send Lekha a bill of your own. A lunch receipt will do."
+  }
+ }
+}

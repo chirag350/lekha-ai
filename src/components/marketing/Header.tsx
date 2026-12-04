@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Play } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Wordmark } from "@/components/brand";
 import { LangSwitch } from "@/components/LangSwitch";
@@ -17,6 +18,9 @@ export async function Header() {
         </nav>
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
           <LangSwitch />
+          <a href="/story" aria-label={t("story")} className="press inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1 pr-1 text-[0.95rem] font-medium text-ink ring-1 ring-line-strong hover:ring-ink-3 sm:pr-4">
+            <span className="grid size-8 place-items-center rounded-full bg-mark"><Play className="ml-0.5 size-3.5" fill="currentColor" /></span><span className="hidden sm:inline">{t("story")}</span>
+          </a>
           <Link href="/login" className="hidden min-h-11 items-center whitespace-nowrap px-2 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink min-[480px]:inline-flex">{t("login")}</Link>
           <a href="#roles" className="press hidden min-h-10 items-center whitespace-nowrap rounded-full bg-band px-4 text-[0.95rem] font-medium text-band-ink hover:bg-band-2 sm:inline-flex">{t("demo")}</a>
         </div>

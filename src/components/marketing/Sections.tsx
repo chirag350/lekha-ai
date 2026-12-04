@@ -284,9 +284,11 @@ export async function Footer() {
         <div className="max-w-xl space-y-3">
           <Wordmark />
           <p className="text-[0.95rem] text-ink-2">{t("footer.made")}</p>
+          <p className="text-[0.95rem] text-ink-2">{t("footer.team")}</p>
           <p className="text-[0.9rem] text-ink-3">{t("footer.sim")}</p>
         </div>
         <nav className="flex gap-6 text-[0.95rem] font-medium text-ink-2">
+          <a href="/story" className="draw hover:text-ink">{t("nav.story")}</a>
           <Link href="/mock-portal" className="draw hover:text-ink">{t("footer.mock")}</Link>
           <a href="#roles" className="draw hover:text-ink">{t("nav.demo")}</a>
         </nav>
