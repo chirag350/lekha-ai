@@ -1,3 +1,4 @@
+import { stage } from "@/lib/progress";
 import { and, eq, ne, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { BillItem, BillIssue, DocType } from "@/db/schema";
@@ -66,6 +67,7 @@ export async function handleFile(ctx: Ctx, file: { bytes: Buffer; mime: string }
   }
 
   let vision: Vision;
+  stage("reading");
   try { vision = await readDocument(file, { businessId: biz.id }); }
   catch (e) {
     console.error("read", e);
@@ -96,6 +98,7 @@ export async function handleFile(ctx: Ctx, file: { bytes: Buffer; mime: string }
     return;
   }
 
+  stage("checking");
   const { clean, mismatched } = await cleanRead(file, vision, biz, ctx.user.id);
   await saveExtraction(ctx, id, { ...clean, verifyMismatch: mismatched }, { suggestedRate: null });
   await askNext(ctx, id);
@@ -302,7 +305,7 @@ export async function answerField(ctx: Ctx, text: string) {
     const p = toPaise(v);
     if (!p) { ctx.sayKey("field_bad_amount"); return; }
     set.totalPaise = p;
-  } else return;
+  } else return askNext(ctx, billId); // answered with buttons: ask again rather than say nothing
   const before = await db.query.bills.findFirst({ where: eq(t.bills.id, billId) });
   await db.update(t.bills).set(set).where(eq(t.bills.id, billId));
   await audit(ctx.business!.id, ctx.user.id, "bill.field_set", { billId, field });

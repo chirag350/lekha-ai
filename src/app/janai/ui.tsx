@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, Camera, CheckCircle2, CloudOff, FileText, Loader2, Lock, Mic, Send, Square, Volume2, X } from "lucide-react";
+import { Thinking } from "@/components/chat/Thinking";
 import { DemoPin } from "@/components/DemoPin";
 import { SimBadge } from "@/components/brand";
 import { enqueue, flush, queued } from "@/lib/offline-queue";
@@ -159,7 +160,7 @@ export function Desk({ businessId, active, bills, reminders, ret, demoPin }: { b
   const router = useRouter();
   const scope = `janai:${businessId}`;
   const [modal, setModal] = useState<null | { title: string; run: (pin: string) => Promise<Res> }>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<null | "reading" | "listening">(null);
   const [replies, setReplies] = useState<string[]>([]);
   const [waiting, setWaiting] = useState(0);
   const [recording, setRecording] = useState(false);
@@ -187,10 +188,11 @@ export function Desk({ businessId, active, bills, reminders, ret, demoPin }: { b
       if (await enqueue(file, lang, scope)) { toast.info(t("saved_offline")); await refreshWaiting(); } else toast.error(t("err_none"));
       return;
     }
-    setBusy(true);
+    setReplies([]);
+    setBusy(file.type.startsWith("audio/") ? "listening" : "reading");
     const fd = new FormData(); fd.set("file", file); fd.set("lang", lang);
     const r = await send(fd).catch(() => null);
-    setBusy(false);
+    setBusy(null);
     if (!r) { if (await enqueue(file, lang, scope)) { toast.info(t("saved_offline")); await refreshWaiting(); } return; }
     if (r.status === 401) { toast.error(t("err_visit")); router.refresh(); return; }
     if (!r.ok) { toast.error(t("err_upload")); return; }
@@ -232,14 +234,14 @@ export function Desk({ businessId, active, bills, reminders, ret, demoPin }: { b
         <h2 className="text-[1.3rem] font-semibold">{t("capture_title")}</h2>
         <p className="mt-1 text-[0.98rem] text-ink-2">{t("capture_sub")}</p>
         <div className="mt-5 grid grid-cols-3 gap-2.5">
-          <button disabled={busy} onClick={() => photo.current?.click()} className="press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] bg-band font-semibold text-band-ink hover:bg-band-2 disabled:opacity-50"><Camera className="size-7 text-mark" strokeWidth={1.75} />{t("photo")}</button>
-          <button disabled={busy} onClick={() => pdf.current?.click()} className="press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] bg-ground font-semibold ring-1 ring-line hover:ring-ink-3 disabled:opacity-50"><FileText className="size-7" strokeWidth={1.75} />{t("pdf")}</button>
-          <button disabled={busy} onClick={voice} className={`press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] font-semibold text-white disabled:opacity-50 ${recording ? "animate-pulse bg-risk" : "bg-wa hover:bg-wa-deep"}`}>
+          <button disabled={!!busy} onClick={() => photo.current?.click()} className="press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] bg-band font-semibold text-band-ink hover:bg-band-2 disabled:opacity-50"><Camera className="size-7 text-mark" strokeWidth={1.75} />{t("photo")}</button>
+          <button disabled={!!busy} onClick={() => pdf.current?.click()} className="press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] bg-ground font-semibold ring-1 ring-line hover:ring-ink-3 disabled:opacity-50"><FileText className="size-7" strokeWidth={1.75} />{t("pdf")}</button>
+          <button disabled={!!busy} onClick={voice} className={`press flex min-h-28 flex-col items-center justify-center gap-2 rounded-[20px] font-semibold text-white disabled:opacity-50 ${recording ? "animate-pulse bg-risk" : "bg-wa hover:bg-wa-deep"}`}>
             {recording ? <Square className="size-7 fill-white" /> : <Mic className="size-7" />}{recording ? t("stop") : t("voice")}</button>
         </div>
         <input ref={photo} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
         <input ref={pdf} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
-        {busy && <p className="mt-3 flex items-center gap-2 text-ink-2"><Loader2 className="size-4 animate-spin" />{t("reading")}</p>}
+        {busy && <div className="mt-4"><Thinking steps={[busy]} scan={busy === "reading"} /></div>}
         {waiting > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-soft/50 px-3 py-2 text-[0.92rem]" role="status"><CloudOff className="size-4 text-band" />{t("waiting", { count: waiting })}</p>}
         {!!replies.length && (
           <div className="mt-3 space-y-2" aria-live="polite">

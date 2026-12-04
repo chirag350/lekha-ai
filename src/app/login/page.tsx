@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
-import { Wordmark } from "@/components/brand";
 import { LangSwitch } from "@/components/LangSwitch";
 import { RoleCards } from "@/components/RoleCards";
 import { LoginCode } from "./LoginCode";
+import { Wordmark } from "@/components/brand";
+import { WhatsAppWhy } from "@/components/WhatsAppNote";
+import { whatsappOn } from "@/lib/links";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ as?: string; setup?: string; expired?: string }> }) {
   const t = await getTranslations();
@@ -24,7 +26,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
                 <span className="pt-1.5">{t(`login.${k}`)}</span>
               </li>
             ))}
-          </ol></div>
+          </ol>
+          {!whatsappOn && (
+            <WhatsAppWhy trigger="link" className="mt-6" />
+          )}</div>
           <div className="mt-12 max-lg:mt-0 border-t border-line pt-8">
             <h2 className="text-[1.15rem] font-semibold">{t("roles.title")}</h2>
             <p className="mt-1 text-ink-2">{t("roles.sub")}</p>

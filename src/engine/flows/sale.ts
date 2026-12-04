@@ -1,3 +1,4 @@
+import { stage } from "@/lib/progress";
 import { and, eq, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { runAgent } from "@/agents/run";
@@ -17,6 +18,7 @@ export async function saleFromText(ctx: Ctx, text: string, source: "text" | "voi
   const biz = ctx.business!;
   ctx.sayKey("sale_reading");
   await flush();
+  stage("making");
   const out = await runAgent("intake", {
     source: "sale_from_text", owner_said: text, today: todayIst(),
     business: { name: biz.name, gstin: biz.gstin, state_code: biz.stateCode },

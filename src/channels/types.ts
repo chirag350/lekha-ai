@@ -32,6 +32,15 @@ export type Outbound =
   /** Telegram only: ask the user to share their phone number to link accounts. */
   | { type: "contact_request"; text: string; label: string };
 
+/** What Lekha is doing right now, shown in the web chat while it waits. */
+export type Stage = "listening" | "understanding" | "reading" | "checking" | "making" | "rules" | "answering" | "notice" | "credit" | "searching";
+
+export type InBody = { kind: string; text: string | null; buttonId: string | null; media: { id?: string; filename?: string; mime?: string } | null };
+/** One saved message as the web chat receives it. */
+export type ChatRow = { id: string; dir: "in" | "out"; body: Outbound | InBody; at: string };
+/** One line of the web chat's reply stream. */
+export type ChatEvent = { t: "stage"; stage: Stage } | { t: "rows"; rows: ChatRow[] } | { t: "done" };
+
 export interface ChannelAdapter {
   send(to: { phone?: string | null; telegramChatId?: string | null }, msgs: Outbound[]): Promise<void>;
   fetchMedia(ref: MediaRef): Promise<{ bytes: Buffer; mime: string; filename?: string }>;

@@ -63,6 +63,16 @@ async function post(payload: Record<string, unknown>) {
   if (!res.ok) throw new Error(`WhatsApp ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
+/** Marks the person's message read and shows "typing…" (up to 25 s, or until we reply). */
+export async function whatsappTyping(messageId: string) {
+  const res = await fetch(`${graph()}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    method: "POST", headers: { ...auth(), "content-type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", status: "read", message_id: messageId, typing_indicator: { type: "text" } }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`WhatsApp typing ${res.status}`);
+}
+
 async function uploadMedia(filePath: string, mime: string, filename: string): Promise<string> {
   const bytes = await getFile(filePath);
   const form = new FormData();

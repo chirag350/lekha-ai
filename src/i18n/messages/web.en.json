@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Lekha.ai — Your GST clerk on WhatsApp",
-    "description": "Send any bill on WhatsApp. Lekha reads it, protects your tax credit, makes e-way bills and gets your GST return ready for your OK. In English, Hindi and Kannada."
+    "description": "Send any bill on WhatsApp or Telegram. Lekha reads it, protects your tax credit, makes e-way bills and gets your GST return ready for your OK. In English, Hindi and Kannada."
   },
   "nav": {
     "how": "How it works",
@@ -16,8 +16,8 @@
   "hero": {
     "title1": "Send a bill.",
     "title2": "Lekha does the GST.",
-    "sub": "Your GST clerk on WhatsApp. Send a photo, PDF or voice note. Lekha reads it, checks it and keeps your return ready.",
-    "cta": "Say hi on WhatsApp",
+    "sub": "Your GST clerk on WhatsApp and Telegram. Send a photo, PDF or voice note. Lekha reads it, checks it and keeps your return ready.",
+    "cta": "Start on Telegram",
     "cta2": "Try a sample bill",
     "telegram": "or use Telegram",
     "scan": "Scan to chat",
@@ -25,7 +25,9 @@
     "promise2": "English, हिन्दी, ಕನ್ನಡ",
     "promise3": "Nothing filed without your OK",
     "demo_note": "Sample bill. Same steps as the live product.",
-    "built": "Agents on Lyzr · Voice by Sarvam AI"
+    "built": "Agents on Lyzr · Voice by Sarvam AI",
+    "why_wa": "WhatsApp: built, waiting on Meta",
+    "wa_cta": "Say hi on WhatsApp"
   },
   "phone": {
     "name": "Lekha",
@@ -156,7 +158,7 @@
     "placeholder": "Type a message…",
     "send": "Send",
     "attach": "Attach a bill",
-    "record": "Hold to record",
+    "record": "Record a voice note",
     "stop": "Stop",
     "you": "You",
     "error": "Could not send. Check your internet and try again.",
@@ -164,7 +166,30 @@
     "start": "Start chatting",
     "open_bill": "Open bill",
     "stack": "Runs on nine Lyzr agents, with Sarvam for voice",
-    "intro": "Send me a bill and I will read it, check it and tell you what to do. Try one of the sample bills below, or attach your own photo or PDF."
+    "intro": "Send me a bill and I will read it, check it and tell you what to do. Try one of the sample bills below, or attach your own photo or PDF.",
+    "stage_sending": "Sending",
+    "stage_working": "Thinking",
+    "stage_listening": "Listening to your voice note",
+    "stage_understanding": "Understanding your message",
+    "stage_reading": "Reading the document",
+    "stage_checking": "Double-checking the numbers",
+    "stage_making": "Making your sale bill",
+    "stage_rules": "Searching the GST rules",
+    "stage_answering": "Writing your answer",
+    "stage_notice": "Going through your notice",
+    "stage_credit": "Checking your tax credit",
+    "stage_searching": "Searching your bills",
+    "long_wait": "Still working. A bill photo can take up to a minute.",
+    "not_sent": "Not sent",
+    "retry": "Try again",
+    "latest": "New messages",
+    "mic_blocked": "Allow the microphone to record a voice note.",
+    "too_big": "That file is over 12 MB. Send a smaller one.",
+    "cancel_rec": "Discard recording",
+    "send_rec": "Send voice note",
+    "recording": "Recording",
+    "erased": "Your chat and data are erased.",
+    "drop": "Drop the bill here"
   },
   "agents": {
     "title": "Nine AI agents. One yes from you.",
@@ -204,7 +229,8 @@
     "tgd": "Same Lekha, same data",
     "web": "Web app",
     "webd": "See everything on a big screen",
-    "same": "One account. Same bills everywhere"
+    "same": "One account. Same bills everywhere",
+    "soon": "Waiting on Meta"
   },
   "bharat": {
     "title": "Made for how India works",
@@ -246,7 +272,7 @@
   },
   "final": {
     "title": "Your next bill is all it takes",
-    "sub": "Say hi on WhatsApp. Send a bill. See what happens.",
+    "sub": "Say hi on Telegram today. WhatsApp is built and waiting on Meta’s approval.",
     "demo": "See a full demo business",
     "slip_title": "November with Lekha",
     "slip1": "Bills read",
@@ -255,7 +281,9 @@
     "slip4": "Return",
     "slip4v": "Ready for your OK",
     "slip_demo": "Demo business",
-    "standee": "Scan to say hi"
+    "standee": "Scan to say hi",
+    "web": "Try in your browser",
+    "wa_soon": "WhatsApp · Waiting on Meta"
   },
   "footer": {
     "made": "Made for Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech",
@@ -282,11 +310,11 @@
     "todo": "Needs your OK",
     "todo_none": "Nothing waiting for you",
     "drop": "Drop bills here, or tap to choose",
-    "drop_hint": "Photos or PDFs. You can also just send them on WhatsApp.",
+    "drop_hint": "Photos or PDFs. You can also just send them on WhatsApp or Telegram.",
     "uploading": "Reading…",
     "recent": "Recent bills",
     "see_all": "See all",
-    "empty_bills": "No bills yet. Send your first bill on WhatsApp or drop it here.",
+    "empty_bills": "No bills yet. Send your first bill on WhatsApp or Telegram, or drop it here.",
     "kind_purchase": "Purchase",
     "kind_sale": "Sale",
     "st_confirmed": "Saved",
@@ -351,7 +379,7 @@
     "r_bills": "{count} bills",
     "approve": "Approve and file",
     "pin": "Your 4-digit PIN",
-    "pin_hint": "Set it on WhatsApp the first time you approve.",
+    "pin_hint": "Set it on WhatsApp or Telegram the first time you approve.",
     "approved": "Approved",
     "filed": "Filed",
     "sim_ref": "Simulated ref",
@@ -361,7 +389,7 @@
     "wrong_pin": "Wrong PIN. Try again.",
     "period": "Month",
     "ask_title": "Ask Lekha",
-    "ask_hint": "Same Lekha as on WhatsApp. Ask a GST question, send a bill, or type menu.",
+    "ask_hint": "Same Lekha as on WhatsApp and Telegram. Ask a GST question, send a bill, or type menu.",
     "close": "Close",
     "linked_whatsapp": "Connected to WhatsApp",
     "settings": "Settings",
@@ -588,7 +616,7 @@
     "clients_help": "Most urgent first. Approve a return, or open a client to see every bill."
   },
   "login": {
-    "title": "Log in with WhatsApp",
+    "title": "Log in with Telegram",
     "sub": "No password. Send this code to Lekha from your phone.",
     "code": "Your code",
     "wa": "Open WhatsApp",
@@ -599,12 +627,13 @@
     "or_demo": "Just looking?",
     "demo": "Open the demo business",
     "demo_acc": "Open the demo accountant console",
-    "step1": "Tap Open WhatsApp",
-    "step2": "Send the code. It's already typed for you.",
+    "step1": "Tap Open Telegram",
+    "step2": "Tap Start. The code goes by itself.",
     "step3": "You're in. This page opens by itself.",
     "scan": "On a computer? Scan with your phone.",
     "copy": "Copy code",
-    "copied": "Copied"
+    "copied": "Copied",
+    "why_wa": "WhatsApp login: built, waiting on Meta"
   },
   "transporter": {
     "title": "Add vehicle number",
@@ -707,7 +736,7 @@
     "pin_save": "Save PIN",
     "pin_saved": "PIN saved.",
     "consent_title": "Before we start — please listen",
-    "consent_text": "Lekha.ai will read the bills you give here only to do your GST work.\nThe café helper can upload your bills and check them for you.\nNothing is saved, sent or filed without YOUR PIN.\nEach time, you get a message on your phone.\nYou can stop anytime: just say so, or type delete on WhatsApp.",
+    "consent_text": "Lekha.ai will read the bills you give here only to do your GST work.\nThe café helper can upload your bills and check them for you.\nNothing is saved, sent or filed without YOUR PIN.\nEach time, you get a message on your phone.\nYou can stop anytime: just say so, or type delete on WhatsApp or Telegram.",
     "listen": "Listen",
     "audio_none": "Audio isn't available right now — please read it to the owner.",
     "agree": "I agree — confirm with my PIN",
@@ -879,6 +908,49 @@
     "f5": "PIN on everything that matters",
     "f5d": "Each approval is logged with who did it.",
     "f6": "Simulated portal, clearly labelled",
-    "f6d": "Every simulated government result is marked."
+    "f6d": "Every simulated government result is marked.",
+    "wa_off": "Built, awaiting Meta"
+  },
+  "wa_note": {
+    "title": "Lekha on WhatsApp is built and ready",
+    "lead": "We built Lekha for WhatsApp, because that’s where India does business, and it works. The only step left is Meta’s: it reviews every business bot before it can talk to everyone.",
+    "r1": "In test mode, a bot can talk to only 5 phones that we add by hand.",
+    "r2": "Going public needs business verification, a reviewed display name and approved message templates. It takes a few weeks.",
+    "r3": "Since January 2026, Meta checks AI bots more carefully, which is good for your data.",
+    "end": "Until Meta opens the door, the same Lekha is live on Telegram and the web: same agents, same rules, same data. WhatsApp turns on with one setting."
+  },
+  "judge": {
+    "title": "Try Lekha yourself",
+    "sub": "This is the real Lekha, not a recording. Send any bill. Your lunch receipt works.",
+    "tg_t": "On your phone",
+    "tg_d": "Scan, tap Start and pick your language. Then send a bill photo, a PDF or a voice note.",
+    "tg_btn": "Open Telegram",
+    "tg_off": "Telegram isn't set up on this server yet. Use the chat on this page.",
+    "web_t": "In this browser",
+    "web_d": "Same Lekha. No login.",
+    "demo_t": "Or open a demo business",
+    "demo_d": "Labelled demo data, already full of bills and mistakes to find.",
+    "live": "Watch messages arrive live"
+  },
+  "live": {
+    "title": "Messages reaching Lekha, live",
+    "sub": "From Telegram and the web, as they arrive. Names and message text are hidden.",
+    "messages": "Messages today",
+    "people": "People today",
+    "bills": "Bills today",
+    "reply": "Typical reply",
+    "k_image": "Bill photo",
+    "k_document": "PDF",
+    "k_audio": "Voice note",
+    "k_text": "Message",
+    "k_button": "Tapped a button",
+    "k_contact": "Shared contact",
+    "person": "Person {id}",
+    "waiting": "Working…",
+    "replied": "Replied in {s}s",
+    "no_reply": "No reply",
+    "empty": "Nothing yet today. Send Lekha a message and watch it show up here.",
+    "scan": "Scan to try it",
+    "updated": "Updates every 3 seconds"
   }
 }

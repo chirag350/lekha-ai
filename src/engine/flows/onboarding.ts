@@ -6,6 +6,7 @@ import { checkGstin } from "@/gst/gstin";
 import { audit, type Ctx } from "../ctx";
 import { showMenu } from "../menus";
 import { joinAsAccountant } from "./account";
+import { whatsappOn } from "@/lib/links";
 
 const refCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
 
@@ -20,7 +21,7 @@ export async function startOnboarding(ctx: Ctx) {
 }
 
 /** Keeps referral / accountant-invite info across onboarding steps. */
-const keep = (ctx: Ctx) => ({ ref: ctx.state.ref, accToken: ctx.state.accToken, pendingMedia: ctx.state.pendingMedia });
+const keep = (ctx: Ctx) => ({ ref: ctx.state.ref, accToken: ctx.state.accToken, pendingMedia: ctx.state.pendingMedia, pendingText: ctx.state.pendingText });
 
 export async function onboarding(ctx: Ctx): Promise<void> {
   const inb = ctx.inbound!;
@@ -30,7 +31,8 @@ export async function onboarding(ctx: Ctx): Promise<void> {
   if (btn.startsWith("lang:")) {
     const lang = btn.slice(5) as Lang;
     [ctx.user] = await db.update(t.users).set({ lang }).where(eq(t.users.id, ctx.user.id)).returning();
-    if (ctx.channel === "telegram" && !ctx.user.phone)
+    // Linking a Telegram chat to a WhatsApp account only makes sense while WhatsApp is on.
+    if (ctx.channel === "telegram" && !ctx.user.phone && whatsappOn)
       ctx.push({ type: "contact_request", text: ctx.t("tg_link"), label: ctx.t("tg_link_btn") });
     return askRole(ctx);
   }

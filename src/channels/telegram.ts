@@ -63,6 +63,10 @@ async function sendOne(chatId: string, m: Outbound) {
   }
 }
 
+export async function telegramTyping(chatId: string) {
+  await tg().sendChatAction(chatId, "typing");
+}
+
 export const telegram: ChannelAdapter = {
   async send(to, msgs) {
     if (!to.telegramChatId) throw new Error("No Telegram chat");

@@ -5,7 +5,7 @@ import { ArrowRight, BookOpenCheck, Calculator, Camera, Compass, FileSpreadsheet
 import { LogoMark, TelegramIcon, WhatsAppIcon, Wordmark } from "@/components/brand";
 import { TryChat } from "./TryChat";
 import { RoleCards } from "@/components/RoleCards";
-import { channelLinks } from "@/lib/links";
+import { channelLinks, whatsappOn } from "@/lib/links";
 
 export async function TryIt() {
   const t = await getTranslations("try");
@@ -55,7 +55,9 @@ export async function Stack() {
           <h3 className="mt-6 text-[1.6rem] font-semibold leading-tight">{t("wa_t")}</h3>
           <p className="mt-2 text-ink-2">{t("wa_d")}</p>
           <ul className="mt-6 flex flex-wrap gap-1.5">
-            <li className={`${chip} inline-flex items-center gap-1.5 bg-safe-soft text-wa`}><WhatsAppIcon className="size-3.5" />Cloud API</li>
+            {whatsappOn
+              ? <li className={`${chip} inline-flex items-center gap-1.5 bg-safe-soft text-wa`}><WhatsAppIcon className="size-3.5" />Cloud API</li>
+              : <li><button type="button" popoverTarget="wa-why" className={`${chip} inline-flex items-center gap-1.5 bg-safe-soft text-wa hover:ring-1 hover:ring-wa`}><WhatsAppIcon className="size-3.5" />Cloud API · {t("wa_off")}</button></li>}
             <li className={`${chip} inline-flex items-center gap-1.5 bg-blue-soft text-[#1c7fb0]`}><img src="/logos/telegram.svg" alt="" aria-hidden="true" className="size-3.5" />Telegram Bot API</li>
             <li className={`${chip} inline-flex items-center gap-1.5 bg-ground-2 text-ink-2`}><Globe className="size-3.5" />Web</li>
           </ul>
@@ -145,7 +147,9 @@ export async function WhereAndBharat() {
         <p className="font-medium">{t("where.title")}</p>
         <ul className="flex flex-wrap gap-2">
           {where.map(({ k, icon }) => (
-            <li key={k} title={t(`where.${k}d`)} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[0.95rem] font-medium ring-1 ring-line">{icon}{t(`where.${k}`)}</li>
+            <li key={k} title={t(`where.${k}d`)} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[0.95rem] font-medium ring-1 ring-line">
+              {icon}{t(`where.${k}`)}{k === "wa" && !whatsappOn && <span className="rounded-full bg-mark px-2 py-0.5 text-[0.75rem] font-semibold">{t("where.soon")}</span>}
+            </li>
           ))}
         </ul>
       </div>
@@ -235,8 +239,13 @@ export async function FinalCta() {
           </h2>
           <p className="mt-5 text-[1.3rem] text-band-ink/80">{t("final.sub")}</p>
           <div className="mt-9 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap">
-            <a href={links.whatsapp ?? "#try"} className="press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-wa px-6 text-[1.05rem] font-medium text-white hover:bg-wa-deep"><WhatsAppIcon className="size-5" />{t("hero.cta")}</a>
-            {links.telegram && <a href={links.telegram} className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-5 font-medium hover:border-white/60"><TelegramIcon className="size-5" />Telegram</a>}
+            {links.whatsapp
+              ? <a href={links.whatsapp} className="press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-wa px-6 text-[1.05rem] font-medium text-white hover:bg-wa-deep"><WhatsAppIcon className="size-5" />{t("hero.wa_cta")}</a>
+              : <button type="button" popoverTarget="wa-why" className="press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/25 px-5 font-medium hover:border-white/60"><WhatsAppIcon className="size-5 text-[#4fd08a]" />{t("final.wa_soon")}</button>}
+            {links.telegram && <a href={links.telegram} className={links.whatsapp
+              ? "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-5 font-medium hover:border-white/60"
+              : "press inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-tg px-6 text-[1.05rem] font-medium text-white hover:bg-tg-deep"}><TelegramIcon className="size-5" />{links.whatsapp ? "Telegram" : t("hero.cta")}</a>}
+            <a href="#try" className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-5 font-medium hover:border-white/60">{t("final.web")}</a>
             <a href="#roles" className="press inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-5 font-medium hover:border-white/60">{t("final.demo")}<ArrowRight className="size-4" /></a>
           </div>
         </div>

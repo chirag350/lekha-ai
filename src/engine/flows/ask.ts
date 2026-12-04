@@ -1,3 +1,4 @@
+import { stage } from "@/lib/progress";
 import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { findRules } from "@/agents/rag";
@@ -30,7 +31,9 @@ export async function escalate(ctx: Ctx, question: string) {
  * valid citation counts as "not sure". Shared by chat and the evaluation suite.
  */
 export async function ruleAnswer(question: string, lang: "en" | "hi" | "kn", ids: { businessId?: string | null; userId?: string | null } = {}) {
+  stage("rules");
   const rules = await findRules(question, 4);
+  stage("answering");
   const out = await runAgent("rules", {
     mode: "question", lang, question,
     rules: rules.map((r) => ({ code: r.code, title: r.title, text: r.body, source: r.sourceName, effective_from: r.effectiveFrom })),
@@ -51,6 +54,7 @@ export async function answerQuestion(ctx: Ctx, question: string) {
 
 export async function explainNotice(ctx: Ctx, noticeText: string, filePath: string | null) {
   if (!noticeText.trim()) { ctx.sayKey("read_fail"); return; }
+  stage("notice");
   const rules = await findRules(noticeText.slice(0, 1500), 4);
   let summary: Record<string, unknown> = { text: noticeText.slice(0, 4000) };
   try {

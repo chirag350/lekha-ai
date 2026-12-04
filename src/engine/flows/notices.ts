@@ -3,6 +3,7 @@
  * Code works out the gap, the lawful explanations found in the business's own books, the DRC-03 amount and the
  * reply clock. The agent only writes the words. Nothing is sent until the accountant signs off in /ca.
  */
+import { stage } from "@/lib/progress";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { NoticeStatus } from "@/db/schema";
@@ -54,6 +55,7 @@ async function accountantsOf(businessId: string) {
 }
 
 export async function triageNotice(ctx: Ctx, v: Vision, filePath: string | null) {
+  stage("notice");
   const biz = ctx.business!;
   const n = v.notice!;
   const type = n.type as NoticeType;

@@ -1,3 +1,4 @@
+import { stage } from "@/lib/progress";
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { FilingStatus, ImsStatus, Lang } from "@/db/schema";
@@ -43,6 +44,7 @@ const verifiedBy = (ctx: Ctx) => (ctx.channel === "web" ? "session" as const : "
 const decisionOf: Record<ImsAction, "accept" | "reject" | "wait"> = { accept: "accept", reject: "reject", pending: "wait" };
 
 export async function runCreditGuard(ctx: Ctx, b: Bill) {
+  stage("credit");
   if (b.docType === "CREDIT_NOTE") return creditNoteCard(ctx, b);
   const existing = await db.query.creditChecks.findFirst({ where: eq(t.creditChecks.billId, b.id) });
   const { status, source } = existing && existing.source !== "none" ? { status: existing.status, source: existing.source } : await filingStatusFor(b);

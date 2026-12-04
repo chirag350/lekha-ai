@@ -37,7 +37,11 @@ Results: `evals/results/latest.json` and `/ca/evals` (log in with `/demo?as=acco
 
 **Real shop bills:** drop photos/PDFs in `evals/bills/real/` and describe each in `evals/bills/real/truth.json` (format in `evals/bills/real/README.md`; `null` = unreadable, so Lekha must ask). They are scored with the 50 synthetic SAMPLE bills. Only say "measured" in the pitch after a keyed run is on `/ca/evals`.
 
-## 3. Stage day
+## 3. WhatsApp is off
+
+WhatsApp stays switched off for judging (Meta's approval process is closed to hackathon teams; see `docs/judge-access.md`). Leave `WHATSAPP_ENABLED` unset on Vercel; set it to `on` only to turn the bot back on. Telegram needs `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` and `pnpm webhooks`.
+
+## 4. Stage day
 
 **Within 5 hours of presenting** (the live consignment's 8-hour extension window is set to close 5 hours after a reset):
 
@@ -54,6 +58,8 @@ pnpm portal:fail 0    # make sure no portal failure is armed
 | Evals | `/ca/evals` | Latest run per suite vs targets. |
 | Failure recovery | `/mock-portal` | **Fail next portal call** → approve a return (owner **return PIN `1234`**) → "approval kept" → **Run scheduler now** → filed. |
 | Original demo | `/demo` | Manjunath Hardware, 20 bills, 6 classic mistakes. |
+| Judges try it | `/try` (put its QR on the slide) | Telegram QR + web chat + demo businesses + "Why not WhatsApp?". |
+| Live proof | `/live` on the projector | Every real message from Telegram and the web, names and text hidden, with reply time. |
 
 PINs: café PIN **2468** (JanAI, gauntlet owner) · owner return PIN **1234** (approve & file in the owner app).
 

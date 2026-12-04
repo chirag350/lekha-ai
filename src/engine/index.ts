@@ -8,12 +8,13 @@ import { runAgent } from "@/agents/run";
 import { speechToText } from "@/voice/sarvam";
 import { getFile } from "@/lib/storage";
 import { Ctx, type State } from "./ctx";
-import { deliver } from "./deliver";
-import { KEYWORDS } from "./i18n";
+import { deliver, showTyping } from "./deliver";
+import { saved, stage } from "@/lib/progress";
+import { KEYWORDS, suggestionFor } from "./i18n";
 import { resolveUser, linkPhone } from "./users";
 import { showMenu } from "./menus";
 import { needsOnboarding, onboarding, startOnboarding, setBusinessGstin } from "./flows/onboarding";
-import { handleFile, billButton, answerField } from "./flows/bills";
+import { handleFile, billButton, answerField, askNext } from "./flows/bills";
 import { creditButton, showCredit, creditText } from "./flows/credit";
 import { ewayButton, setDistance, showTrucks, extendFromText } from "./flows/eway";
 import { returnButton, pinStep, showReturn, rcmAnswer, setFilingFrequency } from "./flows/returns";
@@ -28,28 +29,34 @@ import * as acc from "./flows/account";
 export async function handleInbound(inb: Inbound) {
   const fresh = await db.insert(t.processedMessages).values({ id: inb.messageId }).onConflictDoNothing().returning();
   if (!fresh.length) return; // channel retried a message we already handled
+  const typing = showTyping(inb);
+  try { await respond(inb, typing.ping); } finally { typing.stop(); }
+}
 
+async function respond(inb: Inbound, stillTyping: () => void) {
   let user = await resolveUser(inb);
   if (inb.kind === "contact" && inb.contactPhone) {
     user = await linkPhone(user, inb.contactPhone);
   }
-  await db.insert(t.chatMessages).values({ userId: user.id, channel: inb.channel, direction: "in",
-    body: { kind: inb.kind, text: inb.text ?? null, buttonId: inb.buttonId ?? null, media: inb.media ?? null } });
+  saved(user.id, await db.insert(t.chatMessages).values({ userId: user.id, channel: inb.channel, direction: "in", createdAt: new Date(),
+    body: { kind: inb.kind, text: inb.text ?? null, buttonId: inb.buttonId ?? null, media: inb.media ?? null } }).returning());
   [user] = await db.update(t.users).set({ lastChannel: inb.channel, lastInboundAt: new Date() }).where(eq(t.users.id, user.id)).returning();
 
   const business = (await db.query.businesses.findFirst({ where: eq(t.businesses.ownerId, user.id) })) ?? null;
   const conv = await db.query.conversations.findFirst({ where: eq(t.conversations.userId, user.id) });
   const ctx = new Ctx(user, business, inb.channel, inb, (conv?.state ?? {}) as State);
-  const flush = async () => { const msgs = ctx.out; ctx.out = []; await deliver(ctx.user, ctx.channel, msgs); };
+  const flush = async () => { const msgs = ctx.out; ctx.out = []; await deliver(ctx.user, ctx.channel, msgs); stillTyping(); };
 
   try {
     if (inb.kind === "audio" && inb.media) {
       ctx.viaVoice = true;
+      stage("listening");
       try {
         const file = await fetchMedia(inb);
         const heard = await speechToText(file);
         inb.kind = "text"; inb.text = heard.text;
         ctx.sayKey("voice_heard", { text: heard.text });
+        await flush(); // show what we heard before working on it
       } catch (e) { console.error("stt", e); ctx.sayKey("voice_fail"); }
     }
     if (inb.kind === "contact") {
@@ -91,13 +98,23 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
     }
     // A bill sent before setup is finished is kept and read as soon as setup is done.
     if ((inb.kind === "image" || inb.kind === "document") && inb.media) await ctx.setState({ ...ctx.state, pendingMedia: inb.media });
+    // So is a first question: it is answered after setup instead of being forgotten.
+    // (Short replies like "yes" or "ok" are not questions.)
+    const question = !ctx.user.consentAt && !inb.startParam && text.length >= 12 && ![KEYWORDS.menu, KEYWORDS.greeting, KEYWORDS.delete].some((k) => k.test(text));
+    if (question) await ctx.setState({ ...ctx.state, pendingText: text });
     const pending = ctx.state.pendingMedia as Inbound["media"] | undefined;
+    const asked = ctx.state.pendingText as string | undefined;
     await onboarding(ctx);
     if (pending && !needsOnboarding(ctx) && ctx.user.role === "owner" && ctx.business) {
       await flush();
       const file = await fetchMedia({ ...inb, media: pending });
       if (file.mime.includes("json")) return handleG2bFile(ctx, file.bytes);
       return handleFile(ctx, file, flush);
+    }
+    if (asked && !needsOnboarding(ctx)) {
+      await flush();
+      ctx.inbound = { ...inb, kind: "text", text: asked, buttonId: undefined, startParam: undefined };
+      return route(ctx, flush);
     }
     return;
   }
@@ -121,7 +138,16 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   // Text while we are waiting for something specific.
   const step = ctx.state.step;
   if (KEYWORDS.menu.test(text)) { await ctx.clearState(); return showMenu(ctx); }
-  if (step === "bill_field") return answerField(ctx, text);
+  // Erasing your data works even while Lekha is waiting for an answer.
+  if (KEYWORDS.delete.test(text)) return acc.askDelete(ctx);
+  // The chat promises these work at any moment, even halfway through a question.
+  if (KEYWORDS.export.test(text)) return acc.exportData(ctx);
+  if (KEYWORDS.logout.test(text)) return acc.logoutAll(ctx);
+  const suggested = suggestionFor(text);
+  if (suggested) return menuItem(ctx, suggested, flush);
+  // A bill question answered with buttons, or a clear question of their own, doesn't trap the chat: it is routed below.
+  const buttonField = step === "bill_field" && ["kind", "amount_includes_tax"].includes(ctx.state.field as string);
+  if (step === "bill_field" && !buttonField && !text.endsWith("?")) return answerField(ctx, text);
   if (step === "set_pin" || step === "confirm_pin" || step === "enter_pin") return pinStep(ctx, text);
   if (step === "eway_ext_km") return extendFromText(ctx, text);
   if (step === "cn_partial" || step === "pay_amount" || step === "blocked_reason") return creditText(ctx, text);
@@ -134,9 +160,6 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   // Quick keywords (no AI needed)
   if (KEYWORDS.greeting.test(text) && text.length < 20) return showMenu(ctx);
   if (KEYWORDS.thanks.test(text)) return ctx.sayKey("thanks");
-  if (KEYWORDS.delete.test(text)) return acc.askDelete(ctx);
-  if (KEYWORDS.export.test(text)) return acc.exportData(ctx);
-  if (KEYWORDS.logout.test(text)) return acc.logoutAll(ctx);
   if (KEYWORDS.web.test(text)) return acc.webLink(ctx, ctx.user.role === "accountant" ? "/ca" : "/app");
   if (KEYWORDS.return.test(text)) return menuItem(ctx, "return", flush);
   if (KEYWORDS.credit.test(text)) return menuItem(ctx, "credit", flush);
@@ -148,6 +171,7 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   if (find && ctx.business) return findBills(ctx, find[2]);
 
   // Everything else: the Router agent works out what they want.
+  stage("understanding");
   let intent: string = "unknown", question: string | null = null;
   try {
     const r = await runAgent("router", { text, role: ctx.user.role, lang: ctx.lang }, { businessId: ctx.business?.id, userId: ctx.user.id, summary: text.slice(0, 80) });
@@ -168,12 +192,13 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
     case "delete_data": return acc.askDelete(ctx);
     case "export_data": return acc.exportData(ctx);
     case "find_bill": return ctx.business ? findBills(ctx, question ?? text) : ctx.sayKey("only_owner");
-    default: return ctx.sayKey("unknown");
+    default: return buttonField ? askNext(ctx, ctx.state.billId as string) : ctx.sayKey("unknown");
   }
 }
 
 /** Semantic search over the owner's saved bills. */
 async function findBills(ctx: Ctx, query: string) {
+  stage("searching");
   const hits = await searchBills(ctx.business!.id, query, 5);
   if (!hits.length) { ctx.sayKey("find_none", { q: query }); return; }
   ctx.say([ctx.t("find_title", { q: query }), ...hits.map((h) => `• ${h.partyName ?? "—"} · ${h.invoiceNo ?? ""} · ${dmy(h.invoiceDate)} · *${money(h.totalPaise, ctx.lang)}*`)].join("\n"));
@@ -224,7 +249,7 @@ async function button(ctx: Ctx, action: string, args: string[], flush: () => Pro
     case "rcm": if (ctx.business) await rcmAnswer(ctx, args[1], args[0] === "y"); return;
     case "filing": if (ctx.business && ctx.user.role === "owner") await setFilingFrequency(ctx, args[0] === "QRMP" ? "QRMP" : "MONTHLY"); return;
     case "bill_ok": case "bill_fix": case "bill_not": case "kind": case "fix": case "tax": await billButton(ctx, action, args); return;
-    case "consent": case "role": case "gstin": return; // stale onboarding buttons
+    case "consent": case "role": case "gstin": return showMenu(ctx); // stale onboarding buttons
   }
   ctx.sayKey("unknown");
 }

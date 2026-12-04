@@ -1,6 +1,9 @@
 import en from "@/i18n/messages/bot.en.json";
 import hi from "@/i18n/messages/bot.hi.json";
 import kn from "@/i18n/messages/bot.kn.json";
+import webEn from "@/i18n/messages/web.en.json";
+import webHi from "@/i18n/messages/web.hi.json";
+import webKn from "@/i18n/messages/web.kn.json";
 import type { Lang } from "@/db/schema";
 import { formatINR } from "@/gst/money";
 
@@ -38,3 +41,12 @@ export const KEYWORDS: Record<string, RegExp> = {
   find: /^(find|search|dhundo|dhoondo|खोजो|ढूंढो|ಹುಡುಕು)\s+(.{2,})$/i,
   thanks: /^(thanks|thank you|thx|ok|okay|धन्यवाद|शुक्रिया|ಧನ್ಯವಾದ|👍|🙏)$/i,
 };
+
+/** The Ask Lekha suggestions about your own books always open that screen, never the rule library. */
+export function suggestionFor(text: string): "return" | "credit" | null {
+  for (const w of [webEn, webHi, webKn]) {
+    if (text === w.app.ask_s1) return "return";
+    if (text === w.app.ask_s2) return "credit";
+  }
+  return null;
+}

@@ -2,18 +2,20 @@ import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { db, t } from "@/db";
 import type { Channel } from "@/db/schema";
-import type { Outbound } from "@/channels/types";
-import { whatsapp } from "@/channels/whatsapp";
-import { telegram } from "@/channels/telegram";
+import type { Inbound, Outbound } from "@/channels/types";
+import { whatsapp, whatsappTyping } from "@/channels/whatsapp";
+import { telegram, telegramTyping } from "@/channels/telegram";
 import { env } from "@/lib/env";
+import { whatsappOn } from "@/lib/links";
 import { putFile } from "@/lib/storage";
+import { saved } from "@/lib/progress";
 import { textToSpeech, voiceEnabled } from "@/voice/sarvam";
 import type { User } from "./ctx";
 
 const adapters = { whatsapp, telegram } as const;
 
 function channelReady(c: Channel, u: User) {
-  if (c === "whatsapp") return Boolean(env.WHATSAPP_TOKEN && u.phone);
+  if (c === "whatsapp") return Boolean(whatsappOn && env.WHATSAPP_TOKEN && u.phone);
   if (c === "telegram") return Boolean(env.TELEGRAM_BOT_TOKEN && u.telegramChatId);
   return true;
 }
@@ -35,7 +37,10 @@ export async function deliver(user: User, channel: Channel, msgs: Outbound[], op
       } catch (e) { console.error("tts", e); }
     }
   }
-  await db.insert(t.chatMessages).values(msgs.map((m) => ({ userId: user.id, channel, direction: "out" as const, body: m as unknown as Record<string, unknown> })));
+  // One millisecond apart, so messages saved together keep their order in the web chat.
+  const now = Date.now();
+  saved(user.id, await db.insert(t.chatMessages).values(msgs.map((m, i) => ({ userId: user.id, channel, direction: "out" as const,
+    body: m as unknown as Record<string, unknown>, createdAt: new Date(now + i) }))).returning());
   if (channel === "web") return;
   if (!channelReady(channel, user)) return;
   try {
@@ -46,11 +51,26 @@ export async function deliver(user: User, channel: Channel, msgs: Outbound[], op
   }
 }
 
+/**
+ * "typing…" on WhatsApp and Telegram while we work, so a slow bill read never looks like silence.
+ * Telegram drops it after 5 s and WhatsApp after our next message, hence ping(). Best effort only.
+ */
+export function showTyping(inb: Inbound) {
+  const send = inb.channel === "telegram" && env.TELEGRAM_BOT_TOKEN && inb.from.telegramChatId ? () => telegramTyping(inb.from.telegramChatId!)
+    : inb.channel === "whatsapp" && whatsappOn && env.WHATSAPP_TOKEN ? () => whatsappTyping(inb.messageId) : null;
+  const ping = () => { send?.().catch((e) => console.warn("typing", String(e).slice(0, 120))); };
+  ping();
+  const timer = send && inb.channel === "telegram" ? setInterval(ping, 4500) : null;
+  const stop = () => { if (timer) clearInterval(timer); };
+  if (timer) setTimeout(stop, 120_000).unref?.();
+  return { ping, stop };
+}
+
 /** Sends to wherever the user last talked to us. Used by background jobs and the scheduler. */
 export async function notify(userId: string, msgs: Outbound[]) {
   const user = await db.query.users.findFirst({ where: eq(t.users.id, userId) });
   if (!user) return;
-  const channel: Channel = user.lastChannel ?? (user.phone ? "whatsapp" : user.telegramChatId ? "telegram" : "web");
+  const channel: Channel = user.lastChannel ?? (user.phone && whatsappOn ? "whatsapp" : user.telegramChatId ? "telegram" : "web");
   await deliver(user, channel, msgs, { voice: user.voiceReplies === "always" });
 }
 
