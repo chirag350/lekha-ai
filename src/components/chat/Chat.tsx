@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUp, ExternalLink, FileText, Loader2, Mic, Paperclip, Square } from "lucide-react";
+import { ArrowRight, ArrowUp, ExternalLink, FileText, Loader2, MessageCircleQuestion, Mic, Paperclip, Square } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import type { Outbound } from "@/channels/types";
 
@@ -18,7 +18,15 @@ function Rich({ text }: { text: string }) {
 
 const fileUrl = (path: string) => `/api/files/${path}`;
 
-export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boolean; height?: string }) {
+type Suggestion = { label: string; text?: string; sample?: string };
+
+/**
+ * Lekha's chat, the same engine as WhatsApp.
+ * variant "card": a self-contained card with its own header (landing page).
+ * variant "panel": just the conversation and the message box, for the Ask Lekha panel.
+ */
+export function Chat({ samples = true, height = "h-[620px]", variant = "card", intro, suggestions = [] }:
+  { samples?: boolean; height?: string; variant?: "card" | "panel"; intro?: string; suggestions?: Suggestion[] }) {
   const t = useTranslations("try");
   const tp = useTranslations("phone");
   const tc = useTranslations("chat");
@@ -64,7 +72,12 @@ export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boole
     }, busy ? 1200 : 4000);
     return () => clearInterval(id);
   }, [busy, poll]);
-  useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [rows, busy]);
+  // Follow new messages only while the reader is at the bottom; never yank them away from what they are reading.
+  const atBottom = useRef(true);
+  useEffect(() => {
+    const el = scroller.current;
+    if (el && atBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [rows, busy]);
 
   const send = useCallback(async (payload: { text?: string; buttonId?: string; file?: File }) => {
     const fd = new FormData();
@@ -73,6 +86,7 @@ export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boole
     if (payload.buttonId) fd.set("buttonId", payload.buttonId);
     if (payload.file) fd.set("file", payload.file);
     setBusy(true);
+    atBottom.current = true; // after you send, always show the reply
     waitingSince.current = Date.now();
     const res = await fetch("/api/chat", { method: "POST", body: fd }).catch(() => null);
     if (!res || !res.ok) {
@@ -107,20 +121,42 @@ export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boole
     } catch { /* microphone blocked */ }
   };
 
-  return (
-    <div className={`flex ${height} flex-col overflow-hidden rounded-2xl bg-ground shadow-[var(--shadow-lg)] ring-1 ring-line`}>
-      <div className="band flex items-center gap-3 px-4 py-3">
-        <LogoMark size={32} />
-        <div className="min-w-0 flex-1 leading-tight"><div className="font-semibold">{tp("name")}</div><div className="truncate text-[0.8rem] text-band-ink/70">{tp("status")}</div></div>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.78rem] ${busy ? "bg-amber-bright/20 text-amber-bright" : "bg-white/10 text-band-ink/80"}`}>
-          <span className={`size-1.5 rounded-full ${busy ? "animate-pulse bg-amber-bright" : "bg-[#3ddc84]"}`} />{busy ? tp("typing") : tc("ready")}
-        </span>
-      </div>
+  const panel = variant === "panel";
+  const pick = (x: Suggestion) => (x.sample ? sendSample(x.sample) : send({ text: x.text ?? x.label }));
+  const sampleChips: Suggestion[] = samples ? [{ label: t("sample1"), sample: "sample-purchase-bill.pdf" }, { label: t("sample2"), sample: "sample-sale-bill.pdf" }] : [];
+  const empty = loaded && rows.length === 0;
 
-      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4" aria-live="polite" aria-relevant="additions">
-        {loaded && rows.length === 0 && (
-          // A first message from Lekha, so the chat never opens empty. Not stored until the visitor replies.
-          <Lekha><div className="rounded-xl border border-line bg-card px-3.5 py-2.5 text-[0.95rem] leading-snug">{t("intro")}</div></Lekha>
+  return (
+    <div className={`flex ${height} flex-col overflow-hidden ${panel ? "" : "rounded-[24px] bg-card shadow-[var(--shadow)] ring-1 ring-line"}`}>
+      {!panel && (
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <LogoMark size={34} />
+          <div className="min-w-0 flex-1 leading-tight"><div className="font-semibold">{tp("name")}</div><div className="truncate text-[0.8rem] text-ink-3">{tp("status")}</div></div>
+          <Status busy={busy} typing={tp("typing")} ready={tc("ready")} />
+        </div>
+      )}
+
+      <div ref={scroller} tabIndex={0} onScroll={(e) => { const el = e.currentTarget; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-4 outline-none sm:px-4" aria-live="polite" aria-relevant="additions">
+        {empty && (
+          // Lekha opens the conversation, so the chat never starts blank. Nothing is stored until you send something.
+          <div className="flex min-h-full flex-col justify-end gap-5 pb-1">
+            <Lekha><div className="rounded-2xl rounded-tl-md bg-ground px-4 py-3 text-[0.98rem] leading-snug">{intro ?? t("intro")}</div></Lekha>
+            {(suggestions.length > 0 || sampleChips.length > 0) && (
+              <ul className="space-y-2 pl-9">
+                {[...sampleChips, ...suggestions].map((x) => (
+                  <li key={x.label}>
+                    <button type="button" onClick={() => pick(x)} disabled={busy}
+                      className="press group flex min-h-12 w-full items-center gap-3 rounded-2xl bg-card px-4 py-2.5 text-left text-[0.95rem] ring-1 ring-line hover:ring-ink-3 disabled:opacity-50">
+                      {x.sample ? <FileText className="size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} /> : <MessageCircleQuestion className="size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} />}
+                      <span className="flex-1">{x.label}</span>
+                      <ArrowRight className="size-4 shrink-0 text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         <AnimatePresence initial={false}>
           {rows.map((r) => (
@@ -131,75 +167,83 @@ export function Chat({ samples = true, height = "h-[620px]" }: { samples?: boole
           ))}
         </AnimatePresence>
         {busy && (
-          <Lekha><div className="flex w-fit gap-1 rounded-xl border border-line bg-card px-3.5 py-3.5">{[0, 1, 2].map((i) =>
+          <Lekha><div className="flex w-fit gap-1 rounded-2xl rounded-tl-md bg-ground px-4 py-3.5">{[0, 1, 2].map((i) =>
             <motion.span key={i} className="size-1.5 rounded-full bg-ink-3" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.18 }} />)}</div></Lekha>
         )}
       </div>
 
-      {samples && (
-        <div className="flex gap-2 overflow-x-auto border-t border-line px-3 pb-1 pt-3">
-          {[["sample-purchase-bill.pdf", t("sample1")], ["sample-sale-bill.pdf", t("sample2")]].map(([f, label]) => (
-            <button key={f} onClick={() => sendSample(f)} disabled={busy}
-              className="press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3.5 text-[0.9rem] font-medium hover:border-ink-3 disabled:opacity-50">
-              <FileText className="size-4 text-band" />{label}
+      {!empty && sampleChips.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto px-3 pt-2">
+          {sampleChips.map((x) => (
+            <button key={x.label} onClick={() => pick(x)} disabled={busy}
+              className="press inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3 disabled:opacity-50">
+              <FileText className="size-3.5 text-ink-2" />{x.label}
             </button>
           ))}
         </div>
       )}
 
-      <form className="flex items-end gap-2 px-3 pb-3 pt-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { send({ text: text.trim() }); setText(""); } }}>
-        <div className="flex flex-1 items-end rounded-xl border border-line-strong bg-card px-1.5 focus-within:border-blue">
-          <button type="button" onClick={() => fileInput.current?.click()} aria-label={t("attach")} className="grid size-11 shrink-0 place-items-center text-ink-3 hover:text-ink"><Paperclip className="size-5" /></button>
+      <form className="px-3 pb-2 pt-3" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { send({ text: text.trim() }); setText(""); } }}>
+        <div className="flex items-end gap-1 rounded-[26px] bg-card p-1.5 ring-1 ring-line-strong transition-shadow duration-150 focus-within:ring-2 focus-within:ring-ink">
+          <button type="button" onClick={() => fileInput.current?.click()} aria-label={t("attach")} title={t("attach")} className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ground hover:text-ink"><Paperclip className="size-5" /></button>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} placeholder={t("placeholder")} aria-label={t("placeholder")}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-            className="max-h-32 min-h-11 flex-1 resize-none bg-transparent py-2.5 pr-2 outline-none placeholder:text-ink-3" />
+            className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[1rem] outline-none placeholder:text-ink-3" />
           <input ref={fileInput} type="file" accept="image/*,application/pdf,.json" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) send({ file: f }); e.target.value = ""; }} />
+          {text.trim() ? (
+            <button type="submit" aria-label={t("send")} className="press grid size-10 shrink-0 place-items-center rounded-full bg-band text-band-ink hover:bg-band-2"><ArrowUp className="size-5" /></button>
+          ) : (
+            <button type="button" onClick={toggleRecord} aria-label={recording ? t("stop") : t("record")} title={recording ? t("stop") : t("record")}
+              className={`press grid size-10 shrink-0 place-items-center rounded-full ${recording ? "animate-pulse bg-risk text-white" : "bg-mark text-ink hover:brightness-95"}`}>
+              {recording ? <Square className="size-4 fill-white" /> : <Mic className="size-5" />}
+            </button>
+          )}
         </div>
-        {text.trim() ? (
-          <button type="submit" aria-label={t("send")} className="press grid size-11 shrink-0 place-items-center rounded-xl bg-band text-band-ink hover:bg-band-2"><ArrowUp className="size-5" /></button>
-        ) : (
-          <button type="button" onClick={toggleRecord} aria-label={recording ? t("stop") : t("record")}
-            className={`press grid size-11 shrink-0 place-items-center rounded-xl text-white ${recording ? "animate-pulse bg-risk" : "bg-band hover:bg-band-2"}`}>
-            {recording ? <Square className="size-4 fill-white" /> : <Mic className="size-5" />}
-          </button>
-        )}
       </form>
-      <p className="px-4 pb-3 text-center text-[0.78rem] text-ink-3">{t("private")}</p>
+      <p className="px-4 pb-3 text-center text-[0.75rem] text-ink-3">{t("private")}</p>
     </div>
   );
 }
 
-/** Lekha's side of the conversation: the mark, then the message — no chat bubbles. */
+function Status({ busy, typing, ready }: { busy: boolean; typing: string; ready: string }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.78rem] font-medium ${busy ? "bg-mark-soft text-ink" : "bg-safe-soft text-safe"}`}>
+      <span className={`size-1.5 rounded-full ${busy ? "animate-pulse bg-amber-bright" : "bg-safe"}`} />{busy ? typing : ready}
+    </span>
+  );
+}
+
+/** Lekha's side of the conversation: the mark, then the message. */
 function Lekha({ children }: { children: React.ReactNode }) {
-  return <div className="flex max-w-[92%] items-start gap-2.5"><LogoMark size={26} className="mt-1 shrink-0" /><div className="min-w-0">{children}</div></div>;
+  return <div className="flex max-w-[92%] items-start gap-2"><LogoMark size={28} className="mt-0.5 shrink-0" /><div className="min-w-0">{children}</div></div>;
 }
 
 function InBubble({ body, titles }: { body: InBody; titles: Map<string, string> }) {
   const label = body.buttonId ? titles.get(body.buttonId) ?? "✓" : body.media ? body.media.filename ?? body.kind : body.text;
-  return <div className="flex max-w-[82%] items-center gap-1.5 whitespace-pre-wrap rounded-xl bg-band px-3.5 py-2.5 text-[0.95rem] text-band-ink">{body.media && <Paperclip className="size-4 shrink-0 opacity-70" strokeWidth={1.75} />}{label}</div>;
+  return <div className="flex max-w-[82%] items-center gap-1.5 whitespace-pre-wrap rounded-2xl rounded-tr-md bg-band px-4 py-2.5 text-[0.95rem] text-band-ink">{body.media && <Paperclip className="size-4 shrink-0 opacity-70" strokeWidth={1.75} />}{label}</div>;
 }
 
 function OutBubble({ body, onButton }: { body: Outbound; onButton: (id: string) => void }) {
-  const box = "w-fit max-w-full whitespace-pre-wrap rounded-xl border border-line bg-card px-3.5 py-2.5 text-[0.95rem] leading-snug";
+  const box = "w-fit max-w-full whitespace-pre-wrap rounded-2xl rounded-tl-md bg-ground px-4 py-2.5 text-[0.95rem] leading-snug";
   switch (body.type) {
     case "text": return <div className={box}><Rich text={body.text} /></div>;
     case "contact_request": return null;
     case "card":
     case "buttons":
       return (
-        <div className="w-fit max-w-full overflow-hidden rounded-xl border border-line bg-card">
-          <div className="whitespace-pre-wrap px-3.5 py-2.5 text-[0.95rem] leading-snug"><Rich text={body.text} /></div>
-          <div className="flex flex-wrap gap-2 border-t border-line px-3 py-3">{body.buttons.map((b, i) => (
-            <button key={b.id} onClick={() => onButton(b.id)} className={`press min-h-10 rounded-lg px-3.5 text-[0.92rem] font-medium ${i === 0 ? "bg-band text-band-ink hover:bg-band-2" : "border border-line-strong bg-card text-ink hover:border-ink-3"}`}>{b.title}</button>
+        <div className="w-fit max-w-full overflow-hidden rounded-2xl rounded-tl-md bg-ground">
+          <div className="whitespace-pre-wrap px-4 py-2.5 text-[0.95rem] leading-snug"><Rich text={body.text} /></div>
+          <div className="flex flex-wrap gap-2 px-3 pb-3 pt-1">{body.buttons.map((b, i) => (
+            <button key={b.id} onClick={() => onButton(b.id)} className={`press min-h-10 rounded-full px-4 text-[0.92rem] font-medium ${i === 0 ? "bg-band text-band-ink hover:bg-band-2" : "bg-card text-ink ring-1 ring-line-strong hover:ring-ink-3"}`}>{b.title}</button>
           ))}</div>
         </div>
       );
     case "list":
       return (
-        <div className="w-full overflow-hidden rounded-xl border border-line bg-card">
-          <div className="px-3.5 py-2.5 text-[0.95rem] font-medium"><Rich text={body.text} /></div>
-          <div className="border-t border-line">{body.sections.flatMap((s) => s.rows).map((r) => (
+        <div className="w-full overflow-hidden rounded-2xl rounded-tl-md bg-ground">
+          <div className="px-4 py-2.5 text-[0.95rem] font-medium"><Rich text={body.text} /></div>
+          <div className="mx-2 mb-2 overflow-hidden rounded-xl bg-card ring-1 ring-line">{body.sections.flatMap((s) => s.rows).map((r) => (
             <button key={r.id} onClick={() => onButton(r.id)} className="flex min-h-11 w-full flex-col items-start justify-center border-b border-line px-3.5 py-2 text-left transition-colors duration-150 last:border-0 hover:bg-ground">
               <span className="text-[0.93rem] font-semibold">{r.title}</span>{r.description && <span className="text-[0.8rem] text-ink-3">{r.description}</span>}
             </button>
@@ -209,7 +253,7 @@ function OutBubble({ body, onButton }: { body: Outbound; onButton: (id: string) 
     case "link":
       return (
         <div className={box}><Rich text={body.text} />
-          <a href={body.url} target="_blank" rel="noreferrer" className="press mt-2.5 flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-band px-3 font-medium text-band-ink hover:bg-band-2"><ExternalLink className="size-4" />{body.label}</a>
+          <a href={body.url} target="_blank" rel="noreferrer" className="press mt-2.5 flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-band px-3 font-medium text-band-ink hover:bg-band-2"><ExternalLink className="size-4" />{body.label}</a>
         </div>
       );
     case "document":

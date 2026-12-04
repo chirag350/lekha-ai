@@ -116,7 +116,7 @@ export function BillActions(p: Props) {
               }); }}>
                 <label htmlFor="reason" className="block text-[0.9rem] font-medium">{t("blocked_override")}</label>
                 <textarea id="reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={2} placeholder={t("blocked_reason_ph")}
-                  className="w-full rounded-xl bg-ground px-3 py-2 ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
+                  className="w-full rounded-xl bg-ground px-3 py-2 ring-1 ring-line outline-none focus:ring-2 focus:ring-ink" />
                 <button className={`${btn.ghost} w-full`} disabled={pending || reason.trim().length < 10}>{t("blocked_save")}</button>
               </form>
             )}

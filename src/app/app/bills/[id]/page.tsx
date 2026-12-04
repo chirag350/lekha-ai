@@ -65,7 +65,7 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
         <div className="sm:text-right"><div className="text-[0.9rem] text-ink-2">{t("total")}</div><div className="amount mt-1 text-[2.3rem]">{R(b.totalPaise)}</div><div className="tnum mt-1 text-ink-2">{t("tax")} {R(tax)}</div></div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-3">
           <Panel>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 p-5 sm:grid-cols-3">

@@ -47,7 +47,7 @@ export default async function NoticePage({ params }: { params: Promise<{ id: str
       {rule.blocksGstr1 && n.status !== "replied" && (
         <p className="mb-6 flex gap-2 rounded-xl bg-amber-soft/50 px-4 py-3 text-[0.95rem]"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-risk" />{t("rule596", { rule: rule.blocksGstr1 })}</p>
       )}
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-3">
           <Panel title={t("reconciliation")}>
             <dl className="divide-y divide-line">

@@ -4,26 +4,38 @@ import { LogOut } from "lucide-react";
 import { requireOperator } from "@/lib/guard";
 import { Wordmark } from "@/components/brand";
 import { LangSwitch } from "@/components/LangSwitch";
+import { TourButton } from "@/components/Tour";
+import { JANAI_OPERATOR_NAME } from "@/db/demo-names";
 import { logout } from "@/app/app/actions";
 
 export const dynamic = "force-dynamic";
 
-/** JanAI Café operator workspace: one column, phone-first, no heavy assets. */
+/** JanAI Café operator workspace: phone-first, and roomy on a café desktop. */
 export default async function JanaiLayout({ children }: { children: React.ReactNode }) {
   const op = await requireOperator();
   const t = await getTranslations("janai");
+  const demo = op.name === JANAI_OPERATOR_NAME;
   return (
     <div className="min-h-dvh bg-ground">
-      <header className="sticky top-0 z-30 border-b border-line bg-ground/95">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/janai" className="flex items-center gap-2"><Wordmark /><span className="rounded-full bg-band px-2 py-0.5 text-[0.72rem] font-semibold text-band-ink">JanAI</span></Link>
-          <div className="flex items-center gap-1"><LangSwitch />
-            <form action={logout}><button aria-label={t("logout")} className="grid size-10 place-items-center rounded-full text-ink-3"><LogOut className="size-5" /></button></form>
+      <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <Link href="/janai" className="flex min-w-0 items-center gap-2">
+            <Wordmark className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
+            <span className="whitespace-nowrap rounded-full bg-mark px-2.5 py-0.5 text-[0.78rem] font-semibold text-ink max-[380px]:hidden">{t("workspace")}</span>
+          </Link>
+          <span className="hidden min-w-0 truncate text-[0.9rem] text-ink-3 xl:block">{t("operator", { name: (op.name ?? "").replace(/^Demo: /, "") })}</span>
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {demo && <TourButton auto />}
+            <LangSwitch />
+            <form action={logout}>
+              <button title={t("logout")} aria-label={t("logout")} className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[0.9rem] font-medium text-ink-2 hover:bg-ground hover:text-ink">
+                <LogOut className="size-[18px]" strokeWidth={1.75} /><span className="hidden lg:inline">{t("logout")}</span>
+              </button>
+            </form>
           </div>
         </div>
-        <p className="mx-auto max-w-xl px-4 pb-2 text-[0.85rem] text-ink-3">{t("operator", { name: (op.name ?? "").replace(/^Demo: /, "") })}</p>
       </header>
-      <main className="mx-auto max-w-xl px-4 py-5">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
     </div>
   );
 }

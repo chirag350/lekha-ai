@@ -2,16 +2,18 @@
 name: Lekha.ai
 description: Your GST clerk on WhatsApp — money first, in plain words, in English, हिन्दी and ಕನ್ನಡ.
 colors:
-  counter-grey: "#eff1ec"
-  counter-grey-deep: "#e3e7df"
+  counter-grey: "#f7f6f2"
+  counter-grey-deep: "#eceae3"
   standee-white: "#ffffff"
-  ink: "#121a3d"
+  ink: "#111512"
   ink-2: "#3d4466"
   ink-3: "#5c6380"
-  band: "#16235f"
-  band-deep: "#0d1747"
-  band-2: "#2a3a85"
-  band-ink: "#f3f5ff"
+  band: "#111512"
+  band-deep: "#0a0d0b"
+  band-2: "#2b322d"
+  band-ink: "#f7f6f2"
+  mark: "#ffd84a"
+  mark-soft: "#fff3c2"
   safe: "#0a7342"
   safe-soft: "#dcf1e5"
   risk: "#c2321c"
@@ -120,9 +122,9 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Counter Standee"**
+**Creative North Star: "Highlighter on a bill"** (replaced "The Counter Standee" on 2026-12-03)
 
-Every Indian shop counter has a white standee with a deep header band and a speaker box that says the rupees out loud. Lekha speaks the same way: one big rupee amount, one plain state, said in the owner's language. The landing page sells (Persuade). The owner app, the accountant console, JanAI and the driver link are working tools (Operate). Both use the same tokens and differ only in how loud they are.
+A real bill on the counter, marked up with a yellow highlighter: the yellow shows what Lekha read and what matters. Near-black ink carries structure (buttons, official card headers, dark landing sections); warm white is the ground. Lekha still speaks money first: one big rupee amount, one plain state, said in the owner's language. The landing page sells (Persuade). The owner app, the accountant console, JanAI and the driver link are working tools (Operate). Both use the same tokens and differ only in how loud they are.
 
 The system is light-only and flat. The use scene is a shop counter in daylight, on a cheap Android phone, and a judge's laptop. Structure comes from white cards on counter-grey, and the deep ink band marks what is official. Each colour has exactly one job. Rubber stamps, ledger paper, tilted state graphics and "thump" animations were the old look, and the redesign rejects them.
 
@@ -138,7 +140,8 @@ The system is light-only and flat. The use scene is a shop counter in daylight, 
 Restrained on Operate surfaces and committed on the landing page, where full-bleed band sections (problem, agents, final call) own whole screens.
 
 ### Primary
-- **Standee Band** (`#16235f`): the header band, primary buttons, active nav, the user's own chat messages, dark landing sections. Hover and lighter steps use `#2a3a85`.
+- **Ink Band** (`#111512`): primary buttons, active nav, the user's own chat messages, dark landing sections (hero demo stage, agents, final call). Hover uses `#2b322d`.
+- **Marker** (`#ffd84a`, soft `#fff3c2`): the highlighter. Fields Lekha read, the hero headline stroke, the result amount, the selected return line. Background only, always with ink text; never text colour on white.
 
 ### Neutral
 - **Counter Grey** (`#eff1ec`): the page ground everywhere. `#e3e7df` is the second neutral for quiet fills and skeletons.
@@ -184,7 +187,17 @@ Cards 14px, the standee and landing product cards 16px, buttons and inputs 12px.
 
 ## Components
 
-- **Standee card** (`src/components/marketing/Standee.tsx`, app home month summary): a band header with the title, a big amount, a state chip and a mono ref line. On the landing page it carries the speaker wave and counts up with React Bits CountUp when the bill resolves.
+- **Hero demo** (`src/components/marketing/HeroDemo.tsx`): a dark stage with a sample tax invoice and a WhatsApp phone on one clock. Steps Send · Read · Check · Safe on a clickable rail with pause; fields light up in marker as the beam passes; checks tick; the credit counts up. Pauses off screen; under reduced motion each step shows its finished state.
+- **App frame** (`src/components/app/Shell.tsx`): sidebar with the business card, a "Send a bill" button, large labelled nav, an Ask Lekha card and a labelled Log out. Phones: a bottom bar of four places with Ask Lekha raised in the middle (no floating button); Trucks is reached from Home.
+- **Owner home** (`src/app/app/page.tsx`): one status sentence ("3 things need your OK"), money `Stat` cards that each say what the number means, the return as a marker-yellow card with its due date, then bills to check with explicit Open buttons.
+- **Page titles** (`PageTitle`): every page has one plain line under its title saying what the page is for. Owners may have basic computer skills only.
+- **Ask Lekha** (`AskDrawer.tsx` + `Chat` variant "panel"): one header, an opening message from Lekha with tap-to-ask questions, ink user bubbles, soft grey Lekha bubbles, one pill-shaped message box with attach, mic and send.
+- **Sidebar** folds to icons (`SidebarFrame.tsx`, remembered in localStorage); every label inside hides through the `sb` group's `data-collapsed`.
+- **Guided tours** (`src/components/Tour.tsx`, driver.js): one per surface (owner home, accountant clients, JanAI home, JanAI visit), anchored on `data-tour` attributes, skipping anything not on screen. They start once on demo data and replay from the "Tour" button. Styles live in `src/components/tour.css`.
+- **Demo PINs** are never a secret on demo data: `DemoPin` shows "Demo PIN 1234 · Tap to fill" (owner) or 2468 (JanAI) next to every PIN prompt.
+- **JanAI Café**: owner card and a vertical three-step stepper (Consent, Visit, Help) on the left, the current step on the right; consent has language tabs, opening in the page language on demo data and marking the owner's language.
+- **Demo entry** (`src/components/RoleCards.tsx`): shop owner, accountant and JanAI Café demo cards, on the login page and the landing page. `/demo` links are plain `<a>` so they are never prefetched (prefetching would start a demo session).
+- **Feature tiles** (`Tile` / `Tray` in `src/components/marketing/Tile.tsx`): title, one line, then the real screen in a tray, laid out as a 6-column bento.
 - **Chip** (`Chip` in `src/components/brand.tsx`): `safe | risk | amber | ink | blue`. Safe shows a tick; the rest show a dot. Always a word, never colour alone.
 - **SimBadge**: a dashed sim-coloured outline in mono, with the exact words "SIMULATED MOCK GST PORTAL" in every language.
 - **Buttons** (`btn` in `src/components/app/ui.tsx`): `ink` (band), `ghost`, `safe`, `risk`. Each steps up 1px on hover and scales to 0.97 on press (`.press`).
@@ -197,7 +210,7 @@ Cards 14px, the standee and landing product cards 16px, buttons and inputs 12px.
 - **Do** lead every card with the rupee amount, and say what it means in a chip.
 - **Do** set IDs in mono and amounts in `.amount`.
 - **Do** translate every visible word. Proper names, form names (GSTR-3B, DRC-01C), and the SIMULATED badge are the only fixed strings.
-- **Do** keep motion to state changes. The two authored moments are the standee count-up in the hero and the final heading blurring in, which is plain text until it is on screen.
+- **Do** keep motion to state changes. The authored moments are the hero demo and the headline marker drawing in once.
 - **Don't** bring back rubber stamps, tilted labels, ledger rules, red cloth or thump animations.
 - **Don't** imitate WhatsApp outside the hero phone.
 - **Don't** use violet, gradient text, glass, eyebrow labels above headings, or emoji as icons.

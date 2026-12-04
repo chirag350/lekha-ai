@@ -1,12 +1,12 @@
 import { SIM_BADGE } from "@/portal/badge";
 
-/** The mark: a standee tile in the band colour, an L that ends in a tick. */
+/** The mark: an ink tile, an L that ends in a highlighter-yellow tick. */
 export function LogoMark({ size = 32, className = "" }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
       <rect width="32" height="32" rx="9" fill="var(--band)" />
       <path d="M10 8.5v14h5.5" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M17 17.8l2.9 2.9 5.6-6.9" fill="none" stroke="#3ddc84" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M17 17.8l2.9 2.9 5.6-6.9" fill="none" stroke="var(--mark)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

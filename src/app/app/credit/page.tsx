@@ -9,7 +9,7 @@ import { monthName, tr } from "@/engine/i18n";
 import { formatINR } from "@/gst/money";
 import { plain } from "@/lib/plain";
 import type { Lang } from "@/db/schema";
-import { Panel, PageTitle, FilingChip } from "@/components/app/ui";
+import { Panel, PageTitle, FilingChip, Stat } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
 import { Upload2b } from "./Upload2b";
 import { vendorScores } from "@/lib/vendors";
@@ -33,13 +33,13 @@ export default async function Credit() {
   };
   return (
     <>
-      <PageTitle title={t("credit_title", { month: monthName(period, lang) })} />
-      <dl className="grid grid-cols-3 overflow-hidden rounded-[var(--radius)] bg-card ring-1 ring-line">
-        {[[t("safe"), tot.safe, "text-safe"], [t("risk"), tot.risk, "text-risk"], [t("unchecked"), tot.unchecked, "text-ink-2"]].map(([l, v, c], i) => (
-          <div key={l as string} className={`px-4 py-5 sm:px-6 ${i ? "border-l border-line" : ""}`}><dt className="text-[0.88rem] text-ink-2">{l}</dt><dd className={`amount mt-2 text-[clamp(1.3rem,3vw,2.1rem)] ${c}`}>{R(v as number)}</dd></div>
-        ))}
+      <PageTitle title={t("credit_title", { month: monthName(period, lang) })} sub={t("credit_help")} />
+      <dl className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
+        <Stat label={t("safe")} value={R(tot.safe)} note={t("safe_d")} tone="safe" />
+        <Stat label={t("risk")} value={R(tot.risk)} note={t("risk_d")} tone="risk" />
+        <Stat label={t("unchecked")} value={R(tot.unchecked)} note={t("unchecked_d")} tone="muted" />
       </dl>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-2">
         <Panel>
           <ul className="divide-y divide-line">

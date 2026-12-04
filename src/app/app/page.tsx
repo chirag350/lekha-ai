@@ -1,76 +1,109 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, CheckCircle2, FileSpreadsheet, Receipt, Scale, Truck } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, FileSpreadsheet, Receipt, Scale, Truck } from "lucide-react";
 import { requireOwner } from "@/lib/guard";
 import { homeData } from "@/lib/queries";
 import { formatINR } from "@/gst/money";
 import { monthName } from "@/engine/i18n";
 import type { Lang } from "@/db/schema";
-import { Panel } from "@/components/app/ui";
-import { DropZone } from "@/components/app/DropZone";
-import { BillList } from "@/components/app/BillList";
+import { Panel, Stat } from "@/components/app/ui";
+import { DropZone, SendBillButton } from "@/components/app/DropZone";
+import { AskButton } from "@/components/app/AskDrawer";
+import { BillList, dmy } from "@/components/app/BillList";
 
 export default async function Home() {
   const { business } = await requireOwner();
   const t = await getTranslations("app");
   const lang = (await getLocale()) as Lang;
   const d = await homeData(business.id);
-  const g3 = (d.ret?.data as { gstr3b?: { cashTotal: number } } | undefined)?.gstr3b;
+  const data = d.ret?.data as { gstr3b?: { cashTotal: number }; dueDate?: string } | undefined;
   const month = monthName(d.retPeriod, lang);
-  const figs = [
-    { label: t("safe"), v: d.credit.safe, cls: "text-safe" },
-    { label: t("risk"), v: d.credit.risk, cls: "text-risk" },
-    { label: t("unchecked"), v: d.credit.unchecked, cls: "text-ink-2" },
-    { label: t("cash"), v: g3?.cashTotal ?? 0, cls: "text-ink" },
+  const R = (p: number) => formatINR(p, lang);
+  const returnWaiting = d.ret?.status === "draft";
+
+  const bills = [
+    ...d.toConfirm.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Receipt, name: r.b.partyName ?? "—", no: r.b.invoiceNo ?? "", tag: t(`st_${r.b.status}`), dot: "bg-amber-bright" })),
+    ...d.toDecide.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Scale, name: r.b.partyName ?? "—", no: r.b.invoiceNo ?? "", tag: `${t("rec")}: ${t(`rec_${r.dec!.recommendation}`)}`, dot: r.dec!.recommendation === "reject" ? "bg-risk" : "bg-amber-bright" })),
   ];
-  const todo = [
-    ...(d.ret?.status === "draft" ? [{ href: `/app/return/${d.retPeriod}`, Icon: FileSpreadsheet, text: t("return_title", { month }), tag: t("approve"), dot: "bg-blue" }] : []),
-    ...d.toConfirm.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Receipt, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: t(`st_${r.b.status}`), dot: "bg-amber-bright" })),
-    ...d.toDecide.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Scale, text: `${r.b.partyName ?? "—"} · ${r.b.invoiceNo ?? ""}`, tag: `${t("rec")}: ${t(`rec_${r.dec!.recommendation}`)}`, dot: r.dec!.recommendation === "reject" ? "bg-risk" : "bg-amber-bright" })),
-    ...d.eways.map((e) => ({ href: "/app/trucks", Icon: Truck, text: t("trucks_title"), tag: t(e.status === "ready" ? "eway_ready" : e.status === "draft" ? "eway_draft" : "eway_waiting"), dot: "bg-amber-bright" })),
-  ];
+  const count = bills.length + (returnWaiting ? 1 : 0) + d.eways.length;
+
   return (
     <>
-      {/* The month's standee: where your money stands, read off in rupees. */}
-      <section className="overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-sm)] ring-1 ring-line">
-        <div className="band flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-5 py-4 sm:px-6">
-          <div>
-            <div className="text-[0.85rem] text-band-ink/70">{t("this_month")}</div>
-            <h1 className="headline text-[1.75rem] sm:text-[2rem]">{month}</h1>
-          </div>
-          <div className="text-[0.95rem] text-band-ink/80">{business.name.replace(/^Demo: /, "")}</div>
+      {/* Where things stand, in one sentence, with the two things you can always do. */}
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div className="min-w-0" data-tour="status">
+          <p className="text-[0.95rem] text-ink-3">{t("status_sub", { name: business.name.replace(/^Demo: /, ""), month })}</p>
+          <h1 className="mt-1 flex items-center gap-3 text-[2rem] font-semibold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">
+            {count ? t("todo_count", { count }) : <><CheckCircle2 className="size-8 text-safe" strokeWidth={2} />{t("all_done")}</>}
+          </h1>
         </div>
-        <dl className="grid grid-cols-2 md:grid-cols-4">
-          {figs.map((f, i) => (
-            <div key={f.label} className={`px-5 py-5 sm:px-6 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}>
-              <dt className="text-[0.9rem] text-ink-2">{f.label}</dt>
-              <dd className={`amount mt-2 text-[clamp(1.5rem,3vw,2.1rem)] ${f.cls}`}>{formatINR(f.v, lang)}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-5">
-        <Panel title={t("todo")} className="lg:col-span-3">
-          {todo.length ? (
-            <ul className="divide-y divide-line">
-              {todo.slice(0, 8).map((x, i) => (
-                <li key={i}>
-                  <Link href={x.href} className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-ground">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-ground text-ink-2"><x.Icon className="size-[18px]" strokeWidth={1.75} /></span>
-                    <span className="min-w-0 flex-1"><span className="block truncate">{x.text}</span><span className="mt-0.5 flex items-center gap-1.5 text-[0.82rem] text-ink-2 sm:hidden"><span className={`size-1.5 shrink-0 rounded-full ${x.dot}`} />{x.tag}</span></span>
-                    <span className="hidden max-w-[45%] items-center gap-2 truncate text-[0.875rem] text-ink-2 sm:inline-flex"><span className={`size-2 shrink-0 rounded-full ${x.dot}`} />{x.tag}</span>
-                    <ArrowRight className="size-4 shrink-0 text-ink-3" strokeWidth={1.5} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="flex items-center gap-2 px-5 py-8 text-ink-2"><CheckCircle2 className="size-[18px] text-safe" strokeWidth={1.5} />{t("todo_none")}</p>}
-        </Panel>
-        <div className="lg:col-span-2"><DropZone /></div>
+        <div className="flex w-full flex-col gap-2.5 min-[480px]:w-auto min-[480px]:flex-row">
+          <SendBillButton tour="send" />
+          <span className="hidden lg:contents"><AskButton label={t("ask")} /></span>
+        </div>
       </div>
 
-      <Panel title={t("recent")} className="mt-6" action={<Link href="/app/bills" className="draw text-[0.95rem] font-medium text-blue">{t("see_all")}</Link>}>
+      <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4" data-tour="money">
+        <Stat label={t("safe")} value={R(d.credit.safe)} note={t("safe_d")} tone="safe" href="/app/credit" />
+        <Stat label={t("risk")} value={R(d.credit.risk)} note={t("risk_d")} tone="risk" href="/app/credit" />
+        <Stat label={t("unchecked")} value={R(d.credit.unchecked)} note={t("unchecked_d")} tone="muted" href="/app/credit" />
+        <Stat label={t("cash")} value={R(data?.gstr3b?.cashTotal ?? 0)} note={t("cash_d")} href={`/app/return/${d.retPeriod}`} />
+      </dl>
+
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-5">
+        <div className="min-w-0 space-y-5 lg:col-span-3">
+          {returnWaiting && (
+            <Link href={`/app/return/${d.retPeriod}`} data-tour="return" className="lift group block rounded-[20px] bg-mark-soft p-5 ring-1 ring-[#f0dc8a] sm:p-6">
+              <div className="flex items-start gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mark text-ink"><FileSpreadsheet className="size-6" strokeWidth={1.75} /></span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[1.25rem] font-semibold leading-snug">{t("return_card", { month })}</h2>
+                  <p className="mt-1 text-ink-2">{t("return_card_d")}</p>
+                  {data?.dueDate && <p className="mt-2 inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-amber"><CalendarClock className="size-4" strokeWidth={2} />{t("due_on", { date: dmy(data.dueDate) })}</p>}
+                </div>
+              </div>
+              <span className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-band px-5 font-medium text-band-ink transition-colors group-hover:bg-band-2 sm:inline-flex">
+                {t("open_return")}<ArrowRight className="size-4" />
+              </span>
+            </Link>
+          )}
+
+          <div data-tour="bills"><Panel title={bills.length ? `${t("check_bills")} · ${bills.length}` : t("check_bills")}>
+            {bills.length ? (
+              <ul className="divide-y divide-line">
+                {bills.slice(0, 7).map((x) => (
+                  <li key={x.href}>
+                    <Link href={x.href} className="group flex min-h-16 items-center gap-3 px-5 py-3 transition-colors duration-150 hover:bg-ground">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ground text-ink-2"><x.Icon className="size-[18px]" strokeWidth={1.75} /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{x.name}<span className="mono ml-2 text-[0.8rem] font-normal text-ink-3">{x.no}</span></span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[0.88rem] text-ink-2"><span className={`size-2 shrink-0 rounded-full ${x.dot}`} />{x.tag}</span>
+                      </span>
+                      <span className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-[0.88rem] font-medium ring-1 ring-line-strong transition-colors group-hover:bg-band group-hover:text-band-ink group-hover:ring-band">
+                        {t("open_tab")}<ArrowRight className="size-3.5" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="flex items-center gap-2 px-5 py-8 text-ink-2"><CheckCircle2 className="size-5 text-safe" strokeWidth={1.75} />{t("todo_none")}</p>}
+          </Panel></div>
+        </div>
+
+        <div className="min-w-0 space-y-5 lg:col-span-2">
+          <DropZone compact />
+          <Link href="/app/trucks" className="lift flex items-center gap-4 rounded-[20px] bg-card p-5 ring-1 ring-line hover:ring-line-strong">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ground text-ink"><Truck className="size-6" strokeWidth={1.75} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t("trucks_title")}</span>
+              <span className={`block text-[0.9rem] ${d.eways.length ? "text-amber" : "text-ink-3"}`}>{t("goods_d", { count: d.eways.length })}</span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-ink-3" />
+          </Link>
+        </div>
+      </div>
+
+      <Panel title={t("recent")} className="mt-8" action={<Link href="/app/bills" className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-[0.9rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">{t("see_all")}<ArrowRight className="size-3.5" /></Link>}>
         <BillList rows={d.recent} />
       </Panel>
     </>

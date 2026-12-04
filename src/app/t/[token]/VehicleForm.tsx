@@ -26,7 +26,7 @@ export function VehicleForm({ token, existing }: { token: string; existing: stri
       {state === "expired" && <p className="text-risk">{t("expired")}</p>}
       <label className="block">
         <span className="text-[0.95rem] text-ink-2">{t("name")}</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 h-12 w-full rounded-xl bg-ground px-4 ring-1 ring-line outline-none focus:ring-2 focus:ring-blue" />
+        <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1.5 h-12 w-full rounded-xl bg-ground px-4 ring-1 ring-line outline-none focus:ring-2 focus:ring-ink" />
       </label>
       <button disabled={state === "busy"} className="press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-wa text-[1.15rem] font-semibold text-white disabled:opacity-60">
         {state === "busy" && <Loader2 className="size-5 animate-spin" />}{t("save")}

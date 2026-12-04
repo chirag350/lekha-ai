@@ -49,7 +49,7 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
     return { owner, biz };
   }
 
-  const main = await makeBiz("Demo: Manjunath Hardware", G("29AAJFM4821K1Z"), "kn");
+  const main = await makeBiz("Demo: Manjunath Hardware", G("29AAJFM4821K1Z"), "en");
   const ME = main.biz.gstin!;
 
   type Seed = { kind: "purchase" | "sale"; party: string; gstin: string | null; no: string; date: string; desc: string; hsn: string; rate: number;
@@ -135,7 +135,7 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
 
   // Two lighter demo clients for the accountant console.
   const second = await makeBiz("Demo: Sharma Textiles", G("29AAMFS2468P1Z"), "hi");
-  const third = await makeBiz("Demo: Coastal Fish Traders", G("29AACFC1357Q1Z"), "kn");
+  const third = await makeBiz("Demo: Coastal Fish Traders", G("29AACFC1357Q1Z"), "en");
   for (const [biz, n] of [[second.biz, 3], [third.biz, 2]] as const) {
     for (let i = 0; i < n; i++) {
       const taxable = P(15000 + i * 6500), tax = Math.round(taxable * 0.05);

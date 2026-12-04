@@ -29,7 +29,7 @@ export default async function Earnings() {
           <div key={l} className={`px-5 py-5 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line md:border-t-0 md:border-l" : ""}`}><dt className="text-[0.88rem] text-ink-3">{l}</dt><dd className={`amount mt-1 text-[1.9rem] ${c}`}>{v}</dd></div>
         ))}
       </dl>
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <Panel title={t("ledger")} className="lg:col-span-3">
           <ul className="divide-y divide-line">
             {ledger.map(({ c, name }) => (

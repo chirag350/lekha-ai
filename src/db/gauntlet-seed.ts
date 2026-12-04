@@ -90,7 +90,7 @@ export async function seedGauntlet() {
     });
   }
 
-  const [owner] = await db.insert(t.users).values({ name: GAUNTLET_NAME, role: "owner", lang: "kn", consentAt: new Date(), pinHash: DEMO_PIN }).returning();
+  const [owner] = await db.insert(t.users).values({ name: GAUNTLET_NAME, role: "owner", lang: "en", consentAt: new Date(), pinHash: DEMO_PIN }).returning();
   const [biz] = await db.insert(t.businesses).values({ ownerId: owner.id, name: GAUNTLET_NAME, gstin: ME, stateCode: "29", isDemo: true,
     referredBy: accountant!.id, address: "Demo address, Peenya Industrial Area, Bengaluru, Karnataka",
     // JanAI Café: the owner's café PIN is set; consent is left for the live demo (consent screen + audio).
@@ -273,9 +273,9 @@ export async function checkGauntlet(now = new Date()): Promise<GauntletCheck[]> 
   const hosur = byNo("HC/26/412");
   const hc = hosur ? await db.query.creditChecks.findFirst({ where: eq(t.creditChecks.billId, hosur.id) }) : undefined;
   const rem = hosur ? await db.query.supplierReminders.findFirst({ where: eq(t.supplierReminders.billId, hosur.id) }) : undefined;
-  out.push({ n: 2, name: "Non-filing supplier: credit at risk + vernacular reminder awaiting owner's OK", ok: hc?.status === "not_filed" && (hc?.creditPaise ?? 0) > 0
-    && !!rem && rem.status === "draft" && /[ಀ-೿]/.test(rem.text) && /GSTR-2B/.test(rem.text),
-    detail: hc ? `credit at risk ${rupees(hc.creditPaise)}, reminder ${rem ? `${rem.status} (English + Kannada)` : "missing"}` : "missing" });
+  out.push({ n: 2, name: "Non-filing supplier: credit at risk + reminder awaiting owner's OK", ok: hc?.status === "not_filed" && (hc?.creditPaise ?? 0) > 0
+    && !!rem && rem.status === "draft" && /GSTR-2B/.test(rem.text),
+    detail: hc ? `credit at risk ${rupees(hc.creditPaise)}, reminder ${rem ? `${rem.status} (English)` : "missing"}` : "missing" });
 
   const food = byNo("AC/1187");
   out.push({ n: 3, name: "Catering bill flagged as s.17(5) blocked credit", ok: !!food && food.blockedFlags.some((h) => h.code === "FOOD_CATERING" && h.citation === "CGST Act s.17(5)(b)(i)") && food.blockedCreditPaise > 0,

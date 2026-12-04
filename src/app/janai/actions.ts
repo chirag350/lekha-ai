@@ -30,7 +30,7 @@ export async function onboardOwner(form: FormData): Promise<Fail | void> {
   const name = String(form.get("name") ?? "").trim().slice(0, 80);
   const bizName = String(form.get("biz") ?? "").trim().slice(0, 120);
   const phone = await normPhone(String(form.get("phone") ?? ""));
-  const lang = (["en", "hi", "kn"].includes(String(form.get("lang"))) ? form.get("lang") : "kn") as Lang;
+  const lang = (["en", "hi", "kn"].includes(String(form.get("lang"))) ? form.get("lang") : "en") as Lang;
   const pin = String(form.get("pin") ?? ""), pin2 = String(form.get("pin2") ?? "");
   const filingFrequency = form.get("filing") === "QRMP" ? "QRMP" as const : "MONTHLY" as const;
   const gRaw = String(form.get("gstin") ?? "").trim();

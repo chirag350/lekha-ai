@@ -8,7 +8,7 @@ import { formatINR } from "@/gst/money";
 import { monthName } from "@/engine/i18n";
 import { creditTotals } from "@/engine/flows/credit";
 import { defaultPeriod, buildReturn } from "@/engine/flows/returns";
-import { Panel, PageTitle } from "@/components/app/ui";
+import { Panel, PageTitle, Stat } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
 import { ApproveBox } from "@/components/app/ApproveBox";
 
@@ -28,29 +28,41 @@ export default async function Clients() {
   }));
   rows.sort((x, y) => (x.r?.status === "draft" ? 0 : 1) - (y.r?.status === "draft" ? 0 : 1) || y.risk - x.risk);
   const R = (p: number) => formatINR(p, lang);
+  const waiting = rows.filter((x) => x.r?.status === "draft").length;
+  const atRisk = rows.reduce((n, x) => n + x.risk, 0);
   return (
     <>
-      <PageTitle title={t("title")} sub={`${t("sub")} · ${monthName(period, lang)}`} />
+      <PageTitle title={t("title")} sub={`${monthName(period, lang)} · ${t("clients_help")}`} />
+      <dl className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3" data-tour="summary">
+        <Stat label={t("sum_clients")} value={String(rows.length)} />
+        <Stat label={t("sum_waiting")} value={String(waiting)} tone={waiting ? "ink" : "safe"} />
+        <Stat label={t("sum_risk")} value={R(atRisk)} tone={atRisk ? "risk" : "safe"} />
+      </dl>
       {!rows.length ? <Panel><p className="px-5 py-10 text-center text-ink-2">{t("none")}</p></Panel> : (
-        <div className="space-y-3">
+        <ul className="space-y-3" data-tour="clients">
           {rows.map(({ b, r, risk, sales, cash }) => (
-            <Panel key={b.id}>
-              <div className="grid items-center gap-4 p-5 md:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
-                <div className="min-w-0">
-                  <Link href={`/ca/client/${b.id}/${period}`} className="block truncate text-[1.1rem] font-medium hover:underline">{b.name.replace(/^Demo: /, "")}</Link>
-                  <div className="text-[0.85rem] text-ink-3">{b.gstin ?? "—"}</div>
+            <li key={b.id} className="rounded-[20px] bg-card ring-1 ring-line">
+              <div className="grid items-center gap-4 p-5 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ground font-semibold" aria-hidden="true">{b.name.replace(/^Demo: /, "").slice(0, 1)}</span>
+                  <div className="min-w-0">
+                    <Link href={`/ca/client/${b.id}/${period}`} className="block truncate text-[1.08rem] font-semibold hover:underline">{b.name.replace(/^Demo: /, "")}</Link>
+                    <div className="mono truncate text-[0.8rem] text-ink-3">{b.gstin ?? "—"}</div>
+                  </div>
                 </div>
-                <div><div className="text-[0.8rem] text-ink-3">{t("sales")}</div><div className="tnum font-medium">{R(sales)}</div></div>
-                <div><div className="text-[0.8rem] text-ink-3">{t("cash")}</div><div className="tnum font-medium">{R(cash)}</div></div>
-                <div><div className="text-[0.8rem] text-ink-3">{t("risk")}</div><div className={`tnum font-medium ${risk ? "text-risk" : ""}`}>{R(risk)}</div></div>
-                <div className="flex items-center gap-3 md:justify-end">
+                <div className="grid grid-cols-3 gap-3 xl:contents">
+                  <div><div className="text-[0.8rem] text-ink-3">{t("sales")}</div><div className="amount text-[1.05rem]">{R(sales)}</div></div>
+                  <div><div className="text-[0.8rem] text-ink-3">{t("cash")}</div><div className="amount text-[1.05rem]">{R(cash)}</div></div>
+                  <div><div className="text-[0.8rem] text-ink-3">{t("risk")}</div><div className={`amount text-[1.05rem] ${risk ? "text-risk" : ""}`}>{R(risk)}</div></div>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-line pt-3 xl:justify-end xl:border-0 xl:pt-0">
                   {r ? <Chip tone={r.status === "filed" ? "safe" : r.status === "approved" ? "blue" : "amber"}>{ta(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Chip> : <span className="text-ink-3">—</span>}
-                  {r?.status === "draft" && <div className="w-36"><ApproveBox period={period} returnId={r.id} mode="accountant" /></div>}
+                  {r?.status === "draft" && <div className="w-40" data-tour="approve"><ApproveBox period={period} returnId={r.id} mode="accountant" /></div>}
                 </div>
               </div>
-            </Panel>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </>
   );

@@ -1,0 +1,27 @@
+[
+  {
+    "check": "phone-number",
+    "target": "wa.me",
+    "reason": "The main action opens the product's real WhatsApp bot number; this is the product itself, not a contact number."
+  },
+  {
+    "check": "hole",
+    "target": "Lekha your GST clerk Ready",
+    "reason": "The Try-it chat is the live product: it opens with one message and fills as the visitor sends a bill; the empty space is the conversation area."
+  },
+  {
+    "check": "field-label",
+    "target": "textarea",
+    "reason": "Chat composer: the textarea carries an aria-label and the Send/record buttons beside it; a visible label above a chat box breaks the chat pattern users know."
+  },
+  {
+    "check": "spill",
+    "target": "div.absolute.bottom-8",
+    "reason": "The dealt collage hero places one small result card over the window's lower-left corner, 32px in from the frame, by its own spec."
+  },
+  {
+    "check": "copy-headings",
+    "target": "Paperwork eats your month.",
+    "reason": "The page's one brand line: the dealt liquid-type statement moment's headline, which states the problem the product removes."
+  }
+]

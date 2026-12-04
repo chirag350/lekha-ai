@@ -27,7 +27,7 @@ export default async function Trucks() {
   const now = new Date();
   return (
     <>
-      <PageTitle title={t("trucks_title")} right={rows.some((r) => r.e.simRef) ? <SimBadge /> : undefined} />
+      <PageTitle title={t("trucks_title")} sub={t("trucks_help")} right={rows.some((r) => r.e.simRef) ? <SimBadge /> : undefined} />
       {!rows.length ? <Panel><p className="px-5 py-10 text-center text-ink-2">{t("trucks_empty")}</p></Panel> : (
         <div className="grid gap-4 md:grid-cols-2">
           {rows.map(({ e, b }) => {
@@ -55,13 +55,13 @@ export default async function Trucks() {
                   <div className="mx-5 mb-4 rounded-xl bg-risk/5 p-3 text-[0.92rem] ring-1 ring-risk/30">
                     <p className="font-medium text-risk">{t(`stage_${stage}`)}</p>
                     <p className="mt-1">{t("exp_forward")}: <b className="tnum">{formatINR(exp.ownerComesForward, lang)}</b> · {t("exp_absent")}: <b className="tnum">{formatINR(exp.ownerAbsent, lang)}</b></p>
-                    <Link href={`/app/bills/${b.id}`} className="press mt-2 inline-flex rounded-xl bg-band px-4 py-2 font-medium text-band-ink">{t("extend")}</Link>
+                    <Link href={`/app/bills/${b.id}`} className="press mt-2 inline-flex rounded-full bg-band px-4 py-2 font-medium text-band-ink">{t("extend")}</Link>
                   </div>
                 )}
                 {e.status !== "generated" && e.status !== "blocked" && e.status !== "delivered" && (
                   <div className="flex flex-wrap gap-2 px-5 pb-5">
                     {tok && e.status === "awaiting_vehicle" && <CopyLink url={`${env.APP_URL}/t/${tok.token}`} label={t("copy_link")} done={t("copied")} />}
-                    <Link href={`/app/bills/${b.id}`} className="press inline-flex items-center rounded-xl bg-band px-4 py-2.5 text-[0.95rem] font-medium text-band-ink">{t(e.status === "ready" ? "create_eway" : "decide")}</Link>
+                    <Link href={`/app/bills/${b.id}`} className="press inline-flex items-center rounded-full bg-band px-4 py-2.5 text-[0.95rem] font-medium text-band-ink">{t(e.status === "ready" ? "create_eway" : "decide")}</Link>
                   </div>
                 )}
               </Panel>

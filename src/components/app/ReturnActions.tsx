@@ -1,4 +1,5 @@
 "use client";
+import { DemoPin } from "@/components/DemoPin";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -19,19 +20,20 @@ export function RcmButtons({ billId }: { billId: string }) {
 }
 
 /** File GSTR-1 only (by the 11th), with the owner's PIN. */
-export function Gstr1Box({ period }: { period: string }) {
+export function Gstr1Box({ period, demo = false }: { period: string; demo?: boolean }) {
   const t = useTranslations("app");
   const [pin, setPin] = useState("");
   const [pending, start] = useTransition();
   return (
-    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); start(async () => {
+    <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); start(async () => {
       const r = await fileGstr1Action(period, pin);
       if ("ok" in r) toast.success(`${t("gstr1_done")} · ${r.ref ?? ""}`); else toast.error(t(r.error === "pin" ? "wrong_pin" : "portal_down"));
       setPin("");
     }); }}>
       <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" type="password" autoComplete="one-time-code"
-        aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-xl bg-ground px-4 text-center tracking-[0.3em] ring-1 ring-line" />
+        aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-full bg-ground px-4 text-center tracking-[0.3em] ring-1 ring-line" />
       <button className={`${btn.ghost} flex-1`} disabled={pending || pin.length !== 4}><Send className="size-4" />{t("file_gstr1")}</button>
+      {demo && <DemoPin pin="1234" onFill={setPin} className="basis-full justify-center" />}
     </form>
   );
 }
