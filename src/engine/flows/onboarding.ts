@@ -11,8 +11,11 @@ import { KEYWORDS } from "../i18n";
 
 const refCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
 
+/** Every step of setup. While one is set, messages go to setup, even when consent and a business exist (after Start over). */
+const SETUP = new Set(["lang", "role", "consent", "biz_name", "biz_gstin", "acc_name"]);
+
 export const needsOnboarding = (ctx: Ctx) =>
-  !ctx.user.consentAt || (ctx.user.role === "owner" && !ctx.business) || ctx.state.step === "biz_gstin" || ctx.state.step === "acc_name";
+  !ctx.user.consentAt || (ctx.user.role === "owner" && !ctx.business) || SETUP.has(ctx.state.step ?? "");
 
 export async function startOnboarding(ctx: Ctx) {
   await ctx.setState({ ...keep(ctx), step: "lang" });

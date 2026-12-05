@@ -37,13 +37,19 @@ describe("Cancel while Lekha waits for an answer", () => {
     expect(long.out[0].type).toBe("text");
   });
 
-  it("offers Start over (not Cancel) on setup questions after the language choice", () => {
-    const ctx = fake("consent", [{ type: "buttons", text: "Agree?", buttons: [{ id: "consent:yes", title: "Yes" }, { id: "consent:no", title: "No" }] }]);
-    offerCancel(ctx);
-    expect((ctx.out[0] as { buttons: { id: string }[] }).buttons.map((b) => b.id)).toEqual(["consent:yes", "consent:no", "setup:restart"]);
+  it("offers Start over (not Cancel) on typed setup questions, not on role or consent buttons", () => {
     const name = fake("biz_name", [{ type: "text", text: "What is your business name?" }]);
     offerCancel(name);
     expect(name.out[0]).toEqual({ type: "buttons", text: "What is your business name?", buttons: [{ id: "setup:restart", title: "Start over" }] });
+    const consent = fake("consent", [{ type: "buttons", text: "Agree?", buttons: [{ id: "consent:yes", title: "Yes" }, { id: "consent:no", title: "No" }] }]);
+    offerCancel(consent);
+    expect((consent.out[0] as { buttons: unknown[] }).buttons).toHaveLength(2);
+  });
+
+  it("never puts a Cancel or Start over under a menu", () => {
+    const ctx = fake("bill_field", [{ type: "list", text: "What do you want to do?", button: "Menu", sections: [] }]);
+    offerCancel(ctx);
+    expect(ctx.out).toHaveLength(1);
   });
 
   it("does nothing outside a question, or on the first setup question", () => {

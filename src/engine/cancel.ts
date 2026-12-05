@@ -6,8 +6,8 @@ export const INPUT_STEPS = new Set([
   "ask", "sale", "set_gstin", "notice_wait", "g2b_wait",
 ]);
 
-/** Setup questions after the language choice: these offer "Start over" instead of Cancel (setup can't be skipped). */
-export const SETUP_STEPS = new Set(["role", "consent", "biz_name", "biz_gstin", "acc_name"]);
+/** Typed setup questions: these offer "Start over" instead of Cancel (setup can't be skipped). Role and consent are buttons already. */
+export const SETUP_STEPS = new Set(["biz_name", "biz_gstin", "acc_name"]);
 
 /**
  * While Lekha is waiting for an answer, her question carries a way back: Cancel during normal use, Start over during setup.
@@ -19,7 +19,9 @@ export function offerCancel(ctx: Pick<Ctx, "state" | "out" | "t" | "buttons">) {
     : SETUP_STEPS.has(step) ? { id: "setup:restart", title: ctx.t("b_start_over") } : null;
   if (!way) return;
   const last = ctx.out.at(-1);
-  if (last?.type === "buttons" && last.buttons.some((b) => b.id === way.id)) return;
+  // Only a question gets the button: never a menu, and never a reply with nothing in it to answer.
+  if (!last || last.type === "list") return;
+  if (last.type === "buttons" && last.buttons.some((b) => b.id === way.id)) return;
   if (last?.type === "text" && last.text.length <= 1000) { ctx.out[ctx.out.length - 1] = { type: "buttons", text: last.text, buttons: [way] }; return; }
   if (last?.type === "buttons" && last.buttons.length < 3 && last.text.length <= 1000) { last.buttons.push(way); return; }
   ctx.buttons(ctx.t("cancel_hint"), [way]);
