@@ -13,6 +13,7 @@ import { saved, stage } from "@/lib/progress";
 import { KEYWORDS, suggestionFor } from "./i18n";
 import { resolveUser, linkPhone } from "./users";
 import { showMenu } from "./menus";
+import { INPUT_STEPS, offerCancel } from "./cancel";
 import { needsOnboarding, onboarding, startOnboarding, setBusinessGstin } from "./flows/onboarding";
 import { handleFile, billButton, answerField, askNext } from "./flows/bills";
 import { creditButton, showCredit, creditText } from "./flows/credit";
@@ -68,8 +69,17 @@ async function respond(inb: Inbound, stillTyping: () => void) {
     ctx.sayKey("error");
   }
   if (!(await db.query.users.findFirst({ where: eq(t.users.id, ctx.user.id) }))) return; // user deleted their data
+  offerCancel(ctx);
   const voice = ctx.user.voiceReplies === "always" || (ctx.user.voiceReplies === "mirror" && ctx.viaVoice);
   await deliver(ctx.user, ctx.channel, ctx.out, { voice });
+}
+
+/** Stop whatever Lekha was waiting for and go back to the menu. */
+async function cancelInput(ctx: Ctx) {
+  const waiting = INPUT_STEPS.has(ctx.state.step ?? "");
+  await ctx.clearState();
+  if (waiting) ctx.sayKey("input_cancelled");
+  showMenu(ctx);
 }
 
 async function fetchMedia(inb: Inbound) {
@@ -138,6 +148,7 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   // Text while we are waiting for something specific.
   const step = ctx.state.step;
   if (KEYWORDS.menu.test(text)) { await ctx.clearState(); return showMenu(ctx); }
+  if (KEYWORDS.cancel.test(text)) return cancelInput(ctx);
   // Erasing your data works even while Lekha is waiting for an answer.
   if (KEYWORDS.delete.test(text)) return acc.askDelete(ctx);
   // The chat promises these work at any moment, even halfway through a question.
@@ -238,6 +249,7 @@ async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
 async function button(ctx: Ctx, action: string, args: string[], flush: () => Promise<void>) {
   switch (action) {
     case "menu": await ctx.clearState(); return menuItem(ctx, args[0], flush);
+    case "cancel": return cancelInput(ctx);
     case "lang": return acc.setLang(ctx, args[0] as Lang);
     case "voice": return acc.setVoice(ctx, args[0] as "mirror" | "always" | "never");
     case "del": return args[0] === "yes" ? acc.deleteEverything(ctx) : ctx.sayKey("cancelled");

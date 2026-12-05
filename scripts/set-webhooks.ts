@@ -12,7 +12,7 @@ async function main() {
     console.log("Telegram:", await r.text());
     await fetch(`https://api.telegram.org/bot${token}/setMyCommands`, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ commands: [{ command: "menu", description: "Everything Lekha can do" }, { command: "web", description: "Open the web app" }] }),
+      body: JSON.stringify({ commands: [{ command: "menu", description: "Everything Lekha can do" }, { command: "cancel", description: "Stop the current question" }, { command: "web", description: "Open the web app" }] }),
     });
   } else console.log("Telegram: set TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET and APP_URL first.");
   console.log(`\nWhatsApp (Meta app → WhatsApp → Configuration):\n  Callback URL: ${app}/api/webhooks/whatsapp\n  Verify token: ${verify}\n  Subscribe to: messages`);
