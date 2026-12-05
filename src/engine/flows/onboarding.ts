@@ -7,6 +7,7 @@ import { audit, type Ctx } from "../ctx";
 import { showMenu } from "../menus";
 import { joinAsAccountant } from "./account";
 import { whatsappOn } from "@/lib/links";
+import { KEYWORDS } from "../i18n";
 
 const refCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
 
@@ -27,6 +28,11 @@ export async function onboarding(ctx: Ctx): Promise<void> {
   const inb = ctx.inbound!;
   const step = ctx.state.step;
   const btn = inb.kind === "button" ? inb.buttonId ?? "" : "";
+  const typed = inb.kind === "text" ? (inb.text ?? "").trim() : "";
+
+  // "Start over" (button, or typing cancel / restart) goes back to the language question from any later step.
+  const restart = btn === "setup:restart" || (!!typed && (KEYWORDS.cancel.test(typed) || KEYWORDS.restart.test(typed)));
+  if (restart && step && step !== "lang") return restartSetup(ctx);
 
   if (btn.startsWith("lang:")) {
     const lang = btn.slice(5) as Lang;
@@ -53,11 +59,20 @@ export async function onboarding(ctx: Ctx): Promise<void> {
     return;
   }
 
+  // Names can't be skipped, and a typed "skip" must never become one: ask again.
+  if (step === "biz_name" && KEYWORDS.skip.test(typed)) { ctx.sayKey("ask_biz_name"); return; }
+  if (step === "acc_name" && KEYWORDS.skip.test(typed)) { ctx.sayKey("ask_your_name"); return; }
   if (step === "biz_name" && inb.kind === "text" && inb.text) {
     const name = inb.text.trim().slice(0, 120);
-    const [biz] = await db.insert(t.businesses).values({ ownerId: ctx.user.id, name }).returning();
-    ctx.business = biz;
-    await audit(biz.id, ctx.user.id, "business.created", { name });
+    // After "Start over" the business made the first time round is reused, so there is never a second one.
+    if (ctx.business) {
+      [ctx.business] = await db.update(t.businesses).set({ name }).where(eq(t.businesses.id, ctx.business.id)).returning();
+      await audit(ctx.business.id, ctx.user.id, "business.renamed", { name });
+    } else {
+      const [biz] = await db.insert(t.businesses).values({ ownerId: ctx.user.id, name }).returning();
+      ctx.business = biz;
+      await audit(biz.id, ctx.user.id, "business.created", { name });
+    }
     await ctx.setState({ ...keep(ctx), step: "biz_gstin" });
     ctx.buttons(ctx.t("ask_gstin"), [{ id: "gstin:skip", title: ctx.t("skip") }]);
     return;
@@ -65,8 +80,13 @@ export async function onboarding(ctx: Ctx): Promise<void> {
   if (step === "biz_gstin") {
     if (btn === "gstin:skip") return finishOwner(ctx);
     if (inb.kind === "text" && inb.text) {
+      // GSTIN is optional here: skip finishes setup without one (it can be added later from the menu).
+      if (KEYWORDS.skip.test(typed)) return finishOwner(ctx);
       const ok = await setBusinessGstin(ctx, inb.text);
       if (ok) return finishOwner(ctx);
+      // Keep the way out on the error too, not only on the first question.
+      const last = ctx.out.at(-1);
+      if (last?.type === "text") ctx.out[ctx.out.length - 1] = { type: "buttons", text: last.text, buttons: [{ id: "gstin:skip", title: ctx.t("skip") }] };
       return;
     }
     if (inb.kind === "image" || inb.kind === "document") return; // certificate photo handled by files flow
@@ -89,6 +109,17 @@ export async function onboarding(ctx: Ctx): Promise<void> {
   if (step === "biz_name") { ctx.sayKey("ask_biz_name"); return; }
   if (step === "biz_gstin") { ctx.buttons(ctx.t("ask_gstin"), [{ id: "gstin:skip", title: ctx.t("skip") }]); return; }
   if (step === "acc_name") { ctx.sayKey("ask_your_name"); return; }
+  return startOnboarding(ctx);
+}
+
+/**
+ * Back to the first question. Consent is cleared so it is given again (and logged); the business made during setup,
+ * if any, is kept and renamed when they answer the name question again.
+ */
+export async function restartSetup(ctx: Ctx) {
+  if (ctx.user.consentAt) [ctx.user] = await db.update(t.users).set({ consentAt: null }).where(eq(t.users.id, ctx.user.id)).returning();
+  await audit(ctx.business?.id ?? null, ctx.user.id, "setup.restarted");
+  ctx.sayKey("setup_restarted");
   return startOnboarding(ctx);
 }
 

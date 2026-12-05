@@ -110,7 +110,7 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
     if ((inb.kind === "image" || inb.kind === "document") && inb.media) await ctx.setState({ ...ctx.state, pendingMedia: inb.media });
     // So is a first question: it is answered after setup instead of being forgotten.
     // (Short replies like "yes" or "ok" are not questions.)
-    const question = !ctx.user.consentAt && !inb.startParam && text.length >= 12 && ![KEYWORDS.menu, KEYWORDS.greeting, KEYWORDS.delete].some((k) => k.test(text));
+    const question = !ctx.user.consentAt && !inb.startParam && text.length >= 12 && ![KEYWORDS.menu, KEYWORDS.greeting, KEYWORDS.delete, KEYWORDS.cancel, KEYWORDS.restart, KEYWORDS.skip].some((k) => k.test(text));
     if (question) await ctx.setState({ ...ctx.state, pendingText: text });
     const pending = ctx.state.pendingMedia as Inbound["media"] | undefined;
     const asked = ctx.state.pendingText as string | undefined;

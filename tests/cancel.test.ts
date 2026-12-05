@@ -7,7 +7,7 @@ function fake(step: string | undefined, out: Outbound[]) {
   const ctx = {
     state: step ? { step } : {},
     out,
-    t: (k: string) => (k === "b_cancel" ? "Cancel" : k === "cancel_hint" ? "Changed your mind?" : k),
+    t: (k: string) => (k === "b_cancel" ? "Cancel" : k === "b_start_over" ? "Start over" : k === "cancel_hint" ? "Changed your mind?" : k),
     buttons(text: string, buttons: { id: string; title: string }[]) { ctx.out.push({ type: "buttons", text, buttons }); },
   };
   return ctx as unknown as Parameters<typeof offerCancel>[0];
@@ -37,8 +37,17 @@ describe("Cancel while Lekha waits for an answer", () => {
     expect(long.out[0].type).toBe("text");
   });
 
-  it("does nothing outside a question, or during setup", () => {
-    for (const step of [undefined, "lang", "consent", "biz_name"]) {
+  it("offers Start over (not Cancel) on setup questions after the language choice", () => {
+    const ctx = fake("consent", [{ type: "buttons", text: "Agree?", buttons: [{ id: "consent:yes", title: "Yes" }, { id: "consent:no", title: "No" }] }]);
+    offerCancel(ctx);
+    expect((ctx.out[0] as { buttons: { id: string }[] }).buttons.map((b) => b.id)).toEqual(["consent:yes", "consent:no", "setup:restart"]);
+    const name = fake("biz_name", [{ type: "text", text: "What is your business name?" }]);
+    offerCancel(name);
+    expect(name.out[0]).toEqual({ type: "buttons", text: "What is your business name?", buttons: [{ id: "setup:restart", title: "Start over" }] });
+  });
+
+  it("does nothing outside a question, or on the first setup question", () => {
+    for (const step of [undefined, "lang"]) {
       const ctx = fake(step, [{ type: "text", text: "Hi" }]);
       offerCancel(ctx);
       expect(ctx.out).toEqual([{ type: "text", text: "Hi" }]);
@@ -48,5 +57,15 @@ describe("Cancel while Lekha waits for an answer", () => {
   it("recognises cancel words in English, Hindi and Kannada, but not ordinary answers", () => {
     for (const w of ["cancel", "Cancel", "/cancel", "stop", "back", "रद्द करें", "कैंसल", "वापस", "ರದ್ದುಮಾಡಿ", "ಹಿಂದೆ"]) expect(KEYWORDS.cancel.test(w)).toBe(true);
     for (const w of ["120", "Shree Cement", "cancel the cement bill", "1234"]) expect(KEYWORDS.cancel.test(w)).toBe(false);
+  });
+
+  it("recognises skip words for the optional GSTIN during setup", () => {
+    for (const w of ["skip", "Skip for now", "later", "बाद में", "छोड़ें", "ಆಮೇಲೆ"]) expect(KEYWORDS.skip.test(w)).toBe(true);
+    for (const w of ["29AAKFV5512R1ZB", "Vijaya Precision Works"]) expect(KEYWORDS.skip.test(w)).toBe(false);
+  });
+
+  it("recognises start-over words", () => {
+    for (const w of ["restart", "Start over", "reset", "फिर से शुरू करें", "ಮತ್ತೆ ಶುರು ಮಾಡಿ"]) expect(KEYWORDS.restart.test(w)).toBe(true);
+    expect(KEYWORDS.restart.test("restart the truck")).toBe(false);
   });
 });

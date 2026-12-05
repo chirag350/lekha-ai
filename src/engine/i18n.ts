@@ -27,6 +27,10 @@ export const dateTime = (d: Date, lang: Lang) =>
 export const KEYWORDS: Record<string, RegExp> = {
   menu: /^(menu|मेन्यू|मेनू|ಮೆನು|options|start|\/menu)$/i,
   /** Stop the question Lekha is waiting on (bill details, PIN, distance, amounts…). */
+  /** "Skip for now" on optional questions (the GSTIN during setup). */
+  skip: /^(skip|skip for now|later|बाद में|छोड़ें|छोड़ो|ಆಮೇಲೆ|ಬಿಟ್ಟುಬಿಡಿ)$/i,
+  /** Start setup again (only during setup). */
+  restart: /^(restart|start over|reset|फिर से शुरू|फिर से शुरू करें|दोबारा शुरू|ಮತ್ತೆ ಶುರು|ಮತ್ತೆ ಶುರು ಮಾಡಿ|ಮರುಪ್ರಾರಂಭ)$/i,
   cancel: /^(cancel|stop|back|exit|\/cancel|रद्द|रद्द करो|रद्द करें|कैंसल|वापस|ರದ್ದು|ರದ್ದುಮಾಡಿ|ಹಿಂದೆ)$/i,
   greeting: /^(hi+|hello|hey|namaste|namaskar|नमस्ते|नमस्कार|ನಮಸ್ಕಾರ|ನಮಸ್ತೆ|helo|hai)\b/i,
   delete: /^(delete|मिटाओ|ಅಳಿಸಿ)$/i,

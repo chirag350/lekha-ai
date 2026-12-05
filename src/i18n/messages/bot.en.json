@@ -207,6 +207,8 @@
   "cancelled": "OK, cancelled.",
   "input_cancelled": "OK, I've stopped asking. Anything you'd already answered is kept.",
   "cancel_hint": "Changed your mind?",
+  "b_start_over": "Start over",
+  "setup_restarted": "OK, let's start setup again.",
   "sale_prompt": "Tell me what you sold — to whom, what and how much.\nExample: _Sold 40 bags cement to Ravi Traders for ₹62,000 plus GST_",
   "sale_pdf": "🧾 Here is your GST bill. Forward it to {buyer}.",
   "upgrade": "*Lekha Plus* — ₹399/month: unlimited bills, voice replies and priority help.\n_Payments are simulated in this demo._",
