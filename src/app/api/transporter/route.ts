@@ -7,6 +7,11 @@ import { audit } from "@/engine/ctx";
 
 export async function POST(req: Request) {
   const { token, vehicle, name } = (await req.json()) as { token?: string; vehicle?: string; name?: string };
+  // The landing page's demo driver link: same vehicle-number check, nothing written.
+  if (token === "demo") {
+    const v = normalizeVehicle(vehicle ?? "");
+    return v ? Response.json({ ok: true, vehicle: v, demo: true }) : Response.json({ error: "bad_vehicle" }, { status: 400 });
+  }
   const tok = await findToken("transporter", token ?? "");
   if (!tok?.refId) return Response.json({ error: "expired" }, { status: 410 });
   const v = normalizeVehicle(vehicle ?? "");

@@ -14,9 +14,9 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Pain />
+        <TryIt />
         <Month />
         <Features />
-        <TryIt />
         <Roles />
         <Stack />
         <Agents />

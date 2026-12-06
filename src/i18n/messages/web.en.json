@@ -9,10 +9,12 @@
     "pricing": "Pricing",
     "accountants": "For accountants",
     "demo": "Open demo",
+    "demo_short": "Try demo",
     "login": "Log in",
     "lang": "Language",
     "skip": "Skip to content",
-    "story": "Story mode"
+    "story": "Story mode",
+    "try": "Try it live"
   },
   "hero": {
     "title1": "Send a bill.",
@@ -112,7 +114,8 @@
     "sim": "Simulated",
     "bill": "Bill",
     "value": "Value",
-    "panel": "Truck Shield"
+    "panel": "Truck Shield",
+    "open": "Open the driver's link"
   },
   "ret": {
     "title": "Your return, ready for your OK",
@@ -153,8 +156,8 @@
     "heard": "Lekha heard"
   },
   "try": {
-    "title": "Try it now",
-    "sub": "Send a sample bill or ask a question. This is the real Lekha.",
+    "title": "Go on. Throw it a bill",
+    "sub": "The real Lekha, live on this page. Snap a bill, send a voice note, ask anything about GST.",
     "sample1": "Sample purchase bill",
     "sample2": "Sample sale bill",
     "private": "Your chat stays in this browser. Type “delete” to erase it",
@@ -192,7 +195,15 @@
     "send_rec": "Send voice note",
     "recording": "Recording",
     "erased": "Your chat and data are erased.",
-    "drop": "Drop the bill here"
+    "drop": "Drop the bill here",
+    "badge": "No sign-up · No app · Free",
+    "live": "Live · real AI",
+    "s1": "Snap it",
+    "s1d": "Photo, PDF or voice note",
+    "s2": "Lekha checks it",
+    "s2d": "Reads, rechecks, cites the law",
+    "s3": "You say OK",
+    "s3d": "Nothing goes out without you"
   },
   "agents": {
     "title": "Nine AI agents. One yes from you.",
@@ -222,7 +233,8 @@
     "ev_verifier": "2nd model",
     "notice": "Notice Triage",
     "noticed": "Drafts notice replies",
-    "ev_notice": "DRC-01C · 7 days"
+    "ev_notice": "DRC-01C · 7 days",
+    "path": "One bill, nine checks, in this order"
   },
   "where": {
     "title": "Works where you already are",
@@ -284,16 +296,23 @@
     "slip4": "Return",
     "slip4v": "Ready for your OK",
     "slip_demo": "Demo business",
-    "standee": "Scan to say hi",
+    "standee": "Scan it. Say Hi",
     "web": "Try in your browser",
-    "wa_soon": "WhatsApp · Waiting on Meta"
+    "wa_soon": "WhatsApp · Waiting on Meta",
+    "hi": "Hi"
   },
   "footer": {
     "made": "Made for Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech",
     "sim": "In this prototype the GST portal, e-way bill system and filing are simulated and clearly labelled.",
     "privacy": "Privacy",
     "mock": "Simulated GST portal",
-    "team": "Built by Arnav Singh, Chirag Lamba, Aarav Srivastava and Neerav Takkar."
+    "team": "Built by Arnav Singh, Chirag Lamba, Aarav Srivastava and Neerav Takkar.",
+    "tagline": "Your GST clerk on WhatsApp and Telegram.",
+    "c_product": "Product",
+    "c_demos": "Demos",
+    "c_built": "Built with",
+    "c_team": "Team",
+    "driver": "Driver's link (demo)"
   },
   "app": {
     "home": "Home",
@@ -648,7 +667,8 @@
     "save": "Save",
     "done": "Vehicle {vehicle} is added. You can close this page",
     "bad": "This doesn't look like a vehicle number. Example: KA01AB1234",
-    "expired": "This link has expired. Ask the owner for a new one."
+    "expired": "This link has expired. Ask the owner for a new one.",
+    "demo": "Demo link. Try any vehicle number; nothing is saved."
   },
   "join": {
     "ref_title": "{name} invited you to Lekha.ai",
@@ -892,8 +912,8 @@
     "k3_d": "In this demo, the owner's PIN is 2468."
   },
   "stack": {
-    "title": "Built on Lyzr and Sarvam",
-    "sub": "Partners do the AI. Tested code does the tax maths.",
+    "title": "What's under the hood",
+    "sub": "Partners give Lekha eyes, ears and a voice. We built the GST brain that keeps it honest.",
     "lyzr_t": "9 AI agents",
     "lyzr_d": "Router, Reader, Verifier, Intake, Credit Guard, Truck Shield, Return, GST Rules and Notice Triage. Each does one job.",
     "sarvam_t": "Hears and speaks Indian languages",
@@ -913,7 +933,14 @@
     "f5d": "Each approval is logged with who did it.",
     "f6": "Simulated portal, clearly labelled",
     "f6d": "Every simulated government result is marked.",
-    "wa_off": "Built, awaiting Meta"
+    "wa_off": "Built, awaiting Meta",
+    "partners": "Our partners",
+    "ours": "Built by us",
+    "ours_t": "The GST brain",
+    "ours_d": "Everything that decides money is our own tested code, not a guess from a model.",
+    "v_match": "match",
+    "v_wait": "waiting for signal",
+    "v_sent": "sent"
   },
   "wa_note": {
     "title": "Lekha on WhatsApp is built and ready",

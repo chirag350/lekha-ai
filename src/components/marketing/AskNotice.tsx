@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { BookOpenCheck, Check, Lock } from "lucide-react";
+import { Reveal } from "./Reveal";
+import { PinDemo } from "./PinDemo";
 import { Chip, LogoMark } from "@/components/brand";
 import { Tile, Tray } from "./Tile";
 import { VoiceWave } from "./VoiceWave";
@@ -28,17 +30,27 @@ export async function Notice({ className = "" }: { className?: string }) {
   return (
     <Tile title={t("title")} sub={t("sub")} className={className}>
       <Tray className="bg-card p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <span className="text-[0.92rem] font-medium">{t("name")}</span>
-          <Chip tone="risk">{t("days")}</Chip>
-        </div>
-        <ol className="mt-4 space-y-2.5">
-          {(["s1", "s2", "s3"] as const).map((k, i) => (
-            <li key={k} className="flex gap-2.5 text-[0.92rem] leading-snug">
-              <span className="kbd grid size-5 shrink-0 place-items-center rounded-full bg-ground-2 text-ink-2">{i + 1}</span>{t(k)}
-            </li>
-          ))}
-        </ol>
+        <Reveal>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <span className="text-[0.92rem] font-medium">{t("name")}</span>
+            <Chip tone="risk">{t("days")}</Chip>
+          </div>
+          {/* 7 of 30 days left, drawn as a bar so the deadline reads at a glance. */}
+          <div className="mt-3 flex gap-[3px]" aria-hidden="true">
+            {Array.from({ length: 30 }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 23 ? "bg-ink/15" : "bg-risk"}`} />)}
+          </div>
+          <ol className="mt-4 space-y-2.5">
+            {(["s1", "s2", "s3"] as const).map((k, i) => (
+              <li key={k} style={{ "--i": i } as React.CSSProperties} className="rv flex gap-2.5 text-[0.92rem] leading-snug">
+                <span className="relative grid size-6 shrink-0 place-items-center">
+                  <span className="kbd grid size-6 place-items-center rounded-full bg-ground-2 text-ink-2">{i + 1}</span>
+                  <span style={{ "--i": i } as React.CSSProperties} className="rv-tick absolute inset-0 grid place-items-center rounded-full bg-safe text-white"><Check className="size-3.5" strokeWidth={3} /></span>
+                </span>
+                <span className="pt-0.5">{t(k)}</span>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </Tray>
     </Tile>
   );
@@ -59,12 +71,7 @@ export async function Approve({ className = "" }: { className?: string }) {
   const t = await getTranslations();
   return (
     <Tile title={t("hero.promise3")} sub={t("agents.youd")} className={className}>
-      <Tray className="bg-card p-5">
-        <div className="flex justify-center gap-3" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => <span key={i} className="size-3.5 rounded-full bg-ink" />)}
-        </div>
-        <span className="mt-5 flex min-h-11 items-center justify-center gap-2 rounded-full bg-safe text-[0.95rem] font-medium text-white"><Check className="size-4" strokeWidth={2.5} />{t("ret.approve")}</span>
-      </Tray>
+      <PinDemo label={t("ret.approve")} done={t("app.approved")} />
       <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Lock className="size-3.5" strokeWidth={1.75} />{t("agents.pin_log")}</p>
     </Tile>
   );

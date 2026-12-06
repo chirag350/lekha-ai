@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link2 } from "lucide-react";
+import { ArrowUpRight, Link2 } from "lucide-react";
 import { SimBadge } from "@/components/brand";
 import { Tile, Tray } from "./Tile";
 
 /** An e-way bill with a live countdown. Validity follows Rule 138(10): 180 km → valid till midnight of the next day. */
-export function TruckShield({ className = "" }: { className?: string }) {
+export function TruckShield({ className = "", host }: { className?: string; host: string }) {
   const t = useTranslations("truck");
   const [left, setLeft] = useState<string>("—");
   useEffect(() => {
@@ -44,7 +44,15 @@ export function TruckShield({ className = "" }: { className?: string }) {
           <div className="amount mt-1 text-[1.75rem]" suppressHydrationWarning>{left} <span className="text-[0.95rem] font-medium text-ink-2">{t("left")}</span></div>
         </div>
       </Tray>
-      <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Link2 className="size-4" strokeWidth={1.75} />{t("link")}: <span className="mono text-blue">lekha.ai/t/…</span></p>
+      {/* The real driver page, in demo mode: real vehicle-number checks, nothing saved. */}
+      <a href="/t/demo" target="_blank" rel="noopener" className="press group mt-3 flex min-h-12 items-center gap-3 rounded-2xl bg-blue-soft px-3.5 py-2 text-blue hover:bg-[#d8e1fb]">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-blue text-white"><Link2 className="size-4" strokeWidth={2} /></span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-[0.92rem] font-semibold">{t("open")}</span>
+          <span className="mono block truncate text-[0.75rem] opacity-80">{host}/t/demo</span>
+        </span>
+        <ArrowUpRight className="size-4 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </a>
     </Tile>
   );
 }
