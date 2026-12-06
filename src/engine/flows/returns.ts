@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { portalGuide, portalGuideMessages } from "../portalguide";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { buildGstr1, buildGstr3b, gstr1PortalJson, type ReturnBill, type Reversal } from "@/gst/returns";
@@ -166,7 +167,7 @@ export async function showReturn(ctx: Ctx, period = ctx.business ? defaultPeriod
     const key = await returnPdfFile(r, biz);
     ctx.push({ type: "document", filePath: key, filename: `GSTR-3B-${period}.pdf`, mime: "application/pdf", caption: ctx.t("return_pdf_caption", { month }) });
   } catch (e) { console.error("pdf", e); }
-  if (r.status === "draft") ctx.buttons(ctx.t("m_return_d"), [{ id: `ret_ok:${r.id}`, title: ctx.t("b_approve") }]);
+  if (r.status === "draft") ctx.buttons(ctx.t("m_return_d"), [{ id: `ret_ok:${r.id}`, title: ctx.t("b_approve") }, { id: `ret_guide:${r.id}`, title: ctx.t("b_portal_guide") }]);
   if (r.simRef) ctx.say(SIM_BADGE);
   else ctx.sayKey("return_already", { status: ctx.t(`status_${r.status}`) });
   if (ctx.channel !== "web") {
@@ -236,6 +237,10 @@ export async function returnButton(ctx: Ctx, action: string, args: string[]): Pr
   if (!isOwner && !isAcc) { ctx.sayKey("ret_need_owner"); return true; }
   const month = monthName(r.period, ctx.lang);
 
+  if (action === "ret_guide") {
+    for (const m of portalGuideMessages(portalGuide(r, ctx.lang, { demo: biz.isDemo }))) ctx.say(m);
+    return true;
+  }
   if (action === "ret_stop") {
     if (!isOwner || r.status !== "approved") { ctx.sayKey("return_already", { status: ctx.t(`status_${r.status}`) }); return true; }
     await db.update(t.gstReturns).set({ status: "draft", approvedBy: null, approvedAt: null, objectionUntil: null }).where(eq(t.gstReturns.id, r.id));

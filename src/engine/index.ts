@@ -254,7 +254,7 @@ async function button(ctx: Ctx, action: string, args: string[], flush: () => Pro
     case "voice": return acc.setVoice(ctx, args[0] as "mirror" | "always" | "never");
     case "del": return args[0] === "yes" ? acc.deleteEverything(ctx) : ctx.sayKey("cancelled");
     case "upg": await acc.upgrade(ctx.business!.id, ctx.user.id); return ctx.sayKey("upgraded");
-    case "ret_ok": case "ret_stop": await returnButton(ctx, action, args); return;
+    case "ret_ok": case "ret_stop": case "ret_guide": await returnButton(ctx, action, args); return;
     case "km": case "eway_make": case "eway_later": case "eway_ext": case "eway_done": await ewayButton(ctx, action, args); return;
     case "dec": case "remind": case "rem_ok": case "filed": case "cnrev": case "paid": case "ppaid": case "blk_keep": case "blk_claim":
       await creditButton(ctx, action, args); return;

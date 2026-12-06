@@ -11,6 +11,7 @@ import { classifyBlocked, blockedCredit } from "@/gst/blocked";
 import { noticeClock, reconcileNotice, creditGap, outwardGap } from "@/gst/notices";
 import { preflight, salesFixRoute, rcmCandidates } from "@/gst/preflight";
 import { formatINR, toPaise } from "@/gst/money";
+import { portalBoxes, portalAmount } from "@/gst/portalguide";
 
 describe("GSTIN", () => {
   it("accepts a known valid GSTIN", () => {
@@ -384,6 +385,23 @@ describe("returns: credit notes, blocked credit, reverse charge, reversals", () 
     expect(g1.cdnr).toMatchObject([{ billId: "cn", note: "C", taxable: 1000_00 }]);
     expect(gstr1Heads(g1)).toEqual({ igst: 0, cgst: 810_00, sgst: 810_00, cess: 0 });
     expect(gstr1PortalJson(ME, "2026-11", g1).cdnr[0].nt[0]).toMatchObject({ ntty: "C", val: 1180 });
+  });
+  it("portal guide: 4A is gross credit, 4B takes back blocked and reversed, so 4A − 4B = net credit", () => {
+    const gta = buy("gta", { reverseCharge: true, cgstPaise: 125_00, sgstPaise: 125_00, taxablePaise: 5000_00 });
+    const r = buildGstr3b([sale("s1"), buy("p1", { blockedCreditPaise: 300_00 }), gta],
+      { reversals: [{ billId: "old", heads: { igst: 0, cgst: 50_00, sgst: 50_00, cess: 0 } }] });
+    const b = Object.fromEntries(portalBoxes(r).map((x) => [x.box, x]));
+    expect(Object.keys(b)).toEqual(["3.1(a)", "3.1(d)", "4A(3)", "4A(5)", "4B(1)", "4B(2)"]);
+    expect(b["3.1(a)"]).toMatchObject({ taxable: 10000_00, cgst: 900_00, sgst: 900_00 });
+    expect(b["3.1(d)"]).toMatchObject({ taxable: 5000_00, cgst: 125_00 });
+    expect(b["4A(3)"]).toMatchObject({ cgst: 125_00, sgst: 125_00 });
+    expect(b["4A(5)"]).toMatchObject({ cgst: 450_00, sgst: 450_00 });
+    expect(b["4B(1)"].cgst + b["4B(1)"].sgst).toBe(300_00);
+    const net = (k: "cgst" | "sgst") => b["4A(3)"][k] + b["4A(5)"][k] - b["4B(1)"][k] - b["4B(2)"][k];
+    expect(net("cgst")).toBe(r.netCredit.cgst);
+    expect(net("sgst")).toBe(r.netCredit.sgst);
+    expect(portalBoxes(buildGstr3b([sale("s1")])).map((x) => x.box)).toEqual(["3.1(a)", "4A(5)"]);
+    expect(portalAmount(123456_78)).toBe("123456.78");
   });
 });
 

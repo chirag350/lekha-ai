@@ -15,6 +15,8 @@ import { RcmButtons, Gstr1Box, FrequencyToggle } from "./ReturnActions";
 import { quarterEnd, quarterLabel, type DueDate } from "@/gst/qrmp";
 import { dmy } from "./BillList";
 import { ApproveBox } from "./ApproveBox";
+import { PortalGuide } from "./PortalGuide";
+import { portalGuide } from "@/engine/portalguide";
 
 /** True for a few seconds after filing or approval, so the status stamp lands once. */
 type Data = { gstr3b: ReturnType<typeof buildGstr3b>; dueDate: string; preflight?: PreflightIssue[]; locked?: boolean; gstr1a?: { billId: string; at: string }[];
@@ -117,6 +119,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
               <span className="font-medium">{t("r_cash")}</span><span className="amount text-[2rem]">{R(g.cashTotal)}</span>
             </div>
           </Panel>
+          {r.status !== "filed" && <PortalGuide guide={portalGuide(r, lang, { demo: business.isDemo })} />}
         </div>
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <Panel>
