@@ -1,5 +1,5 @@
 # Lekha.ai — your GST clerk on WhatsApp
-
+   
 **Send any bill. The AI clerk does the paperwork.** Lekha reads a small business's bills (photo, PDF or voice note), protects its tax credit, gets e-way bills ready and drafts the monthly GST return (GSTR-1 + GSTR-3B) for a person to approve. English, हिन्दी and ಕನ್ನಡ. WhatsApp-first: everything works from WhatsApp alone; Telegram and the web app share the same account and data.
 
 Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
