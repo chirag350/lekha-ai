@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "sonner";
 import { MotionProvider } from "@/components/MotionProvider";
+import { PwaClient } from "@/components/PwaClient";
 import "./globals.css";
 
 // Geist for Latin and numerals; Noto Sans for Devanagari and Kannada (the same scripts the PDFs use); Geist Mono for IDs.
@@ -17,11 +18,15 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("title"), description: t("description"),
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
-    openGraph: { title: t("title"), description: t("description"), type: "website" },
+    applicationName: "Lekha.ai",
+    openGraph: { title: t("title"), description: t("description"), type: "website", siteName: "Lekha.ai", locale: "en_IN" },
+    twitter: { card: "summary_large_image", title: t("title"), description: t("description") },
+    appleWebApp: { capable: true, title: "Lekha", statusBarStyle: "default" },
+    formatDetection: { telephone: false },
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f7f6f2", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#111512", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -32,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <NextIntlClientProvider><MotionProvider>{children}</MotionProvider></NextIntlClientProvider>
+        <PwaClient />
         <Toaster position="top-center" toastOptions={{ className: "lk-toast" }} />
       </body>
     </html>

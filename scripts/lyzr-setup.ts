@@ -4,22 +4,24 @@
  * Safe to re-run after changing prompts or LYZR_MODEL. Run: pnpm lyzr:setup
  */
 import { config } from "dotenv";
-config({ path: ".env.local" });
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+// Agent IDs live in .env.local, or in .env when that is the only env file.
+const ENV_FILE = existsSync(".env.local") || !existsSync(".env") ? ".env.local" : ".env";
+config({ path: ENV_FILE });
 
 async function main() {
   const { agents } = await import("@/agents/defs");
   const key = process.env.LYZR_API_KEY;
-  if (!key) throw new Error("Set LYZR_API_KEY in .env.local first");
+  if (!key) throw new Error(`Set LYZR_API_KEY in ${ENV_FILE} first`);
   const base = process.env.LYZR_BASE_URL ?? "https://agent-prod.studio.lyzr.ai";
-  let envFile = readFileSync(".env.local", "utf8");
+  let envFile = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") : "";
 
   for (const [name, def] of Object.entries(agents)) {
     const body = {
       name: def.name,
       description: def.role,
       agent_role: def.role,
-      agent_goal: "Help Indian small businesses with GST paperwork accurately, in simple words, never inventing facts.",
+      agent_goal: "Help Indian small businesses with GST and their other compliance accurately, in simple words, never inventing facts.",
       agent_instructions: def.instructions,
       provider_id: process.env.LYZR_PROVIDER_ID ?? "openai",
       model: process.env.LYZR_MODEL ?? "openai/gpt-6-luna",
@@ -49,7 +51,7 @@ async function main() {
     envFile = new RegExp(`^${def.env}=.*$`, "m").test(envFile) ? envFile.replace(new RegExp(`^${def.env}=.*$`, "m"), line) : `${envFile}\n${line}`;
     console.log(`✓ ${def.name}: ${agent_id}`);
   }
-  writeFileSync(".env.local", envFile);
-  console.log("Agent IDs saved to .env.local");
+  writeFileSync(ENV_FILE, envFile);
+  console.log(`Agent IDs saved to ${ENV_FILE}`);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

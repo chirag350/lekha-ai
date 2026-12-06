@@ -374,5 +374,21 @@
   "pg_box_4a3": "4A(3) Credit on reverse charge",
   "pg_box_4a5": "4A(5) All other credit",
   "pg_box_4b1": "4B(1) Blocked credit, s.17(5)",
-  "pg_box_4b2": "4B(2) Other credit taken back"
+  "pg_box_4b2": "4B(2) Other credit taken back",
+  "cmp_overdue": "overdue since {date}",
+  "cmp_due_on": "due {date}",
+  "cmp_reminder": "📅 Coming up for {business}:",
+  "cmp_open": "Open compliance",
+  "mail_new": "📩 New mail: {title}",
+  "mail_open": "Open the mail",
+  "mail_open_inbox": "Open inbox",
+  "cmp_setup_needed": "Lekha can track every compliance date for you — GST, income tax, TDS, PF, ESI, FSSAI and licences. Answer six quick questions on the website to make your list.",
+  "cmp_chat_title": "📅 Due in the next 30 days:",
+  "cmp_chat_none": "✅ Nothing due in the next 30 days.",
+  "inbox_chat": "📩 Forward any mail from GST, Income Tax, EPFO, ESIC, FSSAI or your municipality to:\n{address}\nLekha reads it and puts the dates on your list.",
+  "inbox_latest": "Latest:",
+  "m_compliance": "Compliance dates",
+  "m_compliance_d": "What to file, pay or renew",
+  "m_inbox": "Compliance inbox",
+  "m_inbox_d": "Forward tax mail to Lekha"
 }

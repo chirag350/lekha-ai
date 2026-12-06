@@ -13,7 +13,9 @@ Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
 | Truck Shield | all | Sales > ₹50,000 → e-way bill draft, driver adds the vehicle number on a one-field link, Rule 138(10) validity, expiry alert. Generation is **simulated** and labelled. |
 | Monthly return | all | GSTR-3B + GSTR-1 built by tested code (s.49 / Rule 88A set-off), every number links to its bills, PDF + portal-format GSTR-1 JSON, approve with a 4-digit PIN. Filing is **simulated**. |
 | Make a sale bill | all | "Sold 40 bags cement to Ravi for ₹62,000 plus GST" (typed or spoken) → GST tax invoice PDF. |
-| Ask GST questions | all | Lyzr **GST Rules** agent answers only from a dated, sourced rule library (26 rules), or says "not sure". |
+| Ask GST questions | all | Lyzr **GST Rules** agent answers only from a dated, sourced rule library (44 rules: GST plus income tax, TDS, PF/ESI, labour codes, professional tax, FSSAI, company law, MSME, IEC), or says "not sure". |
+| **Compliance** | web + WhatsApp/Telegram | Six questions → the business's own list of what to file, pay and renew beyond GST (income tax, TDS, PF, ESI, Karnataka PT, FSSAI D1, ROC/LLP, IEC, licences), each with its legal source and penalty. Reminders a week before, the day before and when overdue. Returns filed in Lekha close their tasks. Details: `docs/compliance.md`. |
+| **Compliance inbox** | `hi@lekhaai.xyz` | Owners forward (or auto-forward) tax mail. The Lyzr **Inbox** agent says what it is, what to do and by when, adds the date to the list, closes a task when a mail proves it was done, and records licences. Non-compliance mail is deleted after reading; OTPs are never kept. |
 | Notice help | all + CA console | DRC-01B / DRC-01C / ASMT-10 → **Notice Triage** agent: 7-day (or 30-day) countdown, Rule 59(6) warning, lawful explanations found in the books vs DRC-03 amount, Part B / ASMT-11 draft the accountant signs. Other notices: what it is, 3 steps, deadline, with sources. |
 | Voice | WhatsApp, Telegram, web | Sarvam speech-to-text (saaras:v4) in, Bulbul voice replies out. |
 | Accountants | WhatsApp + console | Client list, bulk approve (owner gets 24 h to stop), referral link + QR, **commission ledger**: ₹200 on a referred business's first approved return + 20% of its Plus plan for 12 months. Payouts simulated. |
@@ -59,6 +61,7 @@ For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http:/
 4. **Return** → approve with demo PIN `1234` → simulated reference. **Trucks** → copy the driver's link, open it on a phone.
 5. `/demo?as=accountant` → clients, approve, **Earnings** (commission ledger).
 6. `/mock-portal` shows everything the government side did, all marked SIMULATED.
+7. **Compliance** (second tab): Manjunath Hardware's dated list beyond GST, a TDS deadline that came from a forwarded TRACES mail, ESI closed by an ESIC mail, the Shops registration renewal. **Inbox** shows the mails as Lekha read them (one skipped promo mail keeps only its subject).
 
 ## The 6-mistake gauntlet (live pitch)
 Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Precision Works* (a Peenya machine shop, 20 bills) and prints `6/6 planted mistakes caught`. Dates are relative to the moment you run it.

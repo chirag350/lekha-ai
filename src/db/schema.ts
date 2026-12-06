@@ -5,6 +5,7 @@ import {
 import type { ImsStatus } from "../gst/ims";
 import type { BlockedHit } from "../gst/blocked";
 import type { NoticeType, Explanation } from "../gst/notices";
+import type { Profile, LicenceKind } from "../compliance/profile";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -52,6 +53,10 @@ export const businesses = pgTable("businesses", {
   assistedPinHash: text("assisted_pin_hash"),
   assistedConsentAt: timestamp("assisted_consent_at", { withTimezone: true }),
   referredBy: uuid("referred_by").references(() => users.id, { onDelete: "set null" }),
+  /** Compliance: the owner's answers (what kind of business, staff, food, TDS…). null = not set up yet. */
+  complianceProfile: jsonb("compliance_profile").$type<Profile>(),
+  /** Compliance inbox: the code in hi+CODE@lekhaai.xyz, so forwarded mail finds this business. */
+  inboxCode: text("inbox_code").unique(),
   createdAt: createdAt(),
 });
 
@@ -415,3 +420,85 @@ export const evalRuns = pgTable("eval_runs", {
   cases: jsonb("cases").$type<Record<string, unknown>[]>().notNull().default([]),
   createdAt: createdAt(),
 }, (t) => [index("eval_runs_suite").on(t.suite, t.createdAt)]);
+
+// ── Compliance ──────────────────────────────────────────────────────────────
+
+/** Email addresses a business forwards mail from. Forwarded mail is matched to the business by these. */
+export const businessEmails = pgTable("business_emails", {
+  email: text("email").primaryKey(),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+}, (t) => [index("business_emails_biz").on(t.businessId)]);
+
+export type TaskStatus = "open" | "done" | "not_needed";
+/**
+ * One thing a business must file, pay or renew, with its due date. Built from the compliance library
+ * (src/compliance/library.ts) for the business's profile, from a licence's expiry, or from a mail that set a deadline
+ * (code "MAIL", with its own title).
+ */
+export const complianceTasks = pgTable("compliance_tasks", {
+  id: id(),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  code: text("code").notNull(),
+  /** Which period it is for: "2026-11", "Q:2026-12", "FY:2026", "H:2026-09", "LIC:<licence id>", "MAIL:<mail id>". */
+  periodKey: text("period_key").notNull(),
+  dueDate: date("due_date").notNull(),
+  /** Only for tasks that are not in the library (from a mail). */
+  title: text("title"),
+  status: text("status").$type<TaskStatus>().notNull().default("open"),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+  doneBy: uuid("done_by").references(() => users.id, { onDelete: "set null" }),
+  /** How we know it is done: a person said so, a mail proved it, or the return was filed in Lekha. */
+  doneVia: text("done_via").$type<"person" | "mail" | "lekha">(),
+  emailId: uuid("email_id"),
+  /** Last reminder sent ("d7", "d1", "overdue"), so each goes once. */
+  alertStage: text("alert_stage"),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("tasks_once").on(t.businessId, t.code, t.periodKey), index("tasks_due").on(t.businessId, t.status, t.dueDate)]);
+
+export const licences = pgTable("licences", {
+  id: id(),
+  businessId: uuid("business_id").notNull().references(() => businesses.id, { onDelete: "cascade" }),
+  kind: text("kind").$type<LicenceKind>().notNull(),
+  number: text("number"),
+  validUntil: date("valid_until"),
+  source: text("source").$type<"person" | "mail" | "demo">().notNull().default("person"),
+  emailId: uuid("email_id"),
+  createdAt: createdAt(),
+}, (t) => [index("licences_biz").on(t.businessId)]);
+
+export type MailStatus = "new" | "done" | "skipped" | "unmatched" | "failed";
+export type MailSummary = {
+  title: string; what: string; steps: string[]; lang: Lang;
+  category: string; kind: string; urgency: "act_now" | "soon" | "info";
+  supplierBill?: boolean;
+};
+export type MailAttachment = { name: string; mime: string; size: number; path?: string | null };
+/**
+ * Mail forwarded to the compliance inbox (hi@lekhaai.xyz). Mail that is not about compliance keeps only its sender
+ * and subject; its body and attachments are never stored. Mail that matches no business is never read by the AI.
+ */
+export const inboundEmails = pgTable("inbound_emails", {
+  id: id(),
+  businessId: uuid("business_id").references(() => businesses.id, { onDelete: "cascade" }),
+  messageId: text("message_id").notNull().unique(),
+  fromAddr: text("from_addr"),
+  fromName: text("from_name"),
+  subject: text("subject"),
+  receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
+  routedBy: text("routed_by").$type<"code" | "email" | "manual" | "demo">(),
+  status: text("status").$type<MailStatus>().notNull().default("new"),
+  relevant: boolean("relevant"),
+  summary: jsonb("summary").$type<MailSummary>(),
+  dueDate: date("due_date"),
+  amountPaise: bigint("amount_paise", { mode: "number" }),
+  refNo: text("ref_no"),
+  /** Kept only while waiting to be read, and afterwards only for mail about compliance. */
+  bodyText: text("body_text"),
+  attachments: jsonb("attachments").$type<MailAttachment[]>().notNull().default([]),
+  taskId: uuid("task_id"),
+  attempts: integer("attempts").notNull().default(0),
+  error: text("error"),
+  processedAt: timestamp("processed_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("mail_biz").on(t.businessId, t.receivedAt), index("mail_status").on(t.status)]);

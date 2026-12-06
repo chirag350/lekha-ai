@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, Users, Wallet, FileWarning, MessageCircleQuestion, Gauge } from "lucide-react";
+import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, Users, Wallet, FileWarning, MessageCircleQuestion, Gauge, CalendarCheck } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 
 export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "side" | "bottom" }) {
@@ -11,6 +11,7 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
   const items = kind === "owner"
     ? [
         { href: "/app", label: t("app.home"), Icon: Home },
+        { href: "/app/compliance", label: t("app.compliance"), Icon: CalendarCheck },
         { href: "/app/bills", label: t("app.bills"), Icon: Receipt },
         { href: "/app/credit", label: t("app.credit"), Icon: ShieldCheck },
         { href: "/app/trucks", label: t("app.trucks"), Icon: Truck },
@@ -37,8 +38,8 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
       </nav>
     );
 
-  // Phones: four places plus Ask Lekha in the middle. Trucks is one tap away from Home.
-  const bottom = kind === "owner" ? [items[0], items[1], null, items[2], items[4]] : items;
+  // Phones: four places plus Ask Lekha in the middle. Tax credit and Trucks are one tap away from Home.
+  const bottom = kind === "owner" ? [items[0], items[1], null, items[2], items[5]] : items;
   return (
     <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       {bottom.map((it) => it === null ? (

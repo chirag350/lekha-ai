@@ -25,6 +25,7 @@ import { answerQuestion } from "./flows/ask";
 import { handleG2bFile } from "./flows/g2b";
 import { saleFromText } from "./flows/sale";
 import * as acc from "./flows/account";
+import { showCompliance, showInbox } from "./flows/compliance";
 
 /** Entry point for every message from every channel. */
 export async function handleInbound(inb: Inbound) {
@@ -175,6 +176,8 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   if (KEYWORDS.return.test(text)) return menuItem(ctx, "return", flush);
   if (KEYWORDS.credit.test(text)) return menuItem(ctx, "credit", flush);
   if (KEYWORDS.trucks.test(text)) return menuItem(ctx, "trucks", flush);
+  if (KEYWORDS.compliance.test(text)) return menuItem(ctx, "compliance", flush);
+  if (KEYWORDS.inbox.test(text)) return menuItem(ctx, "inbox", flush);
   if (KEYWORDS.language.test(text)) return acc.pickLang(ctx);
   if (KEYWORDS.refer.test(text)) return acc.refer(ctx);
   if (KEYWORDS.earnings.test(text)) return acc.earnings(ctx);
@@ -194,7 +197,7 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
     case "greeting": case "menu": case "help": return showMenu(ctx);
     case "thanks": return ctx.sayKey("thanks");
     case "send_bill": return ctx.sayKey("send_bill_help");
-    case "credit": case "trucks": case "return": case "notice": case "refer": case "earnings": case "clients": case "upgrade":
+    case "credit": case "trucks": case "return": case "notice": case "refer": case "earnings": case "clients": case "upgrade": case "compliance": case "inbox":
       return menuItem(ctx, intent, flush);
     case "language": return acc.pickLang(ctx);
     case "voice_setting": return acc.voicePick(ctx);
@@ -217,7 +220,7 @@ async function findBills(ctx: Ctx, query: string) {
 
 async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
   const owner = ctx.user.role === "owner";
-  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "accountant", "gstin", "upgrade", "filing"];
+  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "accountant", "gstin", "upgrade", "filing", "compliance", "inbox"];
   if (needBiz.includes(item) && (!owner || !ctx.business)) { ctx.sayKey("only_owner"); return; }
   switch (item) {
     case "bill": return ctx.sayKey("send_bill_help");
@@ -229,6 +232,8 @@ async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
     case "notice": await ctx.setState({ step: "notice_wait" }); return ctx.sayKey("notice_prompt");
     case "2b": await ctx.setState({ step: "g2b_wait" }); return ctx.sayKey("g2b_prompt");
     case "web": return acc.webLink(ctx, owner ? "/app" : "/ca");
+    case "compliance": return showCompliance(ctx);
+    case "inbox": return showInbox(ctx);
     case "more": return showMenu(ctx, true);
     case "lang": return acc.pickLang(ctx);
     case "gstin": await ctx.setState({ step: "set_gstin" }); return ctx.sayKey("ask_gstin");

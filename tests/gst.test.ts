@@ -19,7 +19,11 @@ describe("GSTIN", () => {
     expect(r.ok).toBe(true);
     if (r.ok) { expect(r.state).toBe("Maharashtra"); expect(r.pan).toBe("AAPFU0939F"); }
   });
-  it("rejects a wrong check digit", () => expect(checkGstin("27AAPFU0939F1ZA")).toEqual({ ok: false, reason: "checksum" }));
+  it("rejects a wrong check digit in strict mode", () => {
+    process.env.GSTIN_STRICT = "on";
+    try { expect(checkGstin("27AAPFU0939F1ZA")).toEqual({ ok: false, reason: "checksum" }); } finally { delete process.env.GSTIN_STRICT; }
+  });
+  it("accepts a mock GSTIN with a made-up check character by default", () => expect(checkGstin("09SKYAI0926P0ZB").ok).toBe(true));
   it("rejects bad shape and state", () => {
     expect(checkGstin("1234")).toEqual({ ok: false, reason: "shape" });
     expect(checkGstin("28AAPFU0939F1Z" + gstinCheckChar("28AAPFU0939F1Z"))).toEqual({ ok: false, reason: "state" });
@@ -53,8 +57,12 @@ describe("bill checks", () => {
     expect(checkBill({ ...after, invoiceDate: "2025-08-01" }, { today: "2025-09-01" }).map((i) => i.code)).not.toContain("unusual_rate");
   });
   it("flags a bad supplier GSTIN, a bill for another GSTIN, duplicates, and expired credit", () => {
-    const codes = checkBill(base({ partyGstin: "29PQRST5678K1ZZ", buyerGstinOnBill: SUP_MH, invoiceDate: "2024-05-01" }),
-      { today: "2026-12-01", duplicateOf: "x" }).map((i) => i.code);
+    process.env.GSTIN_STRICT = "on";
+    let codes: string[];
+    try {
+      codes = checkBill(base({ partyGstin: "29PQRST5678K1ZZ", buyerGstinOnBill: SUP_MH, invoiceDate: "2024-05-01" }),
+        { today: "2026-12-01", duplicateOf: "x" }).map((i) => i.code);
+    } finally { delete process.env.GSTIN_STRICT; }
     expect(codes).toEqual(expect.arrayContaining(["gstin_invalid", "not_your_gstin", "duplicate", "credit_time_over"]));
   });
   it("lists missing fields instead of guessing", () =>

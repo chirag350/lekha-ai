@@ -10,6 +10,7 @@ import { creditTotals } from "@/engine/flows/credit";
 import { defaultPeriod, buildReturn } from "@/engine/flows/returns";
 import { Panel, PageTitle, Stat } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
+import { overdueByBusiness } from "@/compliance/tasks";
 import { ApproveBox } from "@/components/app/ApproveBox";
 
 export default async function Clients() {
@@ -26,6 +27,8 @@ export default async function Clients() {
     const g = (r?.data as { gstr3b?: { outward: { taxable: number }; cashTotal: number } } | undefined)?.gstr3b;
     return { b, r, risk: c.risk, sales: g?.outward.taxable ?? 0, cash: g?.cashTotal ?? 0 };
   }));
+  const late = await overdueByBusiness(rows.map((x) => x.b.id));
+  const tc = await getTranslations("cmp");
   rows.sort((x, y) => (x.r?.status === "draft" ? 0 : 1) - (y.r?.status === "draft" ? 0 : 1) || y.risk - x.risk);
   const R = (p: number) => formatINR(p, lang);
   const waiting = rows.filter((x) => x.r?.status === "draft").length;
@@ -47,7 +50,11 @@ export default async function Clients() {
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ground font-semibold" aria-hidden="true">{b.name.replace(/^Demo: /, "").slice(0, 1)}</span>
                   <div className="min-w-0">
                     <Link href={`/ca/client/${b.id}/${period}`} className="block truncate text-[1.08rem] font-semibold hover:underline">{b.name.replace(/^Demo: /, "")}</Link>
-                    <div className="mono truncate text-[0.8rem] text-ink-3">{b.gstin ?? "—"}</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="mono truncate text-[0.8rem] text-ink-3">{b.gstin ?? "—"}</span>
+                      {(late.get(b.id) ?? 0) > 0 && <Chip tone="risk">{tc("ca_overdue", { count: late.get(b.id)! })}</Chip>}
+                      {!b.complianceProfile && <span className="text-[0.78rem] text-ink-3">{tc("ca_no_profile")}</span>}
+                    </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-3 xl:contents">

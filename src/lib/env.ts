@@ -46,8 +46,21 @@ const schema = z.object({
   LYZR_AGENT_NOTICE: opt,
   /** Reads bill/notice photos (PDFs go to the LLM directly). */
   LYZR_AGENT_READER: opt,
+  /** Reads mail forwarded to the compliance inbox. */
+  LYZR_AGENT_INBOX: opt,
   /** Second pass that cross-checks the Reader's key fields against the photo. */
   LYZR_AGENT_VERIFIER: opt,
+  /** Compliance inbox: the address businesses forward mail to, and the IMAP mailbox behind it. */
+  INBOX_ADDRESS: z.string().default("hi@lekhaai.xyz"),
+  INBOX_IMAP_HOST: opt,
+  INBOX_IMAP_PORT: z.coerce.number().default(993),
+  /** "off" for plain IMAP with STARTTLS (port 143). TLS by default. */
+  INBOX_IMAP_TLS: opt,
+  INBOX_IMAP_USER: opt,
+  INBOX_IMAP_PASSWORD: opt,
+  INBOX_IMAP_MAILBOX: z.string().default("INBOX"),
+  /** "on" when the mail provider delivers hi+CODE@ to hi@ (plus addressing): each business then gets its own address. */
+  INBOX_PLUS_ADDRESSING: opt,
   SARVAM_API_KEY: opt,
   SARVAM_STT_MODEL: z.string().default("saaras:v4"),
   SARVAM_TTS_MODEL: z.string().default("bulbul:v4-flash"),

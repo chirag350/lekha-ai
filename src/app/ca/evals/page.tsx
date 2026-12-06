@@ -7,7 +7,7 @@ import { dateTime } from "@/engine/i18n";
 import { Panel, PageTitle } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
 
-const ORDER = ["gauntlet", "bills.read", "bills.key", "rules.answers", "rules.retrieval", "notices.drafts", "notices.math"];
+const ORDER = ["gauntlet", "bills.read", "bills.key", "rules.answers", "rules.retrieval", "rules.compliance", "notices.drafts", "notices.math"];
 type Summary = { title: string; metrics: Record<string, string | number>; targets: Record<string, string>; reason: string | null };
 type Case = { id: string; ok: boolean; detail: string; ms?: number };
 

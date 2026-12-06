@@ -7,7 +7,7 @@
  * Results: evals/results/latest.json and /ca/evals.
  */
 import { config } from "dotenv";
-config({ path: ".env.local" });
+config({ path: [".env.local", ".env"], quiet: true });
 
 async function main() {
   const args = process.argv.slice(2);
@@ -19,6 +19,7 @@ async function main() {
     ["gauntlet", () => s.gauntletSuite({ fresh: !!flag("fresh-gauntlet") }), false],
     ["notices.math", () => s.noticeMathSuite(), false],
     ["rules.retrieval", () => s.ruleRetrievalSuite(), false],
+    ["rules.compliance", () => s.complianceRetrievalSuite(), false],
     ["bills.key", () => s.billKeySuite(), false],
     ["bills.read", () => s.billReadSuite(limit), true],
     ["rules.answers", () => s.ruleAnswerSuite(), true],

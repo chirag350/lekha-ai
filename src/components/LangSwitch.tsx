@@ -31,7 +31,7 @@ export function LangSwitch({ tone = "light" }: { tone?: "light" | "band" }) {
         return (
           <button key={l.id} role="radio" aria-checked={on} aria-label={l.full} lang={l.id}
             onClick={() => start(async () => { setShown(l.id); await setLanguage(l.id); router.refresh(); })}
-            className={`relative min-h-9 min-w-11 rounded-full px-3 text-sm font-medium transition-colors duration-150 ${
+            className={`relative min-h-9 min-w-10 rounded-full px-2.5 text-sm min-[360px]:min-w-11 min-[360px]:px-3 font-medium transition-colors duration-150 ${
               on ? (tone === "band" ? "text-band" : "text-band-ink") : (tone === "band" ? "text-band-ink/80 hover:text-band-ink" : "text-ink-2 hover:text-ink")}`}>
             {on && (
               <motion.span layoutId={pillId} aria-hidden="true"

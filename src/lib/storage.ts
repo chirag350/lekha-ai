@@ -43,3 +43,12 @@ function safe(key: string) {
   if (norm.startsWith("..") || path.isAbsolute(norm)) throw new Error("bad key");
   return norm;
 }
+
+/**
+ * For demo data only: a failed upload (for example a storage key that was rotated) must not stop a demo reset halfway,
+ * which would leave the demo businesses half deleted. The bill keeps its data; only its file is missing.
+ */
+export async function putDemoFile(key: string, bytes: Buffer, mime: string): Promise<boolean> {
+  try { await putFile(key, bytes, mime); return true; }
+  catch (e) { console.warn(`Demo file not stored (${key}): ${String((e as Error)?.message ?? e).slice(0, 120)}`); return false; }
+}

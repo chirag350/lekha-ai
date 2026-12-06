@@ -16,7 +16,7 @@ import { baseDocCheck, expiryStage } from "@/gst/eway";
 import { section129 } from "@/gst/penalty";
 import { noticeClock } from "@/gst/notices";
 import { saleInvoicePdf } from "@/lib/pdf";
-import { putFile, deletePrefix } from "@/lib/storage";
+import { putDemoFile, deletePrefix } from "@/lib/storage";
 import { embedBill } from "@/lib/billsearch";
 import { portal, setPortalFailures } from "@/portal";
 import { Ctx } from "@/engine/ctx";
@@ -27,6 +27,7 @@ import { ewayCheck } from "@/engine/flows/eway";
 import { buildReturn, fileReturn, defaultPeriod } from "@/engine/flows/returns";
 import { triageNotice } from "@/engine/flows/notices";
 import { DEMO_PIN, seedDemo } from "./demo-seed";
+import { seedComplianceDemo } from "./compliance-seed";
 import { GAUNTLET_NAME, JANAI_OPERATOR_NAME, JANAI_DEMO_PIN } from "./demo-names";
 import { hashPin } from "@/lib/pin";
 
@@ -165,7 +166,7 @@ export async function seedGauntlet() {
       invoiceDate: s.date.split("-").reverse().join("-"), placeOfSupply: pos, items: [item], taxable, cgst, sgst, igst, total, sample: true, faded: s.faded,
       title: s.docType === "DELIVERY_CHALLAN" ? "DELIVERY CHALLAN" : undefined });
     const fp = `bills/${biz.id}/${b.id}.pdf`;
-    await putFile(fp, pdf, "application/pdf");
+    await putDemoFile(fp, pdf, "application/pdf");
     await db.update(t.bills).set({ filePath: fp, fileMime: "application/pdf" }).where(eq(t.bills.id, b.id));
     if (s.kind === "purchase" && s.party.gstin) {
       await db.insert(t.parties).values({ businessId: biz.id, gstin: s.party.gstin, name: s.party.name, stateCode: s.party.gstin.slice(0, 2), source: "demo" }).onConflictDoNothing();
@@ -250,6 +251,7 @@ export async function seedGauntlet() {
 
   // The owner sees this whole conversation in the Ask Lekha drawer.
   await deliver(owner, "web", ctx.out);
+  await seedComplianceDemo(biz.id, "machine_shop");
   return { ownerId: owner.id, businessId: biz.id, accountantId: accountant!.id, period, history };
 }
 

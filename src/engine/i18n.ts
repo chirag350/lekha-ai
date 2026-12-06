@@ -40,6 +40,8 @@ export const KEYWORDS: Record<string, RegExp> = {
   return: /^(return|gstr|रिटर्न|ರಿಟರ್ನ್)$/i,
   credit: /^(credit|itc|क्रेडिट|ಕ್ರೆಡಿಟ್)$/i,
   trucks: /^(eway|e-way|truck|trucks|ई-वे|ಇ-ವೇ)$/i,
+  compliance: /^(compliance|due|dues|deadlines|calendar|अनुपालन|कंप्लायंस|ಅನುಸರಣೆ|ಕಂಪ್ಲೈಯನ್ಸ್)$/i,
+  inbox: /^(inbox|mail|email|मेल|ईमेल|ಮೇಲ್|ಇಮೇಲ್)$/i,
   language: /^(language|lang|भाषा|ಭಾಷೆ)$/i,
   refer: /^(refer|invite)$/i,
   earnings: /^(earnings|commission)$/i,

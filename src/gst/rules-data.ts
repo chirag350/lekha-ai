@@ -170,4 +170,65 @@ export const RULES: RuleSeed[] = [
     body: "A business with turnover up to ₹5 crore can choose QRMP: GSTR-1 and GSTR-3B are filed every quarter instead of every month. In the first two months of a quarter, tax is paid by challan PMT-06 by the 25th of the next month, and B2B sales can optionally be reported in IFF by the 13th so buyers get credit sooner. After the quarter, GSTR-1 is due by the 13th and GSTR-3B by the 22nd or 24th of the next month depending on the State (22nd for Karnataka, Maharashtra, Tamil Nadu and others; 24th for Delhi, Uttar Pradesh and others). For IMS, GSTR-2B for a quarterly filer is made after the quarter.",
     sourceName: "Notification 84/2020-CT (eligibility), 85/2020-CT (QRMP, PMT-06, IFF), 82/2020-CT (GSTR-3B due 22nd/24th); CGST Rules 59, 61, 61A", sourceUrl: TIC, effectiveFrom: "2021-01-01",
   },
+  // ── Beyond GST: the business compliance library (src/compliance/library.ts has the dates). Checked 6 Dec 2026. ──
+  {
+    code: "IT-ADVANCE-TAX", title: "Advance income tax: when and how much",
+    body: "A business whose income tax for the year will be ₹10,000 or more pays it in advance during the year: at least 15% by 15 June, 45% by 15 September, 75% by 15 December and 100% by 15 March. A business on presumptive taxation (section 44AD / 44ADA of the 1961 Act, carried into the Income-tax Act 2025) may pay the whole amount by 15 March. Paying less than due on an instalment date costs interest of 1% a month on the shortfall.",
+    sourceName: "Income-tax Act 2025 (in force from 1 April 2026), advance tax provisions (earlier sections 208, 211, 234B and 234C of the 1961 Act)", sourceUrl: "https://www.incometaxindia.gov.in/", effectiveFrom: "2026-04-01",
+  },
+  {
+    code: "IT-ITR-DUE", title: "Income tax return due dates for a business",
+    body: "A business or professional whose accounts do not need a tax audit files the income tax return by 31 August (from assessment year 2026-27, under the Finance Act 2026; earlier it was 31 July). Businesses that need a tax audit, and companies, file by 31 October, and the tax audit report is due by 30 September. A tax audit is needed when sales are above ₹1 crore, or above ₹10 crore if cash receipts and payments are each 5% or less. Filing late costs a fee of up to ₹5,000 (₹1,000 if total income is up to ₹5 lakh) plus 1% a month interest on unpaid tax, and business losses cannot be carried forward.",
+    sourceName: "Income-tax return due dates (Finance Act 2026: 31 Aug for non-audit business); tax audit thresholds", sourceUrl: "https://www.incometax.gov.in/iec/foportal/", effectiveFrom: "2026-04-01",
+  },
+  {
+    code: "TDS-DUE", title: "TDS: deposit, quarterly statements and certificates",
+    body: "Tax deducted at source (TDS) in a month must be paid to the government by the 7th of the next month; tax deducted in March can be paid by 30 April. From 1 April 2026 (Income-tax Act 2025) the quarterly statements are Form 138 for salaries (it replaced Form 24Q) and Form 140 for other resident payments (it replaced Form 26Q); TCS uses Form 143. They are due by 31 July, 31 October, 31 January and 31 May. The quarter January–March 2026 still used the old forms. TDS certificates: Form 131 (was 16A) within 15 days of the statement due date, and Form 130 (was Form 16) to employees by 15 June. Late payment costs 1.5% a month interest; a late statement costs ₹200 a day up to the TDS amount.",
+    sourceName: "Income-tax Act 2025 and Income-tax Rules 2026: TDS forms 138, 140, 143, 130, 131 from 1 April 2026", sourceUrl: "https://www.tdscpc.gov.in/", effectiveFrom: "2026-04-01",
+  },
+  {
+    code: "PF-ESI", title: "PF and ESI for staff",
+    body: "The Code on Social Security 2020 is in force from 21 November 2025. EPF applies to an establishment with 20 or more employees; ESI applies with 10 or more employees and covers employees earning up to ₹21,000 a month. Both are paid monthly: upload the ECR and pay PF on the EPFO portal, and pay ESI on the ESIC portal, by the 15th of the next month. Late PF costs 12% a year interest plus damages of 5% to 25% a year; late ESI also attracts interest and damages. Smaller establishments may join voluntarily.",
+    sourceName: "Code on Social Security 2020 (from 21 Nov 2025); EPF Scheme 1952; ESI (General) Regulations — due by the 15th", sourceUrl: "https://www.epfindia.gov.in/", effectiveFrom: "2025-11-21",
+  },
+  {
+    code: "WAGES-CODE", title: "Labour codes: wages, appointment letters",
+    body: "Four labour codes replaced 29 labour laws from 21 November 2025: the Code on Wages 2019, the Industrial Relations Code 2020, the Code on Social Security 2020 and the Occupational Safety, Health and Working Conditions (OSH) Code 2020. Under the Code on Wages, monthly wages must be paid before the 7th of the next month, with equal pay and a minimum wage. Under the OSH Code every worker must be given an appointment letter. Some central and State rules under the codes were still being notified, so State-level details can differ.",
+    sourceName: "Code on Wages 2019 (Section 17); OSH Code 2020 (Section 6); Ministry of Labour notification, 21 Nov 2025", sourceUrl: "https://labour.gov.in/", effectiveFrom: "2025-11-21",
+  },
+  {
+    code: "PT-KARNATAKA", title: "Professional tax in Karnataka",
+    body: "In Karnataka, from 1 April 2025, an employer deducts professional tax of ₹200 a month from each employee whose salary is ₹25,000 a month or more, and ₹300 in February (₹2,500 a year at most), and pays it by the 20th of the next month. Employees earning less than ₹25,000 pay nothing. A business enrolled under the Act pays its own ₹2,500 for the year by 30 April. Other States have their own rates and dates.",
+    sourceName: "Karnataka Tax on Professions, Trades, Callings and Employments Act 1976 (slabs from 1 April 2025)", sourceUrl: "https://pt.kar.nic.in/", effectiveFrom: "2025-04-01",
+  },
+  {
+    code: "FSSAI-LICENCE", title: "FSSAI: registration, licence and the annual return",
+    body: "Every food business needs FSSAI basic registration (small businesses, turnover up to ₹12 lakh), a State licence, or a Central licence, depending on size and activity. The FSSAI number must be shown on bills and at the premises. Licence holders file the annual return in Form D1 on FoSCoS by 31 May for the previous financial year; filing late costs ₹100 a day. Basic registration holders do not file D1. A licence or registration must be renewed before it expires; renewing after expiry costs a late fee, and running without a valid licence is an offence.",
+    sourceName: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, Reg 2.1 and 2.1.13", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
+  },
+  {
+    code: "ROC-ANNUAL", title: "Company annual filings (ROC)",
+    body: "A private company holds its annual general meeting within six months of the year end (by 30 September), then files ADT-1 within 15 days of the AGM (auditor appointment), AOC-4 within 30 days (financial statements) and MGT-7 or MGT-7A within 60 days (annual return). DPT-3 is due by 30 June. Late filing costs ₹100 a day extra fee with no upper limit for AOC-4 and MGT-7. An LLP files Form 11 by 30 May and Form 8 by 30 October.",
+    sourceName: "Companies Act 2013, Sections 92, 96, 137, 139; Companies (Acceptance of Deposits) Rules, Rule 16A; LLP Rules 2009, Rules 24 and 25", sourceUrl: "https://www.mca.gov.in/", effectiveFrom: "2014-04-01",
+  },
+  {
+    code: "DIR3-KYC", title: "Director KYC once every three years",
+    body: "From 31 March 2026, a person holding a DIN files DIR-3 KYC once in every three financial years, by 30 June, instead of every year. A director who filed for 2025-26 does not need to file again for 2026-27 and 2027-28 if nothing changed. Any change of mobile number, email or residential address must still be updated within 30 days. If KYC is not filed, the DIN is deactivated and a ₹5,000 fee applies to reactivate it.",
+    sourceName: "Companies (Appointment and Qualification of Directors) Amendment Rules 2025, G.S.R. 943(E), from 31 March 2026", sourceUrl: "https://www.mca.gov.in/", effectiveFrom: "2026-03-31",
+  },
+  {
+    code: "MSME-45-DAYS", title: "Pay micro and small suppliers within 45 days",
+    body: "A buyer must pay a micro or small enterprise supplier (registered on Udyam) within the agreed time, which cannot be more than 45 days, or within 15 days if there is no written agreement. Late payment carries compound interest at three times the RBI bank rate. For income tax, an amount owed to such a supplier beyond this time is allowed as an expense only in the year it is actually paid. Companies that owe micro or small suppliers for more than 45 days file MSME-1 every half-year: by 31 October (April–September) and by 30 April (October–March).",
+    sourceName: "MSMED Act 2006, Sections 15 and 16; Income-tax 1961 Act section 43B(h) (carried into the 2025 Act); Companies Act Section 405, MSME-1 order", sourceUrl: "https://www.mca.gov.in/", effectiveFrom: "2024-04-01",
+  },
+  {
+    code: "IEC-UPDATE", title: "Import–export code: yearly update",
+    body: "Every holder of an Importer-Exporter Code (IEC) must update or confirm its details on the DGFT website every year between April and June, even if nothing changed. An IEC that is not updated is deactivated until it is updated.",
+    sourceName: "Foreign Trade Policy 2023, paragraph 2.13 (earlier FTP 2015-20 para 2.09)", sourceUrl: "https://www.dgft.gov.in/", effectiveFrom: "2023-04-01",
+  },
+  {
+    code: "SHOPS-ACT", title: "Shops and Establishments registration",
+    body: "A shop, office, godown or other commercial establishment must register under its State's Shops and Establishments Act, usually within 30 days of opening, and renew or update it as the State requires. In Karnataka this is the Karnataka Shops and Commercial Establishments Act 1961. Working hours, weekly holidays and leave for staff follow this Act. Rates, renewal periods and exemptions differ by State, so ask your accountant for your State's rule.",
+    sourceName: "Karnataka Shops and Commercial Establishments Act 1961 (and the Act of each State)", sourceUrl: "https://labour.gov.in/", effectiveFrom: "1961-01-01",
+  },
 ];

@@ -1,0 +1,14 @@
+[
+ { "id": "c-advance", "question": "When do I have to pay advance income tax instalments?", "expect": ["IT-ADVANCE-TAX"] },
+ { "id": "c-itr", "question": "What is the last date to file my income tax return for my shop? We have no audit.", "expect": ["IT-ITR-DUE"] },
+ { "id": "c-tds-form", "question": "Which form replaced Form 26Q for TDS returns?", "expect": ["TDS-DUE"] },
+ { "id": "c-tds-pay", "question": "By when must I deposit the TDS I deducted on rent?", "expect": ["TDS-DUE"] },
+ { "id": "c-pf", "question": "I have 22 workers. Do I need PF registration and when do I pay it?", "expect": ["PF-ESI"] },
+ { "id": "c-esi", "question": "Is ESI needed for 12 employees earning ₹18,000 a month?", "expect": ["PF-ESI"] },
+ { "id": "c-wages", "question": "Under the new labour code, by which date must salaries be paid?", "expect": ["WAGES-CODE"] },
+ { "id": "c-pt", "question": "How much professional tax do I deduct from an employee in Karnataka?", "expect": ["PT-KARNATAKA"] },
+ { "id": "c-fssai", "question": "When is the FSSAI annual return D1 due and what is the late fee?", "expect": ["FSSAI-LICENCE"] },
+ { "id": "c-roc", "question": "By when should my private limited company file AOC-4 and MGT-7?", "expect": ["ROC-ANNUAL"] },
+ { "id": "c-dir3", "question": "Do directors still have to file DIR-3 KYC every year?", "expect": ["DIR3-KYC"] },
+ { "id": "c-msme", "question": "How many days do I get to pay a small supplier registered on Udyam?", "expect": ["MSME-45-DAYS"] }
+]

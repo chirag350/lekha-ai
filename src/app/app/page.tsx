@@ -10,6 +10,7 @@ import { Panel, Stat } from "@/components/app/ui";
 import { DropZone, SendBillButton } from "@/components/app/DropZone";
 import { AskButton } from "@/components/app/AskDrawer";
 import { BillList, dmy } from "@/components/app/BillList";
+import { HomeCompliance } from "@/components/app/HomeCompliance";
 
 export default async function Home() {
   const { business } = await requireOwner();
@@ -91,6 +92,7 @@ export default async function Home() {
         </div>
 
         <div className="min-w-0 space-y-5 lg:col-span-2">
+          <HomeCompliance business={business} />
           <DropZone compact />
           <Link href="/app/trucks" className="lift flex items-center gap-4 rounded-[20px] bg-card p-5 ring-1 ring-line hover:ring-line-strong">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ground text-ink"><Truck className="size-6" strokeWidth={1.75} /></span>

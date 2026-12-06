@@ -4,12 +4,13 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { db, t, eraseWithAudit } from "@/db";
 import { gstinCheckChar } from "@/gst/gstin";
 import { saleInvoicePdf } from "@/lib/pdf";
-import { putFile } from "@/lib/storage";
+import { putDemoFile } from "@/lib/storage";
 import { checkBill, missingFields } from "@/gst/billcheck";
 import { buildReturn, fileReturn } from "@/engine/flows/returns";
 import { recommend } from "@/engine/flows/credit";
 import { validUntil } from "@/gst/eway";
 import { GAUNTLET_NAME } from "./demo-names";
+import { seedComplianceDemo } from "./compliance-seed";
 
 /**
  * Builds the clearly labelled Demo Businesses. Safe to re-run: it wipes and rebuilds only demo data.
@@ -112,7 +113,7 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
     const pdf = await saleInvoicePdf({ seller: { ...seller, address: "Sample address", stateCode: seller.gstin?.slice(0, 2) ?? null }, buyer, invoiceNo: s.no,
       invoiceDate: s.date.split("-").reverse().join("-"), placeOfSupply: pos, items: [item], taxable, cgst, sgst, igst, total, sample: true });
     const fp = `bills/${main.biz.id}/${b.id}.pdf`;
-    await putFile(fp, pdf, "application/pdf");
+    await putDemoFile(fp, pdf, "application/pdf");
     await db.update(t.bills).set({ filePath: fp, fileMime: "application/pdf" }).where(eq(t.bills.id, b.id));
 
     if (s.kind === "purchase" && s.gstin) {
@@ -151,6 +152,9 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
     taxablePaise: 2000000, cgstPaise: 50000, sgstPaise: 50000, totalPaise: 2100000, period: "2026-10", source: "demo", confirmedAt: new Date() });
   const oct = await buildReturn(second.biz.id, "2026-10");
   if (oct) await fileReturn(oct.id, second.owner.id);
+
+  // Compliance beyond GST: a profile, licences and sample mails (Sharma Textiles is left unset, to show the setup).
+  await seedComplianceDemo(main.biz.id, "hardware");
 
   // Sample bills judges can try on the landing page (real reading, real checks). Clearly marked SAMPLE.
   if (!opts.writeSamples) return { mainOwnerId: main.owner.id, accountantId: accountant.id };

@@ -35,6 +35,15 @@ export function Chat({ samples = true, height = "h-[620px]", variant = "card", i
   const atBottom = useRef(true);
   const lastTop = useRef(0);
 
+  // "Ask Lekha about this" elsewhere in the app leaves a question to put in the box (the person still sends it).
+  useEffect(() => {
+    if (variant !== "panel") return;
+    const take = () => { const w = window as { __lekhaAsk?: string | null }; if (w.__lekhaAsk) { setText(w.__lekhaAsk); w.__lekhaAsk = null; } };
+    take();
+    window.addEventListener("lekha:ask", take);
+    return () => window.removeEventListener("lekha:ask", take);
+  }, [variant]);
+
   const toast = async (key: "mic_blocked" | "error") => (await import("sonner")).toast.error(t(key));
   const recorder = useRecorder((file) => void send({ file }), () => void toast("mic_blocked"));
   const busy = !!work || waiting;
