@@ -43,8 +43,6 @@ export const KEYWORDS: Record<string, RegExp> = {
   compliance: /^(compliance|due|dues|deadlines|calendar|अनुपालन|कंप्लायंस|ಅನುಸರಣೆ|ಕಂಪ್ಲೈಯನ್ಸ್)$/i,
   inbox: /^(inbox|mail|email|मेल|ईमेल|ಮೇಲ್|ಇಮೇಲ್)$/i,
   language: /^(language|lang|भाषा|ಭಾಷೆ)$/i,
-  refer: /^(refer|invite)$/i,
-  earnings: /^(earnings|commission)$/i,
   /** "find cement bill", "dhundo ravi", "ಹುಡುಕು …" → group 2 is what to search for. */
   find: /^(find|search|dhundo|dhoondo|खोजो|ढूंढो|ಹುಡುಕು)\s+(.{2,})$/i,
   thanks: /^(thanks|thank you|thx|ok|okay|धन्यवाद|शुक्रिया|ಧನ್ಯವಾದ|👍|🙏)$/i,

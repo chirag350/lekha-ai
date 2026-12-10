@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { sessionUser } from "@/lib/session";
 import { registersXlsx, scrutinyPack, registers } from "@/lib/scrutiny";
@@ -7,15 +7,14 @@ import { audit } from "@/engine/ctx";
 
 export const maxDuration = 60;
 
-/** CA exports for one client and period: registers.xlsx, sales.csv, purchases.csv or the scrutiny pack (zip). */
+/** Owner exports for one period: registers.xlsx, sales.csv, purchases.csv or the 1-click Compliance Pack (zip). */
 export async function GET(_req: Request, { params }: { params: Promise<{ businessId: string; period: string; kind: string }> }) {
   const { businessId, period, kind } = await params;
   const user = await sessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
   const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) });
   if (!biz || !/^\d{4}-\d{2}$/.test(period)) return new Response("Not found", { status: 404 });
-  const linked = user.role === "accountant" && !!(await db.query.accountantLinks.findFirst({ where: and(eq(t.accountantLinks.accountantId, user.id), eq(t.accountantLinks.businessId, biz.id)) }));
-  if (!linked && biz.ownerId !== user.id) return new Response("Forbidden", { status: 403 });
+  if (biz.ownerId !== user.id) return new Response("Forbidden", { status: 403 });
   const safe = (biz.gstin ?? biz.name).replace(/[^\w-]/g, "_");
   await audit(biz.id, user.id, "export.downloaded", { kind, period }, { verification: "session" });
   if (kind === "registers.xlsx") {
@@ -23,10 +22,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ busines
     return new Response(new Uint8Array(buf), { headers: { "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "content-disposition": `attachment; filename="${safe}_registers_${label.replace(/\s/g, "_")}.xlsx"` } });
   }
-  if (kind === "scrutiny.zip") {
+  if (kind === "scrutiny.zip" || kind === "compliance-pack.zip") {
     const { buf, label } = await scrutinyPack(biz, period);
     return new Response(new Uint8Array(buf), { headers: { "content-type": "application/zip",
-      "content-disposition": `attachment; filename="${safe}_scrutiny_${label.replace(/\s/g, "_")}.zip"` } });
+      "content-disposition": `attachment; filename="${safe}_compliance_pack_${label.replace(/\s/g, "_")}.zip"` } });
   }
   if (kind === "sales.csv" || kind === "purchases.csv") {
     const r = await registers(biz, period);

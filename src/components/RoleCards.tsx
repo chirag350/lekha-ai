@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Briefcase, Coffee, Store } from "lucide-react";
+import { ArrowRight, Coffee, Store, UtensilsCrossed } from "lucide-react";
 
 const ROLES = [
-  { k: "owner", href: "/demo", Icon: Store },
-  { k: "acc", href: "/demo?as=accountant", Icon: Briefcase },
+  { k: "owner", href: "/demo?as=owner", Icon: Store },
+  { k: "canteen", href: "/demo?as=canteen", Icon: UtensilsCrossed },
   { k: "janai", href: "/demo?as=janai", Icon: Coffee },
 ] as const;
 
-/** One tap into each side of the product, already filled with labelled demo data. */
+/** One tap into each business profile, already filled with labelled demo data (Demo PIN: 2468). */
 export async function RoleCards({ layout = "grid", tone = "light" }: { layout?: "grid" | "list"; tone?: "light" | "dark" }) {
   const t = await getTranslations("roles");
   const card = tone === "dark" ? "bg-white/[0.06] text-band-ink ring-white/12 hover:bg-white/[0.1]" : "bg-card text-ink ring-line hover:ring-ink-3";

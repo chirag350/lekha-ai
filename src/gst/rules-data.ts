@@ -208,19 +208,24 @@ export const RULES: RuleSeed[] = [
     sourceName: "Karnataka Tax on Professions, Trades, Callings and Employments Act 1976 (slabs from 1 April 2025)", sourceUrl: "https://pt.kar.nic.in/", effectiveFrom: "2025-04-01",
   },
   {
-    code: "FSSAI-LICENCE", title: "FSSAI: registration, licence and the annual return",
-    body: "Every food business needs FSSAI basic registration (small businesses, turnover up to ₹12 lakh), a State licence, or a Central licence, depending on size and activity. The FSSAI number must be shown on bills and at the premises. Licence holders file the annual return in Form D1 on FoSCoS by 31 May for the previous financial year; filing late costs ₹100 a day. Basic registration holders do not file D1. A licence or registration must be renewed before it expires; renewing after expiry costs a late fee, and running without a valid licence is an offence.",
-    sourceName: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, Reg 2.1 and 2.1.13", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
+    code: "FSSAI-LICENCE", title: "FSSAI: perpetual registration/licence, annual FoSCoS fee, and Form D-1",
+    body: "Every food business needs FSSAI basic registration (turnover up to ₹12 lakh), a State licence, or a Central licence. Effective 1 April 2026, FSSAI licences and registrations carry perpetual validity subject to paying the annual FoSCoS fee on time—missing the annual fee triggers automatic deemed suspension. State and Central licence holders must also file the Form D-1 annual return on FoSCoS by 31 May (even if turnover is ₹0); late Form D-1 filing carries a ₹100/day penalty capped at 5× the annual fee. Basic registration holders do not file Form D-1.",
+    sourceName: "FSS (Licensing and Registration) Regulations 2011, Reg 2.1.13 & FoSCoS Perpetual Validity Rules (w.e.f. 1 April 2026)", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2026-04-01",
   },
   {
     code: "FSSAI-TIERS", title: "Which FSSAI registration or licence do I need (Basic, State, or Central)?",
-    body: "On FoSCoS (foscos.fssai.gov.in): (1) Basic Registration (Form A) is for petty food businesses with annual turnover up to ₹12 lakh (small shops, hawkers, home kitchens, petty retailers). (2) State Licence (Form B) is for turnover above ₹12 lakh up to ₹20 crore within one State (restaurants, bakeries, mid-size food manufacturers, warehouses, transporters within State limits). (3) Central Licence (Form B) is for turnover above ₹20 crore, or importers/exporters, e-commerce food sellers, or businesses operating in more than one State. Licences are issued for 1 to 5 years.",
+    body: "On FoSCoS (foscos.fssai.gov.in): (1) Basic Registration (Form A) is for petty food businesses with annual turnover up to ₹12 lakh (small shops, hawkers, home kitchens, petty retailers). (2) State Licence (Form B) is for turnover above ₹12 lakh up to ₹20 crore within one State (restaurants, bakeries, mid-size food manufacturers, warehouses, transporters within State limits). (3) Central Licence (Form B) is for turnover above ₹20 crore, or importers/exporters, e-commerce food sellers, or businesses operating in more than one State. From 1 April 2026, licences hold perpetual validity with an annual FoSCoS fee.",
     sourceName: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, Reg 2.1.1–2.1.2 & Schedule 1", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
   },
   {
-    code: "FSSAI-RENEWAL-PENALTY", title: "FSSAI renewal, display on bills, and penalties",
-    body: "Apply to renew an FSSAI registration or licence on FoSCoS (foscos.fssai.gov.in) at least 30 days before expiry. Filing renewal within the final 30 days before expiry attracts ₹100 per day late fee for licences. If a licence expires, it becomes inactive and you must apply fresh (or follow FSSAI post-expiry late-renewal rules if applicable). Running a food business without an FSSAI registration or licence is punishable under Section 63 of the FSS Act 2006 with imprisonment up to 6 months and a fine up to ₹5 lakh. The 14-digit FSSAI number must also be printed on invoices, receipts, and displayed at the shop.",
-    sourceName: "Food Safety and Standards Act 2006, Section 63; FSS (Licensing and Registration) Regulations 2011, Reg 2.1.7", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
+    code: "FSSAI-RENEWAL-PENALTY", title: "FSSAI annual fee, deemed suspension, display on bills, and penalties",
+    body: "Effective 1 April 2026, FSSAI licences moved to perpetual validity with an annual FoSCoS fee (missing the annual fee triggers automatic deemed suspension). Late Form D-1 annual returns still attract ₹100/day penalty capped at 5× the annual fee, and pre-April 2026 expired licences carried legacy ₹100/day late renewal fines. Running a food business without an active FSSAI registration or licence is punishable under Section 63 of the FSS Act 2006 with imprisonment up to 6 months and a fine up to ₹5 lakh. The 14-digit FSSAI number must also be printed on invoices, receipts, and displayed at the shop.",
+    sourceName: "FSS Act 2006 s.63; FSS Regulations 2011; FSSAI Perpetual Validity Circular (w.e.f. 1 April 2026)", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2026-04-01",
+  },
+  {
+    code: "RCM-GTA", title: "Reverse charge (RCM) on goods transport (GTA) freight",
+    body: "When you hire a Goods Transport Agency (GTA) that has not opted to pay tax under forward charge (12%), you—the recipient business—must pay 5% GST under Reverse Charge Mechanism (RCM) in cash via GSTR-3B Table 3.1(d) (input tax credit cannot be used to pay RCM tax). Once paid in cash, you can claim that 5% GST back as input tax credit in Table 4A(3) in the same return if the freight is for business supplies.",
+    sourceName: "CGST Act 2017, s.9(3); Notification 13/2017-CT(R) as amended (GTA 5% RCM vs 12% forward charge)", sourceUrl: TIC, effectiveFrom: "2022-07-18",
   },
   {
     code: "UDYAM-MSME", title: "Udyam MSME registration: free, online, and payment protection",

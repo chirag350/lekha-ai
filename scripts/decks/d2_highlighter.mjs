@@ -73,10 +73,10 @@ export async function buildDeck2Highlighter() {
     );
 
     addCard(s, { x: 0.58, y: 4.14, w: 5.65, h: 0.68, fill: H.yellow, border: null, radius: 0.1 });
-    s.addText("Starter ₹0 · Owner Plus ₹399/mo · CA Seat ₹99–149", { x: 0.72, y: 4.2, w: 5.37, h: 0.56, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: H.bodyFont, fontSize: 12, bold: true, color: H.ink });
+    s.addText("Free ₹0 (10 bills/mo) · Pro ₹400/mo Unlimited (₹350/mo yearly)", { x: 0.72, y: 4.2, w: 5.37, h: 0.56, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: H.bodyFont, fontSize: 12, bold: true, color: H.ink });
 
     [
-      ["10 Specialist Roles", "Typed JSON + fast regex", H.yellow],
+      ["7 Lyzr Agents + TS Core", "Typed JSON + fast regex", H.yellow],
       ["Zero LLM Math", "Integer-paise TS engine", H.yellow],
       ["6/6 & 30/30 Eval", "Plus 16/16 Non-GST Hit@4", H.yellow],
       ["100% Human Gate", "Inline edits + 4-digit PIN", H.yellow],
@@ -100,13 +100,13 @@ export async function buildDeck2Highlighter() {
   // S2 — NOVEMBER EXPOSURE + 92% TIME REDUCTION BAR
   {
     const s = pres.addSlide();
-    addHighlighterChrome(s, { kicker: "REAL SHOP STAKES · ONE OPERATING MONTH", title: "Inside one 4-machine Peenya shop: ₹2,34,000+ silently at risk", dark: false, slideNum: 2 });
-    s.addNotes("Show real ₹54k credit lock + ₹1.8L road risk + 18h -> 1.5h paperwork drop.");
+    addHighlighterChrome(s, { kicker: "REAL SHOP STAKES · BEYOND GST", title: "Real MSME traps: ₹2,54,000+ lost to nil-return fines & GST leaks", dark: false, slideNum: 2 });
+    s.addNotes("Lead with ₹20k zero-income FSSAI D-1 field story + ₹54k credit lock + ₹1.8L road risk + 18h -> 1.5h drop.");
 
     addCard(s, { x: 0.58, y: 1.24, w: 4.5, h: 5.56, fill: H.dark, border: null, radius: 0.14 });
-    s.addText("SINGLE-MONTH EXPOSURE", { x: 0.84, y: 1.46, w: 3.98, h: 0.26, isTextBox: true, margin: 0, fontFace: H.bodyFont, fontSize: 10.5, bold: true, color: H.yellow });
-    s.addText("₹2,34,000+", { x: 0.84, y: 1.8, w: 3.98, h: 0.78, isTextBox: true, margin: 0, fontFace: H.headFont, fontSize: 38, bold: true, color: H.yellow });
-    s.addText("₹54,000 frozen buyer credit + ₹1,80,000 highway fine risk in one workshop month.", { x: 0.84, y: 2.66, w: 3.98, h: 0.66, isTextBox: true, margin: 0, wrap: true, fontFace: H.bodyFont, fontSize: 11.8, color: H.mutedDark });
+    s.addText("REAL MSME EXPOSURE", { x: 0.84, y: 1.46, w: 3.98, h: 0.26, isTextBox: true, margin: 0, fontFace: H.bodyFont, fontSize: 10.5, bold: true, color: H.yellow });
+    s.addText("₹2,54,000+", { x: 0.84, y: 1.8, w: 3.98, h: 0.78, isTextBox: true, margin: 0, fontFace: H.headFont, fontSize: 38, bold: true, color: H.yellow });
+    s.addText("₹54k frozen credit + ₹1.8L road fine risk + ₹20k skipped ₹0-income FSSAI D-1 penalty.", { x: 0.84, y: 2.66, w: 3.98, h: 0.66, isTextBox: true, margin: 0, wrap: true, fontFace: H.bodyFont, fontSize: 11.8, color: H.mutedDark });
 
     addHoursReductionBar(s, {
       x: 0.82, y: 4.44, w: 4.02, h: 2.08,
@@ -116,10 +116,10 @@ export async function buildDeck2Highlighter() {
     addPill(s, { x: 0.84, y: 3.55, w: 3.95, h: 0.42, text: "Proof: DRC-01C ₹30.8k → ₹10.8k net", fill: H.darkCard, color: H.yellow, fontSize: 10.8, border: H.lineDark });
 
     const leaks = [
+      ["₹20,000 Zero-Income FSSAI Fine (Field Story)", "MSME owner assumed ₹0 income/expenses meant no filing; missed May 31 D-1 (₹100/d) until Dec notice.", H.amber],
       ["₹54,000 Supplier Default Freeze", "Hosur Castings skips GSTR-1: s.16(2)(aa) & Rule 36(4) lock buyer cash credit.", H.risk],
       ["₹1,80,000 Highway Detention (s.129)", "Missing 8h Part-B extension (Rule 138(10)) stops ₹5L freight; >180d docs block EWBs.", H.risk],
-      ["₹100–200/day Non-GST Late Fees", "FSSAI Form D1 (₹100/d), TDS Form 138/140 (ex-24Q/26Q, ₹200/d) & PF/ESI alerts.", H.amber],
-      ["Faded Invoice Digits & s.17(5)", "Guessing unreadable thermal prints or claiming food/catering invites DRC-01B scrutiny.", H.blue],
+      ["TDS/PF/ESI Deadlines & Faded Bills (s.17(5))", "Guessing blurry thermal ink, food credit or missing TDS Form 138/140 (₹200/d) invites fines.", H.blue],
     ];
     leaks.forEach(([h, d, c], i) => {
       const ly = 1.24 + i * 1.42;
@@ -159,7 +159,7 @@ export async function buildDeck2Highlighter() {
     s.addText("Lekha AI Active Compliance Clerk", { x: 7.14, y: 1.32, w: 5.35, h: 0.52, isTextBox: true, margin: 0, valign: "middle", fontFace: H.bodyFont, fontSize: 14, bold: true, color: H.ink });
     [
       ["Telegram, WhatsApp, Web & Forwarded Mail", "Speak Saaras v4 voice notes (EN/HI/KN) or snap crumpled bills daily."],
-      ["8+ Legal Regimes + Custom Shop Deadlines", "Six plain onboarding questions auto-generate the whole year's calendar."],
+      ["All 8+ Regimes — Including ₹0 Nil Returns", "6 setup questions track May 31 FSSAI D-1, TDS & PF/ESI — even at ₹0 turnover."],
       ["Proactive Rupee Warnings Weeks Early", "Flags ₹54,000 unfiled credit & stale challans before cash leaves shop."],
       ["Manual Web Override + 4-Digit PIN Gate", "Owners edit any extracted bill field inline and pause alerts anytime."],
     ].forEach(([t, d], i) => {
@@ -236,7 +236,7 @@ export async function buildDeck2Highlighter() {
   // S6 — DARK HIGHWAY TIMELINE + RETURN PIN LOCK
   {
     const s = pres.addSlide();
-    addHighlighterChrome(s, { kicker: "UI SPOTLIGHT 3 · HIGHWAY SHIELD & PIN RETURN", title: "Stops ₹1,80,000 road penalties & locks returns behind PIN 1234", dark: false, slideNum: 6 });
+    addHighlighterChrome(s, { kicker: "UI SPOTLIGHT 3 · HIGHWAY SHIELD & PIN RETURN", title: "Stops ₹1,80,000 road penalties & locks returns behind PIN 2468", dark: false, slideNum: 6 });
     s.addNotes("Contrast highway e-way guards with owner-verified PIN return signing.");
 
     addCard(s, { x: 0.58, y: 1.24, w: 5.45, h: 5.56, fill: H.dark, border: null, radius: 0.14 });
@@ -270,7 +270,7 @@ export async function buildDeck2Highlighter() {
   // S7 — TRUST & SMART ROUTING PROOF (FSSAI CASE STUDY)
   {
     const s = pres.addSlide();
-    addHighlighterChrome(s, { kicker: "TRUST & ESCALATION INTELLIGENCE", title: "Why FSSAI licensing queries never get sent to your GST accountant", dark: true, slideNum: 7 });
+    addHighlighterChrome(s, { kicker: "TRUST & ESCALATION INTELLIGENCE", title: "Grounded statutory answers + safe CA fallback when unsure", dark: true, slideNum: 7 });
     s.addNotes("Clean dark contrast slide demonstrating fixed routing & cited statute answers.");
 
     addCard(s, { x: 0.58, y: 1.24, w: 12.17, h: 0.88, fill: H.darkCard, border: H.lineDark, radius: 0.12 });
@@ -310,8 +310,8 @@ export async function buildDeck2Highlighter() {
     s.addNotes("Persona-centric role isolation stops confusion between self-serve owners, CA advisors, and kiosk operators.");
 
     const cards = [
-      { shot: "crop_bills", label: "Owner · Bill Register & Edit", badge: "SHOP OWNER · WEB & CHAT", fg: H.amber, bg: H.amberSoft, t: "Shop Owner Command Desk", d: "Surfaces overdue dues first & opens inline manual field editing for flagged receipts.", foot: "Demo PIN 1234 · Full Audit Trail" },
-      { shot: "ca_clients", label: "CA · Portfolio Workbench", badge: "CA FIRM · 200+ CLIENT SCALE", fg: H.blue, bg: H.blueSoft, t: "Accountant Practice Console", d: "Built to rank 200+ MSMEs worst-first, draft DRC-01B/C replies & answer tax queues.", foot: "Exports Tally-Ready XLSX & Scrutiny ZIP" },
+      { shot: "crop_bills", label: "Owner · Bill Register & Edit", badge: "SHOP OWNER · WEB & CHAT", fg: H.amber, bg: H.amberSoft, t: "Shop Owner Command Desk", d: "Surfaces overdue dues first & opens inline manual field editing for flagged receipts.", foot: "Demo PIN 2468 · Clean Auto-Save + Audit Trail" },
+      { shot: "owner_compliance", label: "Canteen · FSSAI Demo", badge: "FOOD & MESS · PIN 2468", fg: H.blue, bg: H.blueSoft, t: "Annapoorna Canteen & Mess (FSSAI)", d: "Demonstrates ₹20,000 FSSAI Form D-1/FoSCoS fine protection, 12-staff ESI & 43B(h).", foot: "1-Click Compliance Pack (Tally XML + XLSX + JSON)" },
       { shot: "janai_kiosk", label: "JanAI · Assisted Operator", badge: "JANAI CAFÉ · VOICE KIOSK", fg: H.ink, bg: H.yellowSoft, t: "Assisted Community Kiosk", d: "Helps zero-smartphone owners digitize paper locally with spoken EN/HI/KN playback.", foot: "5-Try / 15-Min Kiosk PIN Lockout" },
     ];
     cards.forEach((c, i) => {
@@ -374,7 +374,7 @@ export async function buildDeck2Highlighter() {
   // S10 — WORKLOAD-BACKED UNIT ECONOMICS + VERIFIED EVALS
   {
     const s = pres.addSlide();
-    addHighlighterChrome(s, { kicker: "ECONOMICS & VERIFICATION", title: "Proven benchmarks & 86.5% direct gross margin at ₹399/mo", dark: false, slideNum: 10 });
+    addHighlighterChrome(s, { kicker: "ECONOMICS & VERIFICATION", title: "8/8 eval suites green & transparent Free ₹0 / Pro ₹400/mo pricing", dark: false, slideNum: 10 });
     s.addNotes("Combine persisted eval ledger + transparent unit economics waterfall + simulated adapter disclosure.");
 
     addFramedShot(s, { x: 0.58, y: 1.24, w: 4.85, shotName: "crop_evals", label: "Automated Evaluation & Benchmark Ledger", caption: "6/6 Gauntlet · 30/30 GST · 16/16 Hit@4 · 50/50 Keys", radius: 0.1, fontFace: H.bodyFont });
@@ -388,7 +388,7 @@ export async function buildDeck2Highlighter() {
 
     [
       ["100% · 12.0s p95 Vision", "10-bill sample (<15s SLA) + 113 unit + 9 E2E browser tests green.", H.safeSoft, H.safe],
-      ["Two-Track CA Pricing", "₹99–149 firm-paid seat OR ₹399 shop tier (3-mo CA CAC payback).", H.yellowSoft, H.ink],
+      ["Direct MSME Pricing (Zero Caps)", "Free ₹0/mo (10 bills) · Pro ₹400/mo (₹350/mo yearly = ₹4,200/yr) strictly unlimited.", H.yellowSoft, H.ink],
     ].forEach(([h, d, bg, fg], i) => {
       const rx = 5.7 + i * 3.59;
       addCard(s, { x: rx, y: 3.92, w: 3.46, h: 1.28, fill: bg, border: H.line, radius: 0.1 });
@@ -416,7 +416,7 @@ export async function buildDeck2Highlighter() {
     });
 
     addCard(s, { x: 0.58, y: 6.32, w: 7.42, h: 0.54, fill: H.darkCard, border: H.lineDark, radius: 0.08 });
-    s.addText("Demo PINs: Shop Owner 1234  ·  JanAI Kiosk 2468  ·  EN / HI / KN", { x: 0.76, y: 6.38, w: 7.06, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: H.bodyFont, fontSize: 11.2, bold: true, color: H.yellow });
+    s.addText("Unified Demo PIN: 2468 across Vijaya Shop, Annapoorna Canteen & JanAI · EN / HI / KN", { x: 0.76, y: 6.38, w: 7.06, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: H.bodyFont, fontSize: 11.2, bold: true, color: H.yellow });
 
     await addQrAccessCard(s, {
       x: 8.32, y: 1.22, w: 4.43, h: 5.64,

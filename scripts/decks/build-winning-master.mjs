@@ -10,7 +10,7 @@
 import path from "path";
 import {
   pptxgen, HIGHLIGHTER_THEME, H_PAL as P,
-  iconImg, qrImg, addCard, addIconBadge, addPill, addScreenMockup, addHeader, registerStandardMasters, saveThemed,
+  iconImg, qrImg, addCard, addPill, addScreenMockup, addHeader, registerStandardMasters, saveThemed,
 } from "./shared.mjs";
 
 async function main() {
@@ -50,7 +50,7 @@ async function main() {
     addCard(s, { x: 0.58, y: 4.02, w: 5.85, h: 0.98, fill: P.mark, border: null, radius: 0.14 });
     s.addText(
       [
-        { text: "10 Lyzr Agents · Sarvam EN/HI/KN Voice · Zero Guessing\n", options: { bold: true, fontSize: 12.8, color: P.ink, breakLine: true } },
+        { text: "7 Lyzr Agents + Deterministic TypeScript Engine · EN/HI/KN Voice\n", options: { bold: true, fontSize: 12.8, color: P.ink, breakLine: true } },
         { text: "Owners edit bills, add custom tasks, or pause alerts anytime. 4-digit PIN gate.", options: { fontSize: 11.2, color: P.ink2 } },
       ],
       { x: 0.78, y: 4.12, w: 5.45, h: 0.78, isTextBox: true, margin: 0, valign: "middle" }
@@ -59,7 +59,7 @@ async function main() {
     const meta = [
       ["Team · Category", "wrapchiktech · Agentic AI"],
       ["Theme & Reg ID", "03 · 6adc947bd16afa53d622cf0b"],
-      ["Pricing Tiers", "Free ₹0 · Plus ₹399/mo · CA ₹99"],
+      ["Pricing Tiers", "Free ₹0 (10 bills) · Pro ₹400/mo Unlimited"],
       ["Live Access", "lekhaai.vercel.app/try"],
     ];
     meta.forEach(([k, v], i) => {
@@ -90,8 +90,8 @@ async function main() {
     s.addShape("line", { x: 0.88, y: 3.56, w: 3.75, h: 0, line: { color: P.lineDark, width: 1 } });
 
     const kpis = [
-      ["15–20 hrs / mo", "Owner time buried in compliance chasing"],
-      ["8–12% profit", "Eroded yearly by preventable fines & lost ITC"],
+      ["₹20,000 fine", "Real canteen interview: missed ₹0-turnover FSSAI filing"],
+      ["₹54,000 ITC", "Buyer cash credit frozen when supplier skips GSTR-1"],
       ["₹100–200 / day", "Uncapped FSSAI D1, ROC AOC-4 & TDS late fees"],
       ["2,00,000 / yr", "GST mismatch notices catching shops off-guard"],
     ];
@@ -245,9 +245,9 @@ async function main() {
         d: "Overdue & weekly action radar, inline bill editor, custom tasks & 4-digit PIN filing gate.",
       },
       {
-        x: 4.71, shot: "ca_clients", url: "/ca · Accountant Workbench",
-        title: "Accountant Practice Console", tag: "DEEP NAVY SLATE", tagBg: P.blue, tagCol: P.white,
-        d: "Dark navy multi-client dashboard showing overdue obligations, credit risk, notices & ₹200+20% earnings.",
+        x: 4.71, shot: "owner_compliance", url: "lekhaai.xyz/app/compliance · FSSAI",
+        title: "Annapoorna Canteen & Mess", tag: "DEEP NAVY SLATE", tagBg: P.blue, tagCol: P.white,
+        d: "Food/mess MSME compliance: ₹20,000 FSSAI D-1/FoSCoS protection, 12-staff ESI & 43B(h).",
       },
       {
         x: 8.84, shot: "janai_kiosk", url: "/janai · Assisted Kiosk",
@@ -323,7 +323,7 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "DARK_CONTENT" });
     s.addNotes("Clean non-cluttered architecture view: AI handles extraction, routing, voice & explanations across 10 specialized Lyzr agents; TypeScript code handles 100% of rupees, due dates, and e-way blocks.");
-    addHeader(s, { kicker: "TECHNICAL ARCHITECTURE", title: "10 Lyzr agents + Sarvam voice loop + deterministic TS calculations", dark: true });
+    addHeader(s, { kicker: "TECHNICAL ARCHITECTURE", title: "7 Lyzr agents + deterministic TypeScript engine + ASP/GSP roadmap", dark: true });
 
     // Top horizontal flow (3 Layers -> Clear separation)
     const pillars = [
@@ -410,7 +410,7 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "DARK_CONTENT" });
     s.addNotes("Show serious startup rigor: bottom-up TAM/SAM/SOM sizing, transparent finalized pricing, ~85% gross margin at ₹60 serve cost, and zero-CAC Accountant referral engine.");
-    addHeader(s, { kicker: "MARKET, PRICING & UNIT ECONOMICS", title: "6.3 Cr MSMEs · ~85% gross margin on ₹399 Plus · CA referral flywheel", dark: true });
+    addHeader(s, { kicker: "MARKET, PRICING & UNIT ECONOMICS", title: "6.3 Cr MSMEs · Free ₹0 & Pro ₹400/mo Unlimited (Zero Caps)", dark: true });
 
     // Left: Clean 3-Tier Funnel (TAM -> SAM -> SOM)
     const funnel = [
@@ -429,8 +429,8 @@ async function main() {
     // Center: Pricing Trio Compact Stack
     const prices = [
       { n: "Starter Owner", p: "₹0 Free", d: "Full compliance calendar, hi@ inbox alerts & monthly draft.", hi: false },
-      { n: "Owner Plus (Popular)", p: "₹399 / mo  (₹299/mo yearly)", d: "Unlimited bills, Sarvam voice, e-way & priority alerts.", hi: true },
-      { n: "Accountant Partner", p: "₹99 / client  (₹149 Pro)", d: "Multi-client console, Scrutiny ZIPs, bulk review + ₹200 & 20% share.", hi: false },
+      { n: "Lekha Pro", p: "₹400 / mo (₹350/mo yearly)", d: "Unlimited bills, Sarvam voice, e-way & priority alerts.", hi: true },
+      { n: "1-Click CA Pack Export", p: "Included in Pro (₹400/mo)", d: "Tally XML, formatted Excel registers, GSTR-1 JSON & summary ready for your CA.", hi: false },
     ];
     prices.forEach((t, i) => {
       const py = 1.28 + i * 1.18;
@@ -461,7 +461,7 @@ async function main() {
     addCard(s, { x: 0.58, y: 4.88, w: 12.17, h: 1.94, fill: P.darkCard, border: P.mark, radius: 0.14 });
     s.addText("90-DAY PILOT -> ACCOUNTANT FLYWHEEL -> COMMUNITY LIVELIHOODS", { x: 0.82, y: 5.04, w: 11.7, h: 0.26, isTextBox: true, margin: 0, fontSize: 10, bold: true, color: P.mark });
     s.addText(
-      "Phase 1: 3 CAs & 10 Peenya shops  ·  Phase 2: Trade bodies & JanAI Cafés  ·  Phase 3: CA QR referrals (₹200 first-return bonus + 20% 12-month share in /ca/earnings)  ·  Phase 4: Multi-state/lang JSON config  ·  Phase 5: Consent-based MSME working-capital loans.",
+      "Direct-to-MSME Rollout: Telegram + Web onboarding -> hi@lekhaai.xyz email intake -> JanAI Café kiosks -> ASP-over-GSP filing with mandatory GSTN MFA + OTP/EVC.",
       { x: 0.82, y: 5.36, w: 11.7, h: 0.68, isTextBox: true, margin: 0, fontSize: 11.5, color: P.white }
     );
     s.addText("Accountants double capacity without extra staff · JanAI Café operators earn per assisted business.", {
@@ -470,15 +470,15 @@ async function main() {
   }
 
   // =========================================================================
-  // SLIDE 11 — VERIFIED EVALS & TIME SAVED (/ca/evals + CHART)
+  // SLIDE 11 — VERIFIED EVALS & TIME SAVED (/evals + CHART)
   // =========================================================================
   {
     const s = pres.addSlide({ masterName: "LIGHT_CONTENT" });
-    s.addNotes("Present verified production test & eval results — showing /ca/evals and horizontal hours bar chart.");
+    s.addNotes("Present verified production test & eval results — showing /evals and live 8/8 benchmark scorecard.");
     addHeader(s, { kicker: "VERIFIED BENCHMARKS", title: "6/6 gauntlet, 30/30 rules, 100% bill sample & 9/9 E2E passed" });
 
     addCard(s, { x: 0.58, y: 1.24, w: 6.1, h: 5.6, fill: P.white, border: P.line, radius: 0.16 });
-    addScreenMockup(s, { x: 0.74, y: 1.4, w: 5.78, shotName: "ca_evals", urlLabel: "lekhaai.vercel.app/ca/evals · live benchmark ledger" });
+    addScreenMockup(s, { x: 0.74, y: 1.4, w: 5.78, shotName: "ca_evals", urlLabel: "lekhaai.xyz/evals · live benchmark ledger" });
     s.addText("Every number tied to automated scripts (eval:offline + live AI + 113 unit tests + 9 Playwright E2E checks across en/hi/kn).", {
       x: 0.76, y: 5.42, w: 5.74, h: 1.2, isTextBox: true, margin: 0, fontSize: 11, bold: true, color: P.safe,
     });
@@ -537,7 +537,7 @@ async function main() {
     addCard(s, { x: 4.66, y: 4.56, w: 3.9, h: 2.34, fill: P.darkCard, border: P.amber, radius: 0.14 });
     s.addText("SIMULATED & LABELLED", { x: 4.86, y: 4.72, w: 3.5, h: 0.26, isTextBox: true, margin: 0, fontSize: 10.5, bold: true, color: P.mark });
     s.addText(
-      ["Mock GST portal (e-way & filing ARN)", "Demo supplier filings & referral ledger", "WhatsApp Cloud API (built, awaiting Meta)", "Demos: /demo?as=gauntlet|accountant|janai"].map((t, i) => ({
+      ["Mock GST portal (e-way & filing ARN)", "Demo supplier filings & referral ledger", "WhatsApp Cloud API (built, awaiting Meta)", "Demos: /demo?as=owner|canteen|janai · /judges · /evals"].map((t, i) => ({
         text: t, options: { bullet: true, breakLine: i < 3, paraSpaceAfter: 4 },
       })),
       { x: 4.86, y: 5.04, w: 3.5, h: 1.7, isTextBox: true, margin: 0, fontSize: 10.2, color: P.mutedLight }

@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, t } from "@/db";
-import { requireOwner, requireAccountant } from "@/lib/guard";
+import { requireOwner } from "@/lib/guard";
 import { Ctx } from "@/engine/ctx";
 import { deliver } from "@/engine/deliver";
 import { billButton, confirmBill as confirmBillFlow, recheck } from "@/engine/flows/bills";
@@ -11,13 +11,10 @@ import { checkGstin } from "@/gst/gstin";
 import { creditButton, imsAct, markPaid, overrideBlocked } from "@/engine/flows/credit";
 import { ewayButton, setDistance, extendEway } from "@/engine/flows/eway";
 import { importGstr2b } from "@/engine/flows/g2b";
-import { buildReturn, fileReturn, accountantApprove, rcmAnswer, fileGstr1Only, setFilingFrequency } from "@/engine/flows/returns";
-import { approveNotice } from "@/engine/flows/notices";
-import { notify } from "@/engine/deliver";
-import { tr } from "@/engine/i18n";
+import { buildReturn, fileReturn, rcmAnswer, fileGstr1Only, setFilingFrequency } from "@/engine/flows/returns";
 import { audit } from "@/engine/ctx";
 import { toPaise } from "@/gst/money";
-import { upgrade, requestPayout, simulatePayout } from "@/engine/flows/account";
+import { upgrade } from "@/engine/flows/account";
 import { endSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
@@ -168,41 +165,5 @@ export async function fileGstr1Action(period: string, pin: string) {
 }
 
 export async function goPlus() { const { user, business } = await requireOwner(); await upgrade(business.id, user.id); revalidatePath("/app", "layout"); }
-
-export async function caApprove(returnId: string) {
-  const acc = await requireAccountant();
-  const r = await db.query.gstReturns.findFirst({ where: eq(t.gstReturns.id, returnId) });
-  if (!r || r.status !== "draft") return;
-  const link = await db.query.accountantLinks.findFirst({ where: and(eq(t.accountantLinks.accountantId, acc.id), eq(t.accountantLinks.businessId, r.businessId)) });
-  if (!link) return;
-  await accountantApprove(acc.id, r);
-  revalidatePath("/ca", "layout");
-}
-export async function caApproveNotice(id: string) {
-  const acc = await requireAccountant();
-  try { await approveNotice(acc.id, id); } catch { return { error: "portal" as const }; }
-  revalidatePath("/ca", "layout");
-  return { ok: true as const };
-}
-
-/** The accountant answers a question Lekha wasn't sure about; the answer goes to the owner on their channel. */
-export async function caAnswerQuestion(id: string, answer: string) {
-  const acc = await requireAccountant();
-  const text = answer.trim();
-  if (text.length < 2) return { error: "empty" as const };
-  const q = await db.query.questions.findFirst({ where: eq(t.questions.id, id) });
-  if (!q?.businessId || q.status === "answered") return { error: "none" as const };
-  const link = await db.query.accountantLinks.findFirst({ where: and(eq(t.accountantLinks.accountantId, acc.id), eq(t.accountantLinks.businessId, q.businessId)) });
-  if (!link) return { error: "none" as const };
-  await db.update(t.questions).set({ status: "answered", answer: text.slice(0, 2000), answeredBy: acc.id, answeredAt: new Date() }).where(eq(t.questions.id, id));
-  await audit(q.businessId, acc.id, "question.answered", { questionId: id }, { verification: "session" });
-  const owner = await db.query.users.findFirst({ where: eq(t.users.id, q.userId) });
-  if (owner) await notify(owner.id, [{ type: "text", text: tr(owner.lang, "ca_answer", { name: acc.name ?? "", question: q.question.slice(0, 200), answer: text.slice(0, 2000) }) }]);
-  revalidatePath("/ca", "layout");
-  return { ok: true as const };
-}
-
-export async function caPayout() { const acc = await requireAccountant(); await requestPayout(acc.id); revalidatePath("/ca", "layout"); }
-export async function caSimulatePaid(id: string) { const acc = await requireAccountant(); await simulatePayout(acc.id, id); revalidatePath("/ca", "layout"); }
 
 export async function logout() { await endSession(); redirect("/"); }

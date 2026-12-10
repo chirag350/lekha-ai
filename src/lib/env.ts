@@ -39,9 +39,6 @@ const schema = z.object({
   LYZR_BASE_URL: z.string().default("https://agent-prod.studio.lyzr.ai"),
   LYZR_AGENT_ROUTER: opt,
   LYZR_AGENT_INTAKE: opt,
-  LYZR_AGENT_CREDIT_GUARD: opt,
-  LYZR_AGENT_TRUCK_SHIELD: opt,
-  LYZR_AGENT_RETURN: opt,
   LYZR_AGENT_RULES: opt,
   LYZR_AGENT_NOTICE: opt,
   /** Reads bill/notice photos (PDFs go to the LLM directly). */

@@ -1,20 +1,17 @@
 /**
- * Notice Triage (7th agent): DRC-01B, DRC-01C and ASMT-10.
+ * Notice Triage (Lyzr agent): DRC-01B, DRC-01C and ASMT-10.
  * Code works out the gap, the lawful explanations found in the business's own books, the DRC-03 amount and the
- * reply clock. The agent only writes the words. Nothing is sent until the accountant signs off in /ca.
+ * reply clock. The agent only writes the owner summary and reply draft.
  */
 import { stage } from "@/lib/progress";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
-import type { NoticeStatus } from "@/db/schema";
 import type { Vision } from "@/agents/vision";
 import { runAgent } from "@/agents/run";
 import { findRules } from "@/agents/rag";
 import { NOTICE_RULES, noticeClock, reconcileNotice, type Explanation, type NoticeType } from "@/gst/notices";
 import { toPaise } from "@/gst/money";
 import { todayIST } from "@/gst/period";
-import { env } from "@/lib/env";
-import { portal, SIM_BADGE } from "@/portal";
 import { audit, type Ctx } from "../ctx";
 import { money, dmy, monthName, tr } from "../i18n";
 import { notify } from "../deliver";
@@ -47,11 +44,6 @@ export async function findExplanations(businessId: string, type: NoticeType, per
   const reclaimed = bills.filter((b) => b.paymentStatus === "PAID" && b.paymentAlertStage === "overdue");
   if (reclaimed.length) out.push({ kind: "rule37_reclaim", amountPaise: reclaimed.reduce((a, b) => a + taxOf(b), 0), billIds: reclaimed.map((b) => b.id) });
   return out;
-}
-
-async function accountantsOf(businessId: string) {
-  return db.select({ u: t.users }).from(t.accountantLinks).innerJoin(t.users, eq(t.users.id, t.accountantLinks.accountantId))
-    .where(eq(t.accountantLinks.businessId, businessId)).then((r) => r.map((x) => x.u));
 }
 
 export async function triageNotice(ctx: Ctx, v: Vision, filePath: string | null) {
@@ -96,38 +88,15 @@ export async function triageNotice(ctx: Ctx, v: Vision, filePath: string | null)
   }).returning();
   await audit(biz.id, ctx.user.id, "notice.triaged", { noticeId: row.id, type, gap: rec.gapPaise, drc03: rec.payViaDrc03Paise });
 
-  const accs = await accountantsOf(biz.id);
   const lines = [
     ctx.t("notice_triage_title", { type, ref: n.ref_no ?? "" }), "",
     ctx.t("notice_clock", { date: dmy(clock.dueOn), days: clock.daysLeft }),
     ...(rule.blocksGstr1 ? [ctx.t("notice_rule596")] : []),
     "", ctx.t("notice_amounts", { gap: money(rec.gapPaise, ctx.lang), explained: money(rec.explainedPaise, ctx.lang), pay: money(rec.payViaDrc03Paise, ctx.lang) }),
     ...(ownerMessage ? ["", ownerMessage] : []),
-    "", ctx.t(accs.length ? "notice_sent_ca" : "notice_no_ca"),
+    "", ctx.t("notice_sent_ca"),
   ];
   ctx.say(lines.join("\n"));
-  for (const a of accs) {
-    await notify(a.id, [{ type: "link", text: tr(a.lang, "notice_for_ca", { business: biz.name, type, date: dmy(clock.dueOn), drc03: money(rec.payViaDrc03Paise, a.lang) }),
-      url: `${env.APP_URL}/ca/notices/${row.id}`, label: tr(a.lang, "b_review") }]);
-  }
-}
-
-/** Accountant sign-off: the reply goes to the (simulated) portal and the owner is told. */
-export async function approveNotice(accountantId: string, noticeId: string) {
-  const nt = await db.query.notices.findFirst({ where: eq(t.notices.id, noticeId) });
-  if (!nt || nt.status === "replied") return null;
-  const link = await db.query.accountantLinks.findFirst({ where: and(eq(t.accountantLinks.accountantId, accountantId), eq(t.accountantLinks.businessId, nt.businessId)) });
-  if (!link) return null;
-  const r = await portal.replyNotice({ businessId: nt.businessId, noticeType: nt.noticeType ?? "" });
-  const [done] = await db.update(t.notices).set({ status: "replied" satisfies NoticeStatus, approvedBy: accountantId, approvedAt: new Date(), simRef: r.ref })
-    .where(eq(t.notices.id, noticeId)).returning();
-  await audit(nt.businessId, accountantId, "notice.reply_signed_simulated", { noticeId, ref: r.ref }, { verification: "session" });
-  const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, nt.businessId) });
-  if (biz?.ownerId) {
-    const owner = await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) });
-    if (owner) await notify(owner.id, [{ type: "text", text: `${tr(owner.lang, "notice_replied", { type: nt.noticeType ?? "", ref: r.ref })}\n${SIM_BADGE}` }]);
-  }
-  return done;
 }
 
 /** Scheduler: countdown alerts at 3 days, 1 day and when the reply is overdue. */
@@ -140,13 +109,13 @@ export async function noticeTick(now = new Date()) {
     const stage = c.overdue ? "overdue" : c.daysLeft <= 1 ? "d1" : c.daysLeft <= 3 ? "d3" : null;
     if (!stage || nt.alertStage === stage) continue;
     const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, nt.businessId) });
-    const people = [...(biz?.ownerId ? [biz.ownerId] : []), ...(await accountantsOf(nt.businessId)).map((a) => a.id)];
-    for (const uid of people) {
-      const u = await db.query.users.findFirst({ where: eq(t.users.id, uid) });
-      if (!u) continue;
-      const key = stage === "overdue" ? "notice_overdue" : "notice_due_soon";
-      const extra = stage === "overdue" && c.gstr1Blocked ? `\n${tr(u.lang, "notice_rule596")}` : "";
-      await notify(u.id, [{ type: "text", text: tr(u.lang, key, { type: nt.noticeType, date: dmy(c.dueOn), days: c.daysLeft }) + extra }]);
+    if (biz?.ownerId) {
+      const u = await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) });
+      if (u) {
+        const key = stage === "overdue" ? "notice_overdue" : "notice_due_soon";
+        const extra = stage === "overdue" && c.gstr1Blocked ? `\n${tr(u.lang, "notice_rule596")}` : "";
+        await notify(u.id, [{ type: "text", text: tr(u.lang, key, { type: nt.noticeType, date: dmy(c.dueOn), days: c.daysLeft }) + extra }]);
+      }
     }
     await db.update(t.notices).set({ alertStage: stage }).where(eq(t.notices.id, nt.id));
     sent++;

@@ -13,7 +13,7 @@ import path from "node:path";
 import { mkdirSync } from "node:fs";
 import {
   pptxgen, applyTheme, OUT_DIR,
-  iconImg, shotImg, qrImg, addCard, addIconBadge, addPill,
+  iconImg, shotImg, qrImg, addCard, addPill,
 } from "./shared.mjs";
 import { SLIDE_CONTENT as C, assertCleanContent } from "./pitch-content.mjs";
 
@@ -893,7 +893,7 @@ async function buildPresentation(theme) {
       fill: dark ? theme.cardDark : (theme.usePurpleHaloHeader ? theme.cardAlt1 : theme.cardLight),
       border: dark ? theme.surfaceBorderDark : theme.surfaceBorder,
     });
-    s.addText("Demo Access PINs: Shop Owner PIN 1234  ·  JanAI Kiosk PIN 2468  ·  EN / HI / KN", {
+    s.addText("Unified Demo PIN: 2468 (Vijaya Shop, Annapoorna Canteen & JanAI) · EN / HI / KN", {
       x: 0.78, y: 6.38, w: 7.3, h: 0.44,
       isTextBox: true, margin: 0, valign: "middle", align: "center",
       fontFace: theme.bodyFont, fontSize: 11, bold: true, color: dark ? theme.accent : theme.primary,

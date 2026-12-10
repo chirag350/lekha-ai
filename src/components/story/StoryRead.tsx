@@ -5,7 +5,9 @@ import { BookOpen, FileText, Play } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { ACTS, CHAPTERS, type Chapter } from "@/story/script";
 import { Fit } from "./parts";
+import { JudgeExpressCard } from "./JudgeExpressCard";
 import { SCENES, SHEET } from "./Scenes";
+import type { EvalSnapshot } from "@/evals/snapshot";
 import "./story.css";
 
 /** One finished scene, still live: the PIN pad on the return works here too. */
@@ -20,7 +22,7 @@ function Still({ ch, links }: { ch: Chapter; links: { telegram: string | null } 
 }
 
 /** The whole story on one page: everything visible, nothing timed. Also what a screen reader or a no-JS visit gets. */
-export function StoryRead({ links }: { links: { telegram: string | null } }) {
+export function StoryRead({ links, snap, scorecard }: { links: { telegram: string | null }; snap?: EvalSnapshot | null; scorecard?: React.ReactNode }) {
   const opensAct = (i: number) => i === 0 || CHAPTERS[i - 1].act !== CHAPTERS[i].act;
   return (
     <div lang="en" className="min-h-dvh bg-ground">
@@ -31,9 +33,13 @@ export function StoryRead({ links }: { links: { telegram: string | null } }) {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="max-w-3xl py-14">
+        <div className="pt-8 space-y-6">
+          <JudgeExpressCard snap={snap} />
+          {scorecard && <div className="rounded-2xl border border-line bg-card p-5">{scorecard}</div>}
+        </div>
+        <div className="max-w-3xl py-12">
           <h1 className="display text-[clamp(2.4rem,5.4vw,4.4rem)]">A month at <span className="marker">Vijaya Precision Works</span></h1>
-          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">The whole story on one page. Vijaya and her shop are made up. The rules, deadlines and penalties are real, and every rupee is in the demo business <a href="/demo?as=gauntlet" className="font-medium text-blue underline">Demo: Vijaya Precision Works</a>.</p>
+          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">The whole story on one page. Vijaya and her shop are simulated; our field interviews are real; and every rupee below matches the seeded demo business <a href="/demo?as=owner" className="font-medium text-blue underline">Demo: Vijaya Precision Works</a> (PIN 2468).</p>
           <nav aria-label="Chapters" className="mt-8 flex flex-wrap gap-1.5">
             {CHAPTERS.map((c, i) => <a key={c.id} href={`#${c.id}`} className="rounded-full bg-card px-3 py-1.5 text-[0.85rem] font-medium ring-1 ring-line hover:ring-ink-3"><span className="tnum text-ink-3">{i + 1}</span> {c.title}</a>)}
           </nav>

@@ -67,7 +67,7 @@ export async function buildDeck4Swiss() {
       { x: 0.58, y: 2.52, w: 4.65, h: 1.48, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 13.5, color: S.mutedDark }
     );
     s.addShape("line", { x: 0.58, y: 4.24, w: 4.65, h: 0, line: { color: S.lineDark, width: 0.8 } });
-    s.addText("Starter ₹0\nOwner Plus ₹399 / mo\nCA Seat ₹99 – 149 / client", {
+    s.addText("Free Plan ₹0 / mo (10 bills)\nLekha Pro ₹400 / mo (Unlimited)\nYearly ₹350 / mo (₹4,200 / yr)", {
       x: 0.58, y: 4.46, w: 4.65, h: 1.25, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 14.5, bold: true, color: S.white,
     });
     s.addText(URL_DISPLAY, { x: 0.58, y: 5.95, w: 4.65, h: 0.42, isTextBox: true, margin: 0, fontFace: "DejaVu Sans Mono", fontSize: 16, bold: true, color: S.vermilion });
@@ -83,20 +83,20 @@ export async function buildDeck4Swiss() {
   // S2 — OVERSIZED STATISTICAL MONOLITH
   {
     const s = pres.addSlide();
-    addSwissChrome(s, { section: "01 · THE COST OF BLINDNESS", title: "What one month of compliance leakage costs a workshop", slideNum: 2 });
-    s.addNotes("Giant stark number on left + 4 clean numbered rows right.");
+    addSwissChrome(s, { section: "01 · THE COST OF BLINDNESS", title: "What GST leaks & zero-income statutory fines cost an MSME", slideNum: 2 });
+    s.addNotes("Giant stark number on left + 4 clean numbered rows right, featuring the Dec ₹20k FSSAI trap.");
 
-    s.addText("₹2,34,000+", { x: 0.58, y: 1.7, w: 5.4, h: 1.1, isTextBox: true, margin: 0, fontFace: S.font, fontSize: 48, bold: true, color: S.vermilion });
-    s.addText("Single-month rupee exposure inside an ordinary 4-machine Peenya shop.", { x: 0.58, y: 2.9, w: 5.1, h: 0.85, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 14.5, color: S.ink2 });
+    s.addText("₹2,54,000+", { x: 0.58, y: 1.7, w: 5.4, h: 1.1, isTextBox: true, margin: 0, fontFace: S.font, fontSize: 48, bold: true, color: S.vermilion });
+    s.addText("Combined GST exposure & zero-income FSSAI fine at a real MSME workshop.", { x: 0.58, y: 2.9, w: 5.1, h: 0.85, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 14.5, color: S.ink2 });
     s.addShape("line", { x: 0.58, y: 3.98, w: 5.1, h: 0, line: { color: S.line, width: 1 } });
     s.addText("18.0 hrs → 1.5 hrs / mo", { x: 0.58, y: 4.24, w: 5.1, h: 0.5, isTextBox: true, margin: 0, fontFace: S.font, fontSize: 22, bold: true, color: S.ink });
-    s.addText("92% paperwork reduction via daily voice/photo intake + deterministic code.", { x: 0.58, y: 4.82, w: 5.1, h: 0.78, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 12.2, color: S.ink2 });
+    s.addText("92% paperwork reduction via daily voice/mail intake + nil-return calendar.", { x: 0.58, y: 4.82, w: 5.1, h: 0.78, isTextBox: true, margin: 0, wrap: true, fontFace: S.font, fontSize: 12.2, color: S.ink2 });
 
     [
-      ["01", "Supplier Defaults (₹54,000)", "Vendor skips GSTR-1 → buyer cash credit frozen u/s 16(2)(aa) & Rule 36(4)."],
-      ["02", "Highway Detention (₹1,80,000)", "Missed 8h Part-B extension (Rule 138(10)) invites 200% s.129 fine; >180d docs block EWBs."],
-      ["03", "Faded Bills & s.17(5) Blocks", "Guessing blurry thermal digits or claiming food/canteen invites DRC-01B scrutiny."],
-      ["04", "Non-GST Laws & Buried Notices", "TDS Form 138/140 (₹200/d), FSSAI Form D1 (₹100/d), PF/ESI & s.43B(h) missed."],
+      ["01", "Zero-Income FSSAI Fine (₹20,000)", "MSME owner assumed ₹0 income/expenses meant no filing; missed May 31 D-1 (₹100/d) till Dec."],
+      ["02", "Supplier Defaults (₹54,000)", "Vendor skips GSTR-1 → buyer cash credit frozen u/s 16(2)(aa) & Rule 36(4)."],
+      ["03", "Highway Detention (₹1,80,000)", "Missed 8h Part-B extension (Rule 138(10)) invites 200% s.129 fine; >180d docs block EWBs."],
+      ["04", "Non-GST Laws & Buried Mail", "TDS Form 138/140 (₹200/d), PF/ESI, s.43B(h) & blurry s.17(5) bills trigger late notices."],
     ].forEach(([num, h, d], i) => {
       const py = 1.38 + i * 1.38;
       s.addText(num, { x: 6.18, y: py + 0.04, w: 0.65, h: 0.46, isTextBox: true, margin: 0, fontFace: S.font, fontSize: 22, bold: true, color: S.vermilion });
@@ -115,7 +115,7 @@ export async function buildDeck4Swiss() {
     const cols = [
       ["01 · INGESTION", "3 Languages", "Meet Owners Daily", "Drop crumpled photos on Telegram/WhatsApp, speak Saaras v4 voice (EN/HI/KN), or forward official tax & FSSAI mails.", "No manual typing", S.softGray, S.ink],
       ["02 · INTELLIGENCE", "48 Rules", "Dual-Pass + Code Math", "10 Zod-typed roles extract bills & search 48 dated laws; pure integer-paise code computes 3.1(a)/4A/4B(1) & 180d limits.", "Zero LLM arithmetic", S.obsidian, S.white],
-      ["03 · CONTROL", "4-Digit PIN", "Owners Decide First", "Ambiguous IDs null cleanly; owners edit any field inline on web, add custom shop tasks & approve with PIN 1234.", "Zero auto-filing", S.vermilionSoft, S.ink],
+      ["03 · CONTROL", "4-Digit PIN", "Owners Decide First", "Ambiguous IDs null cleanly; owners edit any field inline on web, add custom shop tasks & approve returns & sends with PIN 2468.", "Zero auto-filing", S.vermilionSoft, S.ink],
     ];
     cols.forEach(([k, big, h, d, foot, bg, fg], i) => {
       const cx = 0.58 + i * 4.14;
@@ -139,7 +139,7 @@ export async function buildDeck4Swiss() {
       x: 0.58, y: 1.28, w: 7.75,
       shotName: "crop_compliance",
       label: "Unified Statutory Radar · TDS, GST, PF/ESI, FSSAI & KSPCB",
-      caption: "6 onboarding questions track 33 statutory items + custom shop tasks + pause switch",
+      caption: "6 onboarding questions track 33 statutory items (even ₹0 nil returns) + custom tasks",
       radius: 0.02, border: S.line, fontFace: S.font,
     });
 
@@ -181,8 +181,8 @@ export async function buildDeck4Swiss() {
     s.addNotes("Crisp 3-column Swiss layout with bottom vermilion invariant lines.");
 
     [
-      ["crop_bills", "Owner · Flagged Bills", "Shop Owner", "Action radar + inline manual bill override & PIN 1234 approval.", "Demo PIN 1234"],
-      ["ca_clients", "CA · Risk Portfolio", "Accountant", "Designed for 200+ client triage, DRC replies & Tally XLSX/ZIP.", "Worst-First Triage"],
+      ["crop_bills", "Owner · Flagged Bills", "Shop Owner", "Action radar + inline manual bill override & PIN 2468 approval.", "Demo PIN 2468"],
+      ["owner_compliance", "Canteen · FSSAI Demo", "Food & Mess", "Prevents ₹20k FSSAI Form D-1/FoSCoS fine, 12-staff ESI & 43B(h) dues.", "FSSAI + 1-Click CA Pack"],
       ["janai_kiosk", "JanAI · Voice Kiosk", "JanAI Café", "Assisted community mode with Saaras/Bulbul audio & lockout guard.", "5-Try / 15-Min Lockout"],
     ].forEach(([shot, lbl, t, d, tag], i) => {
       const rx = 0.58 + i * 4.14;
@@ -240,7 +240,7 @@ export async function buildDeck4Swiss() {
   // S8 — MARGIN WATERFALL + VERIFIED SCORECARD
   {
     const s = pres.addSlide();
-    addSwissChrome(s, { section: "07 · UNIT ECONOMICS & BENCHMARKS", title: "86.5% direct GM at ₹399/mo + automated QA proof", slideNum: 8 });
+    addSwissChrome(s, { section: "07 · UNIT ECONOMICS & BENCHMARKS", title: "Direct MSME Pricing (Free ₹0 / Pro ₹400 Unlimited) + 8/8 Evals", slideNum: 8 });
     s.addNotes("Native margin waterfall + 4 oversized proof cards + transparent scope.");
 
     addMarginWaterfall(s, {
@@ -264,7 +264,7 @@ export async function buildDeck4Swiss() {
     });
 
     addCard(s, { x: 0.58, y: 5.2, w: 12.17, h: 1.56, fill: S.obsidian, border: null, radius: 0.02 });
-    s.addText("Starter ₹0 · Owner Plus ₹399/mo · CA Seat ₹99–149/client (1,000 CAs → 25k shops). Transparent Scope: OCR, 8+ calendars, mail inbox, GSTR-2B matching, Tally XLSX & PIN audit log run live; GST ARN/e-way & WhatsApp Cloud are labelled adapters.", {
+    s.addText("Free ₹0/mo (10 bills/mo) · Lekha Pro ₹400/mo (₹350/mo yearly) strictly unlimited bills + 1-click CA Pack. Transparent Scope: OCR, 8+ calendars, mail inbox, GSTR-2B matching, Tally XLSX & PIN audit log run live; GST ARN/e-way & WhatsApp Cloud are labelled adapters.", {
       x: 0.88, y: 5.38, w: 11.55, h: 1.2, isTextBox: true, margin: 0, valign: "middle", wrap: true, fontFace: S.font, fontSize: 11.8, color: S.white,
     });
   }
@@ -279,7 +279,7 @@ export async function buildDeck4Swiss() {
       x: 0.58, y: 1.28, w: 5.8,
       shotName: "crop_live_stream",
       label: "Live Projector Latency Telemetry",
-      caption: "Owner Demo PIN 1234 · JanAI Kiosk PIN 2468 · Zero login",
+      caption: "Owner Demo PIN 2468 · JanAI Kiosk PIN 2468 · Zero login",
       dark: true, frameFill: "1A1E26", barFill: "0E1117", border: S.lineDark, labelColor: S.white, radius: 0.02, fontFace: S.font,
     });
 
@@ -293,7 +293,7 @@ export async function buildDeck4Swiss() {
     });
 
     addCard(s, { x: 6.58, y: 1.28, w: 1.32, h: 5.5, fill: "1A1E26", border: S.lineDark, radius: 0.02 });
-    s.addText("TRY NOW\n\n01\nReceipt\nPhoto\n\n02\nFSSAI D1\nRule Q\n\n03\nInline\nBill Edit\n\n04\nPIN 1234\nApprove", {
+    s.addText("TRY NOW\n\n01\nReceipt\nPhoto\n\n02\nFSSAI D1\nRule Q\n\n03\nInline\nBill Edit\n\n04\nPIN 2468\nApprove", {
       x: 6.64, y: 1.48, w: 1.2, h: 5.1, isTextBox: true, margin: 0, align: "center", fontFace: S.font, fontSize: 10.8, bold: true, color: S.mutedDark,
     });
   }

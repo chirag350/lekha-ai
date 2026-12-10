@@ -94,14 +94,8 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   const inb = ctx.inbound!;
   const text = inb.kind === "text" ? (inb.text ?? "").trim() : "";
 
-  // Deep links: web login codes, referral codes, accountant invites.
+  // Deep links: web login codes.
   if (inb.startParam?.startsWith("login_")) return acc.loginWithCode(ctx, inb.startParam.slice(6));
-  if (inb.startParam?.startsWith("ref_") && !ctx.user.consentAt) { await ctx.setState({ ...ctx.state, ref: inb.startParam.slice(4) }); return startOnboarding(ctx); }
-  if (inb.startParam?.startsWith("acc_")) {
-    if (ctx.user.consentAt && ctx.user.role === "accountant") return acc.joinAsAccountant(ctx, inb.startParam.slice(4));
-    await ctx.setState({ ...ctx.state, accToken: inb.startParam.slice(4) });
-    return startOnboarding(ctx);
-  }
 
   if (needsOnboarding(ctx)) {
     if ((inb.kind === "image" || inb.kind === "document") && ctx.state.step === "biz_gstin" && inb.media) {
@@ -172,15 +166,13 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
   // Quick keywords (no AI needed)
   if (KEYWORDS.greeting.test(text) && text.length < 20) return showMenu(ctx);
   if (KEYWORDS.thanks.test(text)) return ctx.sayKey("thanks");
-  if (KEYWORDS.web.test(text)) return acc.webLink(ctx, ctx.user.role === "accountant" ? "/ca" : "/app");
+  if (KEYWORDS.web.test(text)) return acc.webLink(ctx, "/app");
   if (KEYWORDS.return.test(text)) return menuItem(ctx, "return", flush);
   if (KEYWORDS.credit.test(text)) return menuItem(ctx, "credit", flush);
   if (KEYWORDS.trucks.test(text)) return menuItem(ctx, "trucks", flush);
   if (KEYWORDS.compliance.test(text)) return menuItem(ctx, "compliance", flush);
   if (KEYWORDS.inbox.test(text)) return menuItem(ctx, "inbox", flush);
   if (KEYWORDS.language.test(text)) return acc.pickLang(ctx);
-  if (KEYWORDS.refer.test(text)) return acc.refer(ctx);
-  if (KEYWORDS.earnings.test(text)) return acc.earnings(ctx);
   const find = text.match(KEYWORDS.find);
   if (find && ctx.business) return findBills(ctx, find[2]);
 
@@ -197,12 +189,11 @@ async function route(ctx: Ctx, flush: () => Promise<void>) {
     case "greeting": case "menu": case "help": return showMenu(ctx);
     case "thanks": return ctx.sayKey("thanks");
     case "send_bill": return ctx.sayKey("send_bill_help");
-    case "credit": case "trucks": case "return": case "notice": case "refer": case "earnings": case "clients": case "upgrade": case "compliance": case "inbox":
+    case "credit": case "trucks": case "return": case "notice": case "upgrade": case "compliance": case "inbox":
       return menuItem(ctx, intent, flush);
     case "language": return acc.pickLang(ctx);
     case "voice_setting": return acc.voicePick(ctx);
-    case "web_login": return acc.webLink(ctx, ctx.user.role === "accountant" ? "/ca" : "/app");
-    case "add_accountant": return menuItem(ctx, "accountant", flush);
+    case "web_login": return acc.webLink(ctx, "/app");
     case "delete_data": return acc.askDelete(ctx);
     case "export_data": return acc.exportData(ctx);
     case "find_bill": return ctx.business ? findBills(ctx, question ?? text) : ctx.sayKey("only_owner");
@@ -220,7 +211,7 @@ async function findBills(ctx: Ctx, query: string) {
 
 async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
   const owner = ctx.user.role === "owner";
-  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "accountant", "gstin", "upgrade", "filing", "compliance", "inbox"];
+  const needBiz = ["bill", "sale", "credit", "trucks", "return", "notice", "2b", "gstin", "upgrade", "filing", "compliance", "inbox"];
   if (needBiz.includes(item) && (!owner || !ctx.business)) { ctx.sayKey("only_owner"); return; }
   switch (item) {
     case "bill": return ctx.sayKey("send_bill_help");
@@ -231,22 +222,18 @@ async function menuItem(ctx: Ctx, item: string, flush: () => Promise<void>) {
     case "ask": await ctx.setState({ step: "ask" }); return ctx.sayKey("ask_prompt");
     case "notice": await ctx.setState({ step: "notice_wait" }); return ctx.sayKey("notice_prompt");
     case "2b": await ctx.setState({ step: "g2b_wait" }); return ctx.sayKey("g2b_prompt");
-    case "web": return acc.webLink(ctx, owner ? "/app" : "/ca");
+    case "web": return acc.webLink(ctx, "/app");
     case "compliance": return showCompliance(ctx);
     case "inbox": return showInbox(ctx);
     case "more": return showMenu(ctx, true);
     case "lang": return acc.pickLang(ctx);
     case "gstin": await ctx.setState({ step: "set_gstin" }); return ctx.sayKey("ask_gstin");
-    case "accountant": return acc.accountantInvite(ctx);
     case "filing": return ctx.buttons(ctx.t("filing_pick", { now: ctx.t(ctx.business?.filingFrequency === "QRMP" ? "b_qrmp" : "b_monthly") }),
       [{ id: "filing:MONTHLY", title: ctx.t("b_monthly") }, { id: "filing:QRMP", title: ctx.t("b_qrmp") }]);
     case "voice": return acc.voicePick(ctx);
     case "export": return acc.exportData(ctx);
     case "delete": return acc.askDelete(ctx);
     case "upgrade": return acc.offerUpgrade(ctx);
-    case "refer": return acc.refer(ctx);
-    case "earnings": return acc.earnings(ctx);
-    case "clients": return acc.clients(ctx);
   }
   void flush;
 }

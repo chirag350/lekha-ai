@@ -18,7 +18,8 @@ The WhatsApp code stays in the repo (`src/channels/whatsapp.ts`) behind `WHATSAP
 |---|---|---|
 | Telegram | Scan the QR on the slide or `/try`, tap **Start** | Same engine, buttons, voice notes, PDFs |
 | Web | Chat on `/try` or the landing page | Guest session, no login |
-| Demo businesses | `/demo`, `/demo?as=gauntlet`, `/demo?as=accountant`, `/demo?as=janai` | Labelled demo data |
+| Demo businesses | `/demo`, `/demo?as=owner` (and silent redirect from `?as=gauntlet`), `/demo?as=canteen`, `/demo?as=janai` | Labelled demo data (PIN `2468`) |
+| Architecture & evals | `/judges`, `/evals` | 7 Lyzr agents + deterministic TypeScript split & live scorecard |
 | Live screen | `/live` on the projector | Every real message arriving, names hidden, with reply time |
 
 ## Build list

@@ -1,4 +1,4 @@
-// Visits app pages as the demo owner, gauntlet owner, JanAI operator, and demo accountant; saves screenshots and prints console/page errors.
+// Visits app pages as the demo owner, canteen owner, and JanAI operator; saves screenshots and prints console/page errors.
 import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 const base = process.argv[2] ?? "http://localhost:3000";
@@ -25,10 +25,9 @@ async function run(entry, paths, w, h, tag) {
   await ctx.close();
 }
 const ownerPaths = ["/app", "/app/compliance", "/app/compliance/inbox", "/app/bills", "/app/bills?f=problems", "/app/credit", "/app/trucks", "/app/return/2026-11"];
-await run("/demo?as=gauntlet", ownerPaths, 1440, 900, "d");
-await run("/demo?as=gauntlet", ownerPaths, 390, 844, "m");
-await run("/demo?as=accountant", ["/ca", "/ca/notices", "/ca/questions", "/ca/earnings", "/ca/evals"], 1440, 900, "d");
-await run("/demo?as=accountant", ["/ca"], 390, 844, "m");
+await run("/demo?as=owner", ownerPaths, 1440, 900, "d");
+await run("/demo?as=owner", ownerPaths, 390, 844, "m");
+await run("/demo?as=canteen", ["/app", "/app/compliance", "/app/compliance/inbox"], 1440, 900, "c");
 await run("/demo?as=janai", ["/janai"], 1440, 900, "d");
-await run("/", ["/", "/try", "/live", "/story", "/login", "/mock-portal", "/r/DEMO01", "/t/demo"], 1440, 900, "d");
+await run("/", ["/", "/try", "/live", "/story", "/login", "/mock-portal", "/judges", "/evals", "/t/demo"], 1440, 900, "d");
 await b.close();

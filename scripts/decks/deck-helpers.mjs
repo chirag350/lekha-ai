@@ -105,7 +105,7 @@ export function addFramedShot(slide, {
 export async function addQrAccessCard(slide, {
   x, y, w, h,
   bannerFill, bannerTextColor, title, sublines, urlText = URL_DISPLAY,
-  accentColor = "1D4ED8", border = null, fontFace = "Noto Sans", headFont = "Noto Sans", onDark = false,
+  accentColor = "1D4ED8", border = null, fontFace = "Noto Sans", headFont = "Noto Sans",
 }) {
   addCard(slide, { x, y, w, h, fill: "FFFFFF", border, borderW: border ? 1.2 : 0, radius: 0.08 });
   slide.addShape("rect", { x: x + 0.01, y: y + 0.01, w: w - 0.02, h: 0.66, fill: { color: bannerFill }, line: { type: "none" } });
@@ -131,14 +131,14 @@ export async function addQrAccessCard(slide, {
   });
 }
 
-/** Stacked proportional Margin Breakdown strip for ₹399/mo Owner Plus (replaces raw 4-bar comparison). */
+/** Stacked proportional Margin Breakdown strip for ₹400/mo Lekha Pro. */
 export function addMarginWaterfall(slide, {
-  x, y, w, h, dark = false,
+  x, y, w, h,
   cAi = "C4361D", cInfra = "B45309", cMargin = "0A7A46",
   fontFace = "Noto Sans", titleColor, textColor, mutedColor, bgCard, borderColor,
 }) {
   addCard(slide, { x, y, w, h, fill: bgCard, border: borderColor, radius: 0.08 });
-  slide.addText("86.5% Direct Margin (₹345 Kept / ₹399 Mo)", {
+  slide.addText("Direct-to-MSME Economics (₹400/mo · ₹350/mo Yearly)", {
     x: x + 0.22, y: y + 0.14, w: w - 0.44, h: 0.34,
     isTextBox: true, margin: 0, wrap: true, fontFace, fontSize: 11.8, bold: true, color: titleColor,
   });
@@ -148,15 +148,15 @@ export function addMarginWaterfall(slide, {
   });
 
   const barX = x + 0.22, barY = y + 0.88, barW = w - 0.44, barH = 0.56;
-  const wAi = +(barW * (38 / 399)).toFixed(3);
-  const wInf = +(barW * (16 / 399)).toFixed(3);
+  const wAi = +(barW * (38 / 400)).toFixed(3);
+  const wInf = +(barW * (16 / 400)).toFixed(3);
   const wGm = +(barW - wAi - wInf).toFixed(3);
 
   slide.addShape("rect", { x: barX, y: barY, w: wAi, h: barH, fill: { color: cAi }, line: { type: "none" } });
   slide.addShape("rect", { x: barX + wAi, y: barY, w: wInf, h: barH, fill: { color: cInfra }, line: { type: "none" } });
   slide.addShape("rect", { x: barX + wAi + wInf, y: barY, w: wGm, h: barH, fill: { color: cMargin }, line: { type: "none" } });
 
-  slide.addText("₹345 Gross Margin (86.5%)", {
+  slide.addText("₹346 / mo Net Value (₹400 Pro)", {
     x: barX + wAi + wInf + 0.08, y: barY, w: wGm - 0.16, h: barH,
     isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace, fontSize: 12, bold: true, color: "FFFFFF",
   });
@@ -166,7 +166,7 @@ export function addMarginWaterfall(slide, {
     x: barX, y: legY, w: barW, h: 0.28,
     isTextBox: true, margin: 0, wrap: true, fontFace, fontSize: 10.6, bold: true, color: textColor,
   });
-  slide.addText("66.4% Net GM via CA channel after 20% partner share (₹1,158 CA CAC · ~3-mo payback)", {
+  slide.addText("Direct-to-MSME pricing — zero CA share · strictly unlimited bills · ~₹54/mo blended infra", {
     x: barX, y: legY + 0.3, w: barW, h: 0.44,
     isTextBox: true, margin: 0, wrap: true, fontFace, fontSize: 10.6, color: mutedColor,
   });

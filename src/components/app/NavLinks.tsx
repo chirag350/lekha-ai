@@ -2,42 +2,29 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, Users, Wallet, FileWarning, MessageCircleQuestion, Gauge, CalendarCheck } from "lucide-react";
+import { Home, Receipt, ShieldCheck, Truck, FileSpreadsheet, CalendarCheck } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 
-export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "side" | "bottom" }) {
+export function NavLinks({ variant }: { kind?: "owner"; variant: "side" | "bottom" }) {
   const t = useTranslations();
   const path = usePathname();
-  const items = kind === "owner"
-    ? [
-        { href: "/app", label: t("app.home"), Icon: Home },
-        { href: "/app/compliance", label: t("app.compliance"), Icon: CalendarCheck },
-        { href: "/app/bills", label: t("app.bills"), Icon: Receipt },
-        { href: "/app/credit", label: t("app.credit"), Icon: ShieldCheck },
-        { href: "/app/trucks", label: t("app.trucks"), Icon: Truck },
-        { href: "/app/return", label: t("app.return"), Icon: FileSpreadsheet },
-      ]
-    : [
-        { href: "/ca", label: t("ca.title"), Icon: Users },
-        { href: "/ca/notices", label: t("ca.notices"), Icon: FileWarning },
-        { href: "/ca/questions", label: t("ca.questions"), Icon: MessageCircleQuestion },
-        { href: "/ca/earnings", label: t("ca.earnings"), Icon: Wallet },
-        { href: "/ca/evals", label: t("ca.evals"), Icon: Gauge },
-      ];
-  const active = (href: string) => (href === "/app" || href === "/ca" ? path === href : path.startsWith(href));
+  const items = [
+    { href: "/app", label: t("app.home"), Icon: Home },
+    { href: "/app/compliance", label: t("app.compliance"), Icon: CalendarCheck },
+    { href: "/app/bills", label: t("app.bills"), Icon: Receipt },
+    { href: "/app/credit", label: t("app.credit"), Icon: ShieldCheck },
+    { href: "/app/trucks", label: t("app.trucks"), Icon: Truck },
+    { href: "/app/return", label: t("app.return"), Icon: FileSpreadsheet },
+  ];
+  const active = (href: string) => (href === "/app" ? path === href : path.startsWith(href));
 
   if (variant === "side")
     return (
       <nav className="space-y-1" data-tour="nav">
         {items.map(({ href, label, Icon }) => {
           const isAct = active(href);
-          const ca = kind === "ca";
-          const rowCls = ca
-            ? isAct ? "bg-[#1D4ED8] font-medium text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"
-            : isAct ? "bg-band font-medium text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink";
-          const iconCls = ca
-            ? isAct ? "text-white" : "text-slate-400"
-            : isAct ? "text-mark" : "text-ink-3";
+          const rowCls = isAct ? "bg-band font-medium text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink";
+          const iconCls = isAct ? "text-mark" : "text-ink-3";
           return (
             <Link key={href} href={href} aria-current={isAct ? "page" : undefined} title={label}
               className={`flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[1rem] transition-colors duration-150 group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:px-0 ${rowCls}`}>
@@ -49,7 +36,7 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
     );
 
   // Phones: four places plus Ask Lekha in the middle. Tax credit and Trucks are one tap away from Home.
-  const bottom = kind === "owner" ? [items[0], items[1], null, items[2], items[5]] : items;
+  const bottom = [items[0], items[1], null, items[2], items[5]];
   return (
     <nav data-tour="nav" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       {bottom.map((it) => it === null ? (

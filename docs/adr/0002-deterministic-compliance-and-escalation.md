@@ -1,8 +1,9 @@
-# Deterministic compliance dates and split escalation paths
+# Deterministic compliance engine and direct MSME escalation paths
 
-Statutory due dates and GST calculations are computed exclusively by pure, tested TypeScript code (`src/gst/` and `src/compliance/library.ts`) rather than AI prompts, ensuring identical inputs always produce identical deadlines and rupee figures. Additionally, when the rule-answering agent cannot verify an answer from the dated rule library, uncertain questions split by domain: tax, audit, and financial-filing questions escalate to the Business's linked Accountant, whereas operational and licensing questions (such as FSSAI, Shops & Establishments, Trade, Pollution, Labour, and IEC) never escalate to an Accountant and instead point directly to the official regulator portal.
+Statutory due dates, GST slabs, 2026 IMS transitions, CGST s.17(5) blocks, e-way thresholds, and MSME 43B(h) calculations are computed exclusively by pure, tested TypeScript code (`src/gst/` and `src/compliance/library.ts`) rather than AI prompts, ensuring identical inputs always produce identical deadlines and rupee figures. Additionally, when the `rules` or `noticeTriage` agent encounters a question outside the grounded statutory library, it sets `sure: false`, refuses to guess, links official regulator portals for licensing (e.g., FoSCoS / NSWS), and recommends consulting a qualified CA or tax professional when tax interpretation is uncertain.
 
 ## Consequences
 
-- `rules-data.ts` and the `rules` agent schema distinguish `tax_accounting` from `regulatory_licensing` so non-tax queries never create `/ca/questions` tickets or tell Owners to "ask your accountant".
-- Owners retain Manual Control via custom Compliance Tasks and inline Bill edits without bypassing deterministic validation (`checkBill`) or the append-only `audit_log`.
+- `rules-data.ts` and the `rules` agent distinguish grounded statutory rules from out-of-library queries so Lekha never hallucinates state/custom rules (`6/6` eval trap refusal pass rate).
+- Credit Guard, Truck Shield, and Returns prose wrappers were consolidated into deterministic TypeScript + localized templates (`bot.{en,hi,kn}.json`), leaving 7 genuinely agentic Lyzr workflows.
+- Owners retain manual control via custom Compliance Tasks, 2026 IMS Accept/Reject/Pending toggles, inline Bill edits/Undo, and 1-click Compliance Pack ZIP exports without bypassing deterministic validation (`checkBill`) or `audit_log`.

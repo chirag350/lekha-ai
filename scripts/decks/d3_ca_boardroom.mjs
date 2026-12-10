@@ -97,8 +97,8 @@ export async function buildDeck3NavyCA() {
 
     addFramedShot(s, {
       x: 6.48, y: 2.24, w: 6.27,
-      shotName: "ca_clients",
-      label: "Accountant Practice Console · Risk-Ranked MSME Portfolio",
+      shotName: "owner_compliance",
+      label: "Vijaya Precision Works · Reconciled ₹8.31L Sales / ₹52,524 Safe ITC",
       caption: "Priority triage across client filings, credit at risk & notices",
       dark: true, frameFill: N.navyCard, barFill: "0A162C", border: N.borderDark, labelColor: N.emeraldBright, radius: 0.04, fontFace: N.bodyFont,
     });
@@ -111,12 +111,12 @@ export async function buildDeck3NavyCA() {
     s.addNotes("Numbered audit comparison between client leakage and clean upstream capture.");
 
     addRailSheet(s, { x: 0.58, y: 1.24, w: 5.85, h: 5.56, railColor: N.crimson });
-    s.addText("Client Leakage Points (₹2,34,000+ Monthly Risk)", { x: 0.84, y: 1.42, w: 5.4, h: 0.36, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 14.5, bold: true, color: N.crimson });
+    s.addText("Client Leakage Points (₹2,54,000+ Real Risk)", { x: 0.84, y: 1.42, w: 5.4, h: 0.36, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 14.5, bold: true, color: N.crimson });
     [
-      ["01 · ₹54,000 ITC Freeze", "Vendor skips GSTR-1: s.16(2)(aa) & Rule 36(4) bar cash credit."],
-      ["02 · ₹1,80,000 Highway Fine", "Lapsed 8h Part-B window triggers 200% s.129(1) detention penalty."],
-      ["03 · s.17(5) & Faded Bills", "Canteen/motor credits or guessed digits draw DRC-01B notices."],
-      ["04 · Non-GST Statutory Gaps", "TDS Form 138/140 (₹200/d), PF/ESI, FSSAI D1 & s.43B(h) missed."],
+      ["01 · ₹20,000 Zero-Income FSSAI Fine", "Owner assumed ₹0 sales meant no May 31 D-1 filing → ₹100/d penalty hit in Dec."],
+      ["02 · ₹54,000 ITC Freeze", "Vendor skips GSTR-1: s.16(2)(aa) & Rule 36(4) bar buyer cash credit."],
+      ["03 · ₹1,80,000 Highway Fine", "Lapsed 8h Part-B window triggers 200% s.129(1) detention penalty."],
+      ["04 · Buried TDS/PF/ESI & s.17(5) Traps", "TDS Form 138/140 (₹200/d), PF/ESI, s.43B(h) & catering credit gaps missed."],
     ].forEach(([h, d], i) => {
       const cy = 2.0 + i * 1.18;
       s.addText(h, { x: 0.84, y: cy, w: 5.35, h: 0.3, isTextBox: true, margin: 0, fontFace: N.bodyFont, fontSize: 12.6, bold: true, color: N.ink });
@@ -125,12 +125,12 @@ export async function buildDeck3NavyCA() {
     });
 
     addRailSheet(s, { x: 6.9, y: 1.24, w: 5.85, h: 5.56, railColor: N.emerald });
-    s.addText("How Lekha AI Cleans Books Upstream", { x: 7.16, y: 1.42, w: 5.4, h: 0.36, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 14.5, bold: true, color: N.emerald });
+    s.addText("How Lekha AI Protects Clients Upstream", { x: 7.16, y: 1.42, w: 5.4, h: 0.36, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 14.5, bold: true, color: N.emerald });
     [
-      ["01 · Daily Chat & Voice Capture", "Owners snap receipts or speak Saaras v4 voice in EN / HI / KN."],
-      ["02 · Manual Field Verification", "Dual-pass checks null blurred IDs; owners edit any split inline."],
-      ["03 · DRC-01C & s.43B(h) Pre-Check", "Auto-maps ₹30.8k notice gap down to ₹10.8k net DRC-03."],
-      ["04 · Tally-Ready XLSX & Scrutiny ZIP", "Structured registers & 17(5) CSVs arrive clean inside CA Console."],
+      ["01 · Nil-Return & Statutory Calendar", "6 onboarding questions track FSSAI D-1 (even at ₹0 sales), TDS, PF/ESI & mail."],
+      ["02 · Daily Voice, Photo & IMAP Capture", "Owners snap bills or speak EN / HI / KN; ambiguous fields ask, never guess."],
+      ["03 · DRC-01C & s.43B(h) Pre-Check", "Auto-maps ₹30.8k notice gap down to ₹10.8k net DRC-03 before filing."],
+      ["04 · Tally-Ready XLSX & Scrutiny ZIP", "Structured registers & s.17(5) CSVs arrive clean inside the CA Console."],
     ].forEach(([h, d], i) => {
       const cy = 2.0 + i * 1.18;
       s.addText(h, { x: 7.16, y: cy, w: 5.35, h: 0.3, isTextBox: true, margin: 0, fontFace: N.bodyFont, fontSize: 12.6, bold: true, color: N.ink });
@@ -146,7 +146,7 @@ export async function buildDeck3NavyCA() {
     s.addNotes("Clear role boundaries prevent unverified operator actions.");
 
     const roles = [
-      { shot: "crop_bills", label: "Owner · Bill Flags & Inline Edit", rail: N.amber, t: "Shop Owner Desk", d: "Action queue, manual bill override & 4-digit PIN monthly sign-off.", badge: "Demo PIN 1234 · Zero Auto-Filing" },
+      { shot: "crop_bills", label: "Owner · Bill Flags & Inline Edit", rail: N.amber, t: "Shop Owner Desk", d: "Action queue, manual bill override & 4-digit PIN monthly sign-off.", badge: "Demo PIN 2468 · Clean Auto-Save" },
       { shot: "crop_return", label: "Owner · Return Summary & PIN", rail: N.cobalt, t: "Audit-Ready 3B Draft", d: "Deterministic Table 3.1(a), 4A & s.17(5) blocked splits verified upfront.", badge: "3-Try Chat Abort · Portal Outage Retry" },
       { shot: "janai_kiosk", label: "JanAI · Voice Assisted Kiosk", rail: N.emerald, t: "Community Kiosk", d: "Operator scans bills; non-smartphone owner hears voice & approves by PIN.", badge: "5-Try / 15-Min Lockout Protection" },
     ];
@@ -307,7 +307,7 @@ export async function buildDeck3NavyCA() {
     });
     addRailSheet(s, { x: 7.95, y: 3.92, w: 4.8, h: 1.14, railColor: N.cobalt });
     s.addText("Two-Track Revenue Model", { x: 8.18, y: 4.02, w: 4.35, h: 0.28, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 12, bold: true, color: N.cobalt });
-    s.addText("CA Seat ₹99–149/client (practice tool) OR Owner Plus ₹399/mo (₹200 bonus + 20% 12-mo share = 3-mo payback).", { x: 8.18, y: 4.34, w: 4.35, h: 0.64, isTextBox: true, margin: 0, wrap: true, fontFace: N.bodyFont, fontSize: 10.5, color: N.ink2 });
+    s.addText("Free ₹0/mo (10 bills/mo) or Lekha Pro ₹400/mo (₹350/mo yearly = ₹4,200/yr), strictly unlimited bills.", { x: 8.18, y: 4.34, w: 4.35, h: 0.64, isTextBox: true, margin: 0, wrap: true, fontFace: N.bodyFont, fontSize: 10.5, color: N.ink2 });
 
     addRailSheet(s, { x: 0.58, y: 5.26, w: 12.17, h: 1.54, railColor: N.emerald });
     s.addText(
@@ -322,7 +322,7 @@ export async function buildDeck3NavyCA() {
     addNavyChrome(s, { kicker: "PERSISTED EVALUATION LEDGER", title: "6/6 gauntlet traps, 30/30 GST + 16/16 Non-GST & 9/9 E2E passed", slideNum: 9 });
     s.addNotes("Exact verified dataset scores straight from automated suites.");
 
-    addFramedShot(s, { x: 0.58, y: 1.24, w: 5.85, shotName: "crop_evals", label: "Automated Benchmark & Audit Ledger", caption: "Persisted test runs surfaced inside the Accountant Console", border: N.border, radius: 0.04, fontFace: N.bodyFont });
+    addFramedShot(s, { x: 0.58, y: 1.24, w: 5.85, shotName: "crop_evals", label: "Automated Benchmark & Audit Ledger", caption: "Published on /evals & /judges: 8/8 suites green, 100% 50-bill OCR, 6/6 traps", border: N.border, radius: 0.04, fontFace: N.bodyFont });
 
     addHoursReductionBar(s, {
       x: 6.66, y: 1.24, w: 6.09, h: 2.08,
@@ -358,7 +358,7 @@ export async function buildDeck3NavyCA() {
     });
 
     addRailSheet(s, { x: 0.58, y: 6.32, w: 7.42, h: 0.54, railColor: N.emeraldBright, fill: N.navyCard, border: N.borderDark });
-    s.addText("Demo PINs: Shop Owner 1234  ·  JanAI Kiosk 2468  ·  EN / HI / KN", { x: 0.78, y: 6.38, w: 7.02, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: N.bodyFont, fontSize: 11.2, bold: true, color: N.emeraldBright });
+    s.addText("Unified Demo PIN: 2468 across Vijaya, Canteen & JanAI Café · EN / HI / KN", { x: 0.78, y: 6.38, w: 7.02, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: N.bodyFont, fontSize: 11.2, bold: true, color: N.emeraldBright });
 
     await addQrAccessCard(s, {
       x: 8.32, y: 1.22, w: 4.43, h: 5.64,

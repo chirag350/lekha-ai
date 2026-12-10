@@ -232,6 +232,12 @@ export default async function CompliancePage() {
           </section>
 
           <Panel title={t("licences")}>
+            {profile.food !== "none" && (
+              <div className="border-b border-risk/20 bg-risk-soft/60 px-5 py-3.5 text-[0.88rem] leading-snug">
+                <p className="font-semibold text-risk">₹20,000 FSSAI fine protection active</p>
+                <p className="mt-1 text-ink-2">T-30/T-7/T-1 alerts track your annual FoSCoS fee (avoiding post-April 2026 automatic deemed suspension) and Form D-1 due 31 May (₹100/day capped at 5× annual fee, even at ₹0 turnover).</p>
+              </div>
+            )}
             {licences.length > 0 && (
               <ul className="divide-y divide-line">
                 {licences.map((l) => {

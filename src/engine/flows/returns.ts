@@ -10,7 +10,6 @@ import { effectiveImsStatus } from "@/gst/ims";
 import { paymentDeadline, rule37Reversal } from "@/gst/payment";
 import { portal, SIM_BADGE } from "@/portal";
 import type { ImsStatus } from "@/db/schema";
-import { runAgent } from "@/agents/run";
 import { returnPdf } from "@/lib/pdf";
 import { putFile } from "@/lib/storage";
 import { env } from "@/lib/env";
@@ -144,17 +143,18 @@ export async function showReturn(ctx: Ctx, period = ctx.business ? defaultPeriod
   if (!r) { ctx.sayKey("return_empty", { month }); return; }
   const d = r.data as unknown as Data;
   const g = d.gstr3b;
-  let summary = "";
-  try {
-    summary = (await runAgent("returns", {
-      lang: ctx.lang, month, sales_taxable: money(g.outward.taxable, "en"),
-      tax_on_sales: money(g.outward.igst + g.outward.cgst + g.outward.sgst + g.outward.cess, "en"),
-      tax_credit_used: money(g.creditUsed.igst + g.creditUsed.cgst + g.creditUsed.sgst + g.creditUsed.cess, "en"),
-      cash_to_pay: money(g.cashTotal, "en"), credit_waiting_on_suppliers: money(g.waitingTotal, "en"), due_date: dmy(d.dueDate),
-    }, { businessId: biz.id, userId: ctx.user.id })).summary;
-  } catch {
-    summary = `${money(g.outward.taxable, ctx.lang)} → ${money(g.cashTotal, ctx.lang)} · ${dmy(d.dueDate)}`;
-  }
+  const taxCollected = g.outward.igst + g.outward.cgst + g.outward.sgst + g.outward.cess;
+  const creditUsed = g.creditUsed.igst + g.creditUsed.cgst + g.creditUsed.sgst + g.creditUsed.cess;
+  const waitingLine = g.waitingTotal > 0 ? ctx.t("ret_waiting_line", { waiting: money(g.waitingTotal, ctx.lang) }) : "";
+  const summary = ctx.t("ret_summary_lines", {
+    month,
+    sales: money(g.outward.taxable, ctx.lang),
+    tax: money(taxCollected, ctx.lang),
+    credit: money(creditUsed, ctx.lang),
+    cash: money(g.cashTotal, ctx.lang),
+    waiting_line: waitingLine,
+    due: dmy(d.dueDate),
+  });
   ctx.say(`${ctx.t("return_ready", { month })}\n\n${summary}`);
   const pf = d.preflight ?? [];
   const warn = pf.filter((i) => i.code !== "rcm_check");
@@ -233,23 +233,14 @@ export async function returnButton(ctx: Ctx, action: string, args: string[]): Pr
   if (!r) return true;
   const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, r.businessId) }))!;
   const isOwner = biz.ownerId === ctx.user.id;
-  const isAcc = !isOwner && !!(await db.query.accountantLinks.findFirst({ where: and(eq(t.accountantLinks.accountantId, ctx.user.id), eq(t.accountantLinks.businessId, biz.id)) }));
-  if (!isOwner && !isAcc) { ctx.sayKey("ret_need_owner"); return true; }
+  if (!isOwner) { ctx.sayKey("ret_need_owner"); return true; }
   const month = monthName(r.period, ctx.lang);
 
   if (action === "ret_guide") {
     for (const m of portalGuideMessages(portalGuide(r, ctx.lang, { demo: biz.isDemo }))) ctx.say(m);
     return true;
   }
-  if (action === "ret_stop") {
-    if (!isOwner || r.status !== "approved") { ctx.sayKey("return_already", { status: ctx.t(`status_${r.status}`) }); return true; }
-    await db.update(t.gstReturns).set({ status: "draft", approvedBy: null, approvedAt: null, objectionUntil: null }).where(eq(t.gstReturns.id, r.id));
-    await audit(biz.id, ctx.user.id, "return.stopped", { returnId: r.id });
-    ctx.sayKey("return_stopped", { month });
-    return true;
-  }
   if (r.status !== "draft") { ctx.sayKey("return_already", { status: ctx.t(`status_${r.status}`) }); return true; }
-  if (isAcc) { await accountantApprove(ctx.user.id, r); ctx.sayKey("saved"); return true; }
   if (!ctx.user.pinHash) { await ctx.setState({ step: "set_pin", returnId: r.id }); ctx.sayKey("set_pin"); return true; }
   await ctx.setState({ step: "enter_pin", returnId: r.id, tries: 0, month });
   ctx.sayKey("enter_pin", { month });
@@ -292,7 +283,7 @@ async function fileNow(ctx: Ctx, returnId: string) {
 
 /**
  * Filing through the (simulated) portal connector. If the portal can't be reached, the person's approval is kept
- * (status "approved", due now) and the scheduler retries. Also pays the referral activation commission once.
+ * (status "approved", due now) and the scheduler retries.
  */
 export async function fileReturn(returnId: string, actorId: string, verification: "pin" | "session" | "none" = "none") {
   const cur = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.id, returnId), inArray(t.gstReturns.status, ["draft", "approved"])) });
@@ -314,28 +305,7 @@ export async function fileReturn(returnId: string, actorId: string, verification
   }).where(and(eq(t.gstReturns.id, returnId), inArray(t.gstReturns.status, ["draft", "approved"]))).returning();
   if (!r) return null;
   await audit(r.businessId, actorId, "return.filed_simulated", { returnId: r.id, ref: r.simRef }, { verification });
-  const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, r.businessId) });
-  if (biz?.referredBy) {
-    const [c] = await db.insert(t.commissions).values({ accountantId: biz.referredBy, businessId: biz.id, kind: "activation", period: null, amountPaise: 200_00 })
-      .onConflictDoNothing().returning();
-    if (c) {
-      const acc = await db.query.users.findFirst({ where: eq(t.users.id, biz.referredBy) });
-      if (acc) await notify(acc.id, [{ type: "text", text: tr(acc.lang, "commission_earned", { amount: money(c.amountPaise, acc.lang), business: biz.name }) }]);
-    }
-  }
   return r;
-}
-
-/** Accountant approval: the owner is told and has 24 hours to stop it before the (simulated) filing. */
-export async function accountantApprove(accountantId: string, r: GstReturn) {
-  const until = new Date(Date.now() + 24 * 3600_000);
-  await db.update(t.gstReturns).set({ status: "approved", approvedBy: accountantId, approvedAt: new Date(), objectionUntil: until }).where(eq(t.gstReturns.id, r.id));
-  await audit(r.businessId, accountantId, "return.approved_by_accountant", { returnId: r.id });
-  const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, r.businessId) });
-  const acc = await db.query.users.findFirst({ where: eq(t.users.id, accountantId) });
-  const owner = biz?.ownerId ? await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) }) : null;
-  if (owner) await notify(owner.id, [{ type: "buttons", text: tr(owner.lang, "acc_approved_owner", { name: acc?.name ?? "", month: monthName(r.period, owner.lang) }),
-    buttons: [{ id: `ret_stop:${r.id}`, title: tr(owner.lang, "b_stop") }] }]);
 }
 
 /** Scheduler: file returns whose 24-hour objection window has passed. */

@@ -20,7 +20,7 @@ async function main() {
   const caught = planted.filter((c) => c.ok).length;
   const allOk = checks.every((c) => c.ok);
   console.log(`\n${caught}/6 planted mistakes caught${allOk ? "" : " — see ❌ above"}.`);
-  console.log("Open: /demo?as=gauntlet (owner) · /demo?as=accountant → Notices (CA) · /mock-portal (failure demo)");
+  console.log("Open: /demo?as=owner (Vijaya Precision Works) · /demo?as=canteen (FSSAI Canteen) · /mock-portal (failure demo)");
   process.exit(allOk ? 0 : 1);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

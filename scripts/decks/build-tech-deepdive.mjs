@@ -31,7 +31,7 @@ async function main() {
     const adrs = [
       { n: "INVARIANT 01", t: "Zero AI Arithmetic", d: "All GST totals, ITC 4A/4D splits, s.17(5) blocks, 180-day challan checks, notice day clocks, and IT/PF/FSSAI due dates execute in unit-tested TypeScript (src/gst/, src/compliance/)." },
       { n: "INVARIANT 02", t: "Zero Invented GSTR-2B Data", d: "Supplier filing status is strictly read from uploaded GSTR-2B JSON or clearly labelled demo seeds (isDemo) — never fabricated by LLM inference." },
-      { n: "INVARIANT 03", t: "Domain-Split Escalation", d: "Tax uncertainty escalates to the linked CA (/ca/questions). Regulatory & licensing uncertainty (FSSAI, Shops Act, Labour, Udyam, IEC) links directly to official portals." },
+      { n: "INVARIANT 03", t: "Domain-Split Escalation", d: "Tax uncertainty sets sure: false and recommends checking with a qualified CA. Regulatory & licensing uncertainty (FSSAI, Shops Act, Labour, Udyam, IEC) links directly to official portals." },
       { n: "INVARIANT 04", t: "Manual Control & Audit Trigger", d: "Inline bill edits, custom deadlines & pause toggles preserve human ownership. Postgres triggers enforce append-only audit_log immutability." },
     ];
     adrs.forEach((a, i) => {
@@ -47,7 +47,7 @@ async function main() {
   // SLIDE 2 — 10-AGENT TOPOLOGY & JSON CONTRACTS
   {
     const s = pres.addSlide({ masterName: "LIGHT_CONTENT" });
-    s.addNotes("Detail the exact 10 Lyzr agents in src/agents/defs.ts, their strict zod JSON contracts, and automatic Gemini/OpenAI fallback via src/agents/run.ts.");
+    s.addNotes("Detail the exact 7 Lyzr agents + deterministic TypeScript engine, their strict zod JSON contracts, and automatic Gemini/OpenAI fallback via src/agents/run.ts.");
     addHeader(s, { kicker: "MULTI-AGENT TOPOLOGY · src/agents/defs.ts", title: "10 single-responsibility agents behind strict zod JSON contracts" });
 
     const rows = [
@@ -129,7 +129,7 @@ async function main() {
     s.addText("2. Deterministic Escalation Router (ask.ts)", { x: 7.0, y: 1.46, w: 5.5, h: 0.34, isTextBox: true, margin: 0, fontSize: 15, bold: true, color: P.mark });
 
     const routes = [
-      { dom: "tax_accounting", dest: "Linked Accountant (/ca/questions)", ex: "GST rate disputes, ITC reversal edge cases, TDS deduction rates", col: P.blueSoft },
+      { dom: "tax_accounting", dest: "Qualified CA Fallback (sure: false)", ex: "GST rate disputes, ITC reversal edge cases, TDS deduction rates", col: P.blueSoft },
       { dom: "regulatory_licensing", dest: "Official Regulator Portal (Direct Link)", ex: "FSSAI -> foscos.fssai.gov.in · Labour -> labour.gov.in · Trade/NOC -> nsws.gov.in", col: P.safeSoft },
       { dom: "general", dest: "Honest 'Outside Rulebook' Reply", ex: "Weather, trivia or personal queries -> refuses politely without escalation", col: P.amberSoft },
     ];
@@ -191,7 +191,7 @@ async function main() {
     s.addNotes("Show every automated test gate running before release: Vitest, TypeScript, ESLint, Playwright E2E, Offline + Live AI Evals.");
     addHeader(s, { kicker: "QUALITY ASSURANCE · CI / EVAL LEDGER", title: "Four test layers verified end-to-end before production release" });
 
-    addScreenMockup(s, { x: 0.58, y: 1.26, w: 5.85, shotName: "ca_evals", urlLabel: "/ca/evals · persisted Postgres eval_runs" });
+    addScreenMockup(s, { x: 0.58, y: 1.26, w: 5.85, shotName: "ca_evals", urlLabel: "/evals · persisted Postgres eval_runs" });
 
     addCard(s, { x: 6.72, y: 1.26, w: 6.03, h: 2.95, fill: P.white, border: P.line, radius: 0.14 });
     s.addChart(
@@ -227,7 +227,7 @@ async function main() {
 
     const stack = [
       ["Frontend & API", "Next.js 16 (App Router) · TypeScript · Tailwind v4 · next-intl (EN/HI/KN)"],
-      ["AI & Voice", "10 Lyzr Agents · Sarvam Saaras v4 STT & Bulbul v4 TTS · Gemini/OpenAI Vision"],
+      ["AI & Voice", "7 Lyzr Agents + Deterministic TS Engine · Sarvam Saaras v4 STT & Bulbul v4 TTS · Gemini/OpenAI Vision"],
       ["Data & Infra", "Supabase Postgres + pgvector · Drizzle ORM · Upstash QStash · IMAPFlow"],
       ["Testing & QA", "Vitest (113 tests) · Playwright E2E · Promptfoo · Programmatic Eval Runner"],
     ];
@@ -241,7 +241,7 @@ async function main() {
     addScreenMockup(s, { x: 7.0, y: 1.32, w: 5.75, shotName: "live_feed", urlLabel: "lekhaai.vercel.app/live · real-time latency monitor", caption: "Live Projector Latency & Channel Stream", darkFrame: true });
 
     addCard(s, { x: 0.58, y: 6.12, w: 12.17, h: 0.72, fill: P.mark, border: null, radius: 0.12 });
-    s.addText("Audit Routes:  /try   ·   /live   ·   /demo?as=gauntlet   ·   /demo?as=accountant   ·   /demo?as=janai   ·   /mock-portal", {
+    s.addText("Audit Routes:  /try   ·   /live   ·   /demo?as=owner   ·   /demo?as=accountant   ·   /demo?as=janai   ·   /mock-portal", {
       x: 0.8, y: 6.18, w: 11.73, h: 0.6, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: "Courier New", fontSize: 11.5, bold: true, color: P.ink,
     });
   }

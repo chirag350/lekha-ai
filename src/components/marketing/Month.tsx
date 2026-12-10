@@ -2,14 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { FileText, Play } from "lucide-react";
 import { storyMinutes } from "@/story/runtime";
 
-/** The story's six problems as a ledger of the month. Each row opens its chapter in story mode. */
+/** Six real compliance traps across GST, FSSAI, PF/ESI, mail & e-way bills. Each row opens its chapter in story mode. */
 const ROWS = [
   { k: "r1", d: 6, ch: "hosur" },
-  { k: "r2", d: 10, ch: "lunch" },
+  { k: "r2", d: 10, ch: "talked" },
   { k: "r3", d: 15, ch: "faded" },
   { k: "r4", d: 23, ch: "notice" },
   { k: "r5", d: 26, ch: "trucks" },
-  { k: "r6", d: 26, ch: "trucks" },
+  { k: "r6", d: 30, ch: "cafe" },
 ] as const;
 
 export async function Month() {

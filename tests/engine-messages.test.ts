@@ -55,10 +55,10 @@ describe("channels: Telegram & WhatsApp inbound parsing", () => {
 });
 
 describe("bot menus & multilingual keywords", () => {
-  it("owner main menu, owner more menu, and accountant menu stay within WhatsApp limits (<=10 rows, <=24 char titles)", () => {
+  it("owner main menu and owner more menu stay within WhatsApp limits (<=10 rows, <=24 char titles)", () => {
     for (const lang of ["en", "hi", "kn"] as const) {
-      for (const [role, more] of [["owner", false], ["owner", true], ["accountant", false]] as const) {
-        const ctx = ctxFor(role, lang);
+      for (const more of [false, true] as const) {
+        const ctx = ctxFor("owner", lang);
         showMenu(ctx, more);
         const list = ctx.out[0];
         expect(list?.type).toBe("list");
@@ -66,10 +66,10 @@ describe("bot menus & multilingual keywords", () => {
           const rows = list.sections.flatMap((s) => s.rows);
           expect(rows.length).toBeLessThanOrEqual(10);
           for (const row of rows) {
-            expect(row.title.length, `${lang}.${role}.${row.id}`).toBeGreaterThan(0);
-            expect(row.title.length, `${lang}.${role}.${row.id}: ${row.title}`).toBeLessThanOrEqual(24);
+            expect(row.title.length, `${lang}.owner.${row.id}`).toBeGreaterThan(0);
+            expect(row.title.length, `${lang}.owner.${row.id}: ${row.title}`).toBeLessThanOrEqual(24);
           }
-          if (role === "owner" && !more) {
+          if (!more) {
             expect(rows.map((r) => r.id)).toContain("menu:compliance");
             expect(rows.map((r) => r.id)).toContain("menu:inbox");
           }

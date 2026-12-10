@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Calculator, Camera, Compass, FileSpreadsheet, FileWarning, ListChecks, Lock, Mic, Radio, ScanText, ShieldCheck, Truck, UserCheck, Volume2, WifiOff, BookOpenCheck, Store, Globe } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Calculator, Camera, Compass, FileWarning, Globe, Lock, Mic, Radio, ShieldCheck, Store, Truck, Volume2, WifiOff } from "lucide-react";
 import { Chip, SimBadge, TelegramIcon } from "@/components/brand";
-import { RESEARCH_IS_DRAFT, TALKS } from "@/story/research";
+import { TALKS } from "@/story/research";
 import { DEMO_PIN, TEAM } from "@/story/script";
 import { FromLekha, FromOwner, Law, Lit, Paper, PinPad, Plate, PRow, Replies, Rv, Thread, inr } from "./parts";
 
@@ -38,28 +38,28 @@ function Bag({ step }: SceneProps) {
           <div className="font-semibold">{ME.name}</div>
           <div className="text-[0.82rem] text-band-ink/60">{ME.place} · <span className="font-mono">{ME.gstin}</span></div>
         </div>
-        <Rv on={step >= 1} className="ml-auto text-right text-[0.78rem] leading-tight text-band-ink/60">11 people<br />2 lathes · 1 mill</Rv>
+        <Rv on={step >= 1} className="ml-auto text-right text-[0.78rem] leading-tight text-band-ink/60">12 staff · ESI applies<br />2 lathes · 1 mill</Rv>
       </Rv>
       <div className="grid grid-cols-5 gap-2">
         {BAG.map(([who, no, amt, n], i) => (
-          <Rv key={i} on={step >= 2} d={i * 35}>
+          <Rv key={i} on={step >= 1} d={i * 25}>
             <div className={`relative h-[64px] rounded-[4px] bg-[#fffef9] px-2 py-1.5 text-[#1d1f1c] transition-[box-shadow,opacity] duration-500 ${
-              n && step >= 4 ? "shadow-[0_0_0_2.5px_var(--mark)]" : ""} ${!n && step >= 4 ? "opacity-45" : ""}`}>
+              n && step >= 3 ? "shadow-[0_0_0_2.5px_var(--mark)]" : ""} ${!n && step >= 3 ? "opacity-45" : ""}`}>
               <div className="truncate text-[0.68rem] font-semibold leading-tight">{who}</div>
               <div className="font-mono truncate text-[0.6rem] text-[#1d1f1c]/55">{no}</div>
               <div className="font-mono mt-1 text-[0.66rem] tabular-nums">{inr(amt)}</div>
-              {n && step >= 4 && <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-mark text-[0.68rem] font-bold text-ink">{n}</span>}
+              {n && step >= 3 && <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-mark text-[0.68rem] font-bold text-ink">{n}</span>}
             </div>
           </Rv>
         ))}
       </div>
-      <Rv on={step >= 4} d={300} className="flex items-center gap-3 rounded-[6px] border border-dashed border-mark/70 px-3 py-2 text-[0.82rem]">
+      <Rv on={step >= 3} d={200} className="flex items-center gap-3 rounded-[6px] border border-dashed border-mark/70 px-3 py-2 text-[0.82rem]">
         <span className="grid size-5 place-items-center rounded-full bg-mark text-[0.68rem] font-bold text-ink">6</span>
-        <span><span className="font-semibold">DRC-01C</span> <span className="text-band-ink/65">· a notice about September, not here yet</span></span>
+        <span><span className="font-semibold">DRC-01C + FSSAI + ESI + 43B(h)</span> <span className="text-band-ink/65">· statutory dates buried outside billing apps</span></span>
       </Rv>
-      <Rv on={step >= 3} className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
-        {[["15–20 h", "a month on GST paperwork"], ["₹1,500–3,000", "to an accountant, per return"], ["8–12%", "of a year's profit on compliance"]].map(([v, k], i) => (
-          <Rv key={v} on={step >= 3} d={i * 120}>
+      <Rv on={step >= 2} className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
+        {[["₹20,000", "real FSSAI fine heard in field"], ["₹100/day", "Form D-1 & late fee exposure"], ["₹54,000", "at-risk GST credit frozen"]].map(([v, k], i) => (
+          <Rv key={v} on={step >= 2} d={i * 120}>
             <div className="amount text-[1.55rem] text-mark">{v}</div>
             <div className="mt-1 text-[0.78rem] leading-snug text-band-ink/65">{k}</div>
           </Rv>
@@ -95,21 +95,18 @@ function Send({ step }: SceneProps) {
           <PRow k="Total" v={<Lit on={lit} d={800}>1,41,600.00</Lit>} strong className="border-t border-[#1d1f1c]/15 pt-1" />
         </div>
       </Paper>
-      <Thread note="Telegram · web" className="absolute right-0 top-0 w-[272px]">
-        <Rv on={step >= 0}><FromOwner className="flex items-center gap-2"><Camera className="size-4 text-mark" strokeWidth={1.75} />Photo · bill.jpg</FromOwner></Rv>
-        {step === 1 && <FromLekha><span className="shimmer">Reading your bill…</span></FromLekha>}
-        <Rv on={step >= 2}>
+      <Thread note="Telegram · web · inbox" className="absolute right-0 top-0 w-[272px]">
+        <Rv on={step >= 0}><FromOwner className="flex items-center gap-2"><Camera className="size-4 text-mark" strokeWidth={1.75} />Photo + mail forwarded</FromOwner></Rv>
+        <Rv on={step >= 1}>
           <FromLekha>
-            <div className="font-semibold">Shakti Steel Stockists</div>
-            <div className="font-mono text-[0.78rem] text-ink-3">SSS/2211 · 01 Nov 2026</div>
-            <div className="mt-1"><span className="amount text-[1.15rem]">₹1,41,600</span> <span className="text-ink-3">· GST ₹21,600</span></div>
-            <div className="mt-1">Is this right?</div>
-            <Replies items={["Yes, save", "Fix"]} picked={step >= 3 ? 0 : undefined} />
+            <div className="font-semibold">Shakti Steel · ₹1,41,600</div>
+            <div className="mt-1 text-[0.8rem] text-ink-2">Pollution CTO renewal (2 Jan) pinned from forwarded mail.</div>
+            <Replies items={["Yes, save", "Pause / edit"]} picked={step >= 3 ? 0 : undefined} />
           </FromLekha>
         </Rv>
         <Rv on={step >= 3}><FromOwner>Yes, save</FromOwner></Rv>
-        <Rv on={step >= 3} d={500}>
-          <FromLekha>Saved. Shakti Steel has filed, so this credit is safe.<div className="mt-1.5"><Chip tone="safe">₹21,600 credit safe</Chip></div></FromLekha>
+        <Rv on={step >= 3} d={350}>
+          <FromLekha>Saved &amp; scheduled. Custom dates and alerts remain under your control.<div className="mt-1.5 flex flex-wrap gap-1.5"><Chip tone="safe">₹21,600 credit safe</Chip><Chip tone="ink">CTO pinned</Chip></div></FromLekha>
         </Rv>
       </Thread>
     </div>
@@ -133,80 +130,36 @@ function Hosur({ step }: SceneProps) {
         </div>
       </Paper>
       <Rv on={step >= 1} className="absolute left-0 top-[200px] w-[230px] rounded-2xl bg-card p-4 text-[0.84rem] shadow-[var(--shadow)] ring-1 ring-line">
-        <div className="font-semibold">Input tax credit</div>
-        <div className="mt-2 flex items-center justify-between gap-2"><span className="text-ink-2">Paid to supplier</span><span className="amount text-[1.05rem]">₹54,000</span></div>
-        <div className="my-1.5 ml-1 h-4 border-l-2 border-dashed border-line-strong" />
-        <div className="flex items-center justify-between gap-2"><span className="text-ink-2">Off her own tax</span><span className="amount text-[1.05rem] text-safe">−₹54,000</span></div>
-        <div className="mt-3"><Chip tone="amber">only after Hosur files</Chip></div>
+        <div className="font-semibold">Diwali staff lunch · s.17(5)</div>
+        <div className="mt-1.5 flex items-center justify-between gap-2"><span className="text-ink-2">Annapoorna</span><span className="amount text-[1.05rem] text-risk">₹3,825</span></div>
+        <div className="mt-2"><Chip tone="ink">Food credit blocked</Chip></div>
       </Rv>
       <Thread title="Credit Guard" note="Lekha" className="absolute right-0 top-[44px] w-[280px]">
-        <Rv on={step >= 2}>
+        <Rv on={step >= 1}>
           <div className="flex items-center justify-between gap-2 rounded-xl bg-ground px-3 py-2">
             <div className="min-w-0"><div className="truncate text-[0.86rem] font-medium">Hosur Castings</div><div className="font-mono text-[0.72rem] text-ink-3">GSTR-2B · November</div></div>
             <Chip tone="risk">Not filed</Chip>
           </div>
         </Rv>
-        <Rv on={step >= 3}>
+        <Rv on={step >= 2}>
           <div className="px-1"><div className="text-[0.8rem] text-ink-2">Credit at risk</div><div className="amount text-[2rem] text-risk">₹54,000</div></div>
         </Rv>
-        <Rv on={step >= 3} d={250}>
+        <Rv on={step >= 2} d={200}>
           <FromLekha className="max-w-full">
             <div className="text-[0.78rem] text-ink-3">Reminder for Hosur Castings</div>
-            <p className="mt-1 text-[0.8rem] leading-snug">Hello Hosur Castings, this is about your invoice HC/26/412 dated 06-11-2026 for ₹3,54,000. It does not show in our GSTR-2B yet, so we can&apos;t take the ₹54,000 tax credit. Could you please file it soon? Thank you!</p>
-            <Replies items={["Approve & send", "Edit"]} picked={step >= 4 ? 0 : undefined} />
+            <p className="mt-1 text-[0.8rem] leading-snug">Hello Hosur Castings, invoice HC/26/412 (₹3,54,000) is not in our GSTR-2B yet, holding ₹54,000 credit. Please file soon!</p>
+            <Replies items={["Approve & send", "Edit"]} picked={step >= 3 ? 0 : undefined} />
           </FromLekha>
         </Rv>
-        <Rv on={step >= 4}><div className="flex justify-end"><Chip tone="safe">Sent from Vijaya&apos;s phone</Chip></div></Rv>
+        <Rv on={step >= 3}><div className="flex justify-end"><Chip tone="safe">Sent from Vijaya&apos;s phone</Chip></div></Rv>
       </Thread>
     </div>
   );
 }
 
-/* ---------------------------------------------------------------- 4. Lunch */
-function Lunch({ step }: SceneProps) {
-  return (
-    <div className="absolute inset-0">
-      <Paper className="absolute left-0 top-6 w-[270px] rotate-1 text-[0.66rem]">
-        <div className="border-b border-[#1d1f1c]/15 pb-2">
-          <div className="flex justify-between"><span className="text-[0.86rem] font-bold">Annapoorna Caterers</span><span className="text-[0.54rem] font-bold tracking-[0.1em]">TAX INVOICE</span></div>
-          <div className="text-[#1d1f1c]/55">Rajajinagar, Bengaluru</div>
-          <div className="font-mono">29AAPFA6612Q1ZQ · AC/1187 · 10-11-2026</div>
-        </div>
-        <div className="mt-2 border-b border-[#1d1f1c]/15 pb-1.5">
-          <div className="flex justify-between gap-2"><span>Outdoor catering, staff Diwali lunch</span><span className="font-mono">21,250.00</span></div>
-          <div className="text-[#1d1f1c]/55">85 plates · SAC 996334</div>
-        </div>
-        <div className="ml-auto mt-2 w-[70%] space-y-0.5">
-          <PRow k="CGST 9%" v={<Lit on={step >= 0}>1,912.50</Lit>} />
-          <PRow k="SGST 9%" v={<Lit on={step >= 0} d={120}>1,912.50</Lit>} />
-          <PRow k="Total" v="25,075.00" strong className="border-t border-[#1d1f1c]/15 pt-1" />
-        </div>
-      </Paper>
-      <Thread note="Bill check" className="absolute bottom-6 right-0 w-[310px]">
-        <Rv on={step >= 1}>
-          <FromLekha className="max-w-full">
-            <div className="flex items-baseline gap-2"><span className="amount text-[1.6rem]">₹3,825</span><span className="font-medium">no credit</span></div>
-            <p className="mt-1 text-[0.84rem] text-ink-2">Food and drinks for staff never give tax credit.</p>
-            <div className="mt-2 flex flex-wrap gap-1.5"><Chip tone="ink">Blocked by law</Chip><Law>CGST Act s.17(5)(b)(i)</Law></div>
-          </FromLekha>
-        </Rv>
-        <Rv on={step >= 2}>
-          <div className="rounded-xl bg-risk-soft px-3 py-2 text-[0.82rem] text-risk">If claimed: paid back later, with interest <span className="font-mono">(s.50(3))</span>, usually after a notice.</div>
-        </Rv>
-        <Rv on={step >= 3}>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <Chip tone="safe">Kept out of November</Chip>
-            <span className="rounded-full px-3 py-1 text-[0.8rem] font-medium text-ink-2 ring-1 ring-line-strong">Claim an exception… needs a reason</span>
-          </div>
-        </Rv>
-      </Thread>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 5. Faded */
+/* ---------------------------------------------------------------- 4. Faded */
 function Faded({ step, speaking }: SceneProps) {
-  const filled = step >= 5;
+  const filled = step >= 4;
   return (
     <div className="absolute inset-0">
       <div className="thermal absolute left-2 top-4 w-[205px] -rotate-1 rounded-[3px] px-4 py-4 text-[0.64rem] leading-[1.55] shadow-[0_24px_48px_-20px_rgb(17_21_18/0.4)]">
@@ -233,13 +186,13 @@ function Faded({ step, speaking }: SceneProps) {
         <div className="mt-2.5 text-[0.76rem] text-ink-3">Nothing is filled in by guessing.</div>
       </Rv>
       <Thread note="Telegram · web" className="absolute right-0 top-0 w-[280px]">
-        <Rv on={step >= 3}>
-          <FromLekha>I can&apos;t read the bill number on this one. Can you type it, or send me a voice note?<Replies items={["Type it", "Voice note"]} picked={step >= 4 ? 1 : undefined} /></FromLekha>
+        <Rv on={step >= 2}>
+          <FromLekha>I can&apos;t read the bill number cleanly. Type it, edit it on the web, or send a voice note?<Replies items={["Edit", "Voice note"]} picked={step >= 3 ? 1 : undefined} /></FromLekha>
         </Rv>
-        <Rv on={step >= 4}>
+        <Rv on={step >= 3}>
           <FromOwner className="flex items-center gap-2.5">
             <Mic className="size-4 shrink-0 text-mark" />
-            <span className={`speak flex h-5 items-center gap-[3px] ${speaking && step === 4 ? "" : "idle"}`} aria-hidden="true">
+            <span className={`speak flex h-5 items-center gap-[3px] ${speaking && step === 3 ? "" : "idle"}`} aria-hidden="true">
               {[0.5, 0.9, 0.6, 1, 0.7, 0.4, 0.8, 0.55, 0.9, 0.5, 0.7, 0.35].map((h, i) => (
                 <span key={i} className="w-[3px] rounded-full bg-band-ink/80" style={{ height: `${h * 100}%`, "--i": i } as React.CSSProperties} />
               ))}
@@ -247,14 +200,14 @@ function Faded({ step, speaking }: SceneProps) {
             <span className="text-[0.78rem] tabular-nums text-band-ink/70">0:04</span>
           </FromOwner>
         </Rv>
-        <Rv on={step >= 4} d={300}>
+        <Rv on={step >= 3} d={300}>
           <div className="ml-auto max-w-[88%] text-right text-[0.8rem]">
             <div lang="kn" className="text-ink-2">ಬಿಲ್ ನಂಬರ್ SG 4471 ಅಂತ ಇದೆ.</div>
             <div className="text-ink-3">“It says bill number SG 4471.” · Sarvam Saaras</div>
           </div>
         </Rv>
-        <Rv on={step >= 5}>
-          <FromLekha>Got it: <span className="font-mono font-semibold">SG/4471</span>. Please check the tax: CGST ₹864, SGST ₹864.<Replies items={["Correct", "Fix"]} /></FromLekha>
+        <Rv on={step >= 4}>
+          <FromLekha>Got it: <span className="font-mono font-semibold">SG/4471</span>. Confirm tax manually: CGST ₹864, SGST ₹864.<Replies items={["Correct", "Edit fields"]} /></FromLekha>
         </Rv>
       </Thread>
     </div>
@@ -264,29 +217,29 @@ function Faded({ step, speaking }: SceneProps) {
 /* ---------------------------------------------------------------- 6. Notice */
 function Notice({ step }: SceneProps) {
   const rows = [
-    { on: step >= 2, why: "Reverse charge", who: "Hubli Roadways", no: "HR/6610", amt: 2000, tone: "safe" as const, chip: "Explained" },
-    { on: step >= 2, why: "Filed a month late", who: "Shakti Steel", no: "SSS/2198", amt: 18000, tone: "safe" as const, chip: "Explained", d: 250 },
-    { on: step >= 3, why: "Not in GSTR-2B", who: "Mysore Fasteners", no: "MF/1430", amt: 10800, tone: "risk" as const, chip: "Pay via DRC-03" },
+    { on: step >= 1, why: "Reverse charge", who: "Hubli Roadways", no: "HR/6610", amt: 2000, tone: "safe" as const, chip: "Explained" },
+    { on: step >= 1, why: "Filed a month late", who: "Shakti Steel", no: "SSS/2198", amt: 18000, tone: "safe" as const, chip: "Explained", d: 200 },
+    { on: step >= 2, why: "Not in GSTR-2B", who: "Mysore Fasteners", no: "MF/1430", amt: 10800, tone: "risk" as const, chip: "Pay via DRC-03" },
   ];
   return (
     <div className="absolute inset-0 flex flex-col gap-3">
       <div className="overflow-hidden rounded-[10px] bg-card shadow-[var(--shadow)] ring-1 ring-line">
         <div className="flex items-center justify-between gap-2 bg-band px-4 py-2.5 text-band-ink">
-          <span className="font-semibold">Form GST DRC-01C · Part A</span><span className="font-mono text-[0.72rem] text-band-ink/60">ZD290000071234X</span>
+          <span className="font-semibold">Form GST DRC-01C · TRACES Mail</span><span className="font-mono text-[0.72rem] text-band-ink/60">ZD290000071234X</span>
         </div>
         <div className="flex items-end justify-between gap-4 px-4 py-3">
           <div>
-            <div className="text-[0.8rem] text-ink-2">Credit in GSTR-3B more than in GSTR-2B · September 2026</div>
+            <div className="text-[0.8rem] text-ink-2">GSTR-3B vs 2B gap · Sep 2026 + TDS short payment</div>
             <div className="amount mt-1 text-[2.3rem]">₹30,800</div>
           </div>
-          <Rv on={step >= 1} className="text-right">
+          <Rv on={step >= 0} className="text-right">
             <div className="amount text-[2rem] text-risk">7</div>
             <div className="text-[0.75rem] text-ink-3">days to reply</div>
           </Rv>
         </div>
-        <Rv on={step >= 1} className="border-t border-line bg-risk-soft/60 px-4 py-2 text-[0.8rem] text-risk">Next GSTR-1 blocked until she replies · <span className="font-mono">Rule 59(6)</span></Rv>
+        <Rv on={step >= 0} className="border-t border-line bg-risk-soft/60 px-4 py-2 text-[0.8rem] text-risk">Next GSTR-1 blocked until she replies · <span className="font-mono">Rule 59(6)</span></Rv>
       </div>
-      <Thread title="Notice Triage" note="Lekha · September's bills">
+      <Thread title="Notice & Inbox Triage" note="Lekha · September">
         {rows.map((r) => (
           <Rv key={r.no} on={r.on} d={r.d}>
             <div className="flex items-center justify-between gap-3 rounded-xl bg-ground px-3 py-2">
@@ -298,10 +251,10 @@ function Notice({ step }: SceneProps) {
             </div>
           </Rv>
         ))}
-        <Rv on={step >= 3} d={400}>
+        <Rv on={step >= 2} d={300}>
           <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 ring-1 ring-line">
-            <div><div className="text-[0.86rem] font-semibold">Part B reply · draft</div><div className="text-[0.74rem] text-ink-3">₹20,000 explained, with the bills attached</div></div>
-            <Chip tone="amber">Accountant signs</Chip>
+            <div><div className="text-[0.86rem] font-semibold">Part B draft + TRACES deadline pinned</div><div className="text-[0.74rem] text-ink-3">₹20,000 explained · ITNS 281 added to calendar</div></div>
+            <Chip tone="amber">Owner reviews · CA if unsure</Chip>
           </div>
         </Rv>
       </Thread>
@@ -337,15 +290,15 @@ function Trucks({ step }: SceneProps) {
           </div>
           <div className="text-right"><div className="amount text-[1.25rem]">₹5,90,000</div><div className="text-[0.76rem] text-ink-3">GST ₹90,000</div></div>
         </div>
-        <Rv on={step >= 1} className={`flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-[0.84rem] transition-colors duration-500 ${step >= 3 ? "bg-safe-soft" : "bg-amber-soft"}`}>
-          <span>{step >= 3 ? "Extended before it ran out" : "Permit ends tonight, 11:59 pm"}</span>
-          {step >= 3 ? <Chip tone="safe">Extended</Chip> : <Chip tone="amber">{step >= 3 ? "" : "8-hour window"}</Chip>}
+        <Rv on={step >= 0} className={`flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-[0.84rem] transition-colors duration-500 ${step >= 1 ? "bg-safe-soft" : "bg-amber-soft"}`}>
+          <span>{step >= 1 ? "Extended before it ran out" : "Permit ends tonight, 11:59 pm"}</span>
+          {step >= 1 ? <Chip tone="safe">Extended</Chip> : <Chip tone="amber">8-hour window</Chip>}
         </Rv>
-        <Rv on={step >= 2} className="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-[0.84rem]">
-          <span className="text-ink-2">If stopped after that <Law className="ml-1">s.129</Law></span><span className={`amount text-[1.15rem] ${step >= 3 ? "text-ink-3 line-through decoration-2" : "text-risk"}`}>₹1,80,000</span>
+        <Rv on={step >= 0} className="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-[0.84rem]">
+          <span className="text-ink-2">If stopped after that <Law className="ml-1">s.129</Law></span><span className={`amount text-[1.15rem] ${step >= 1 ? "text-ink-3 line-through decoration-2" : "text-risk"}`}>₹1,80,000</span>
         </Rv>
       </div>
-      <Rv on={step >= 4} className="rounded-2xl bg-card px-4 py-3 shadow-[var(--shadow-sm)] ring-1 ring-line">
+      <Rv on={step >= 2} className="rounded-2xl bg-card px-4 py-3 shadow-[var(--shadow-sm)] ring-1 ring-line">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0"><div className="text-[0.86rem] font-semibold">Delivery challan <span className="font-mono font-normal">VPW/DC/014</span></div><div className="text-[0.76rem] text-ink-3">Gear blanks to Hosur Heat Treaters · dated 190 days ago</div></div>
           <Chip tone="risk">No e-way bill</Chip>
@@ -381,16 +334,16 @@ function Cafe({ step, speaking }: SceneProps) {
             </span>
           </div>
           <ul lang="kn" className="mt-2.5 space-y-1 text-[0.78rem] leading-snug text-ink-2">
-            {CONSENT_KN.map((l, i) => <li key={i}>{i === 2 ? <Lit on={step >= 3} className="text-ink">{l}</Lit> : l}</li>)}
+            {CONSENT_KN.map((l, i) => <li key={i}>{i === 2 ? <Lit on={step >= 2} className="text-ink">{l}</Lit> : l}</li>)}
           </ul>
-          <Rv on={step >= 4} className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
+          <Rv on={step >= 3} className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
             <span className="text-[0.82rem]">Owner&apos;s PIN</span>
             <span className="flex gap-2">{[0, 1, 2, 3].map((i) => <span key={i} className="size-3 rounded-full bg-safe" />)}</span>
             <Chip tone="safe">Bill saved</Chip>
           </Rv>
         </div>
       </Rv>
-      <Rv on={step >= 4} d={500} className="absolute bottom-4 right-0 w-[262px]">
+      <Rv on={step >= 3} d={350} className="absolute bottom-4 right-0 w-[262px]">
         <Thread note="Vijaya's phone">
           <FromLekha className="max-w-full">
             <div className="font-semibold">JanAI Café receipt</div>
@@ -406,10 +359,10 @@ function Cafe({ step, speaking }: SceneProps) {
 /* ---------------------------------------------------------------- 9. The return */
 function Return({ step, gate }: SceneProps) {
   const rows = [
-    { k: "Tax on her sales", sub: "8 sale bills", v: 59616, on: step >= 1 },
-    { k: "Credit she can use", sub: "7 purchase bills", v: 52524, on: step >= 1, d: 150 },
-    { k: "Waiting for suppliers", sub: "HC/26/412 ₹54,000 · SG/4471 ₹1,728", v: 55728, on: step >= 2, tone: "text-amber" },
-    { k: "Blocked by law", sub: "AC/1187 · s.17(5)", v: 3825, on: step >= 2, d: 150, tone: "text-ink-3" },
+    { k: "Tax on her sales", sub: "9 sale bills · ₹8,31,200 taxable", v: 149616, on: step >= 0 },
+    { k: "Credit she can use", sub: "7 eligible bills (excl. ₹3,825 s.17(5))", v: 52524, on: step >= 0, d: 120 },
+    { k: "Waiting for suppliers", sub: "HC/26/412 ₹54,000 · SG/4471 ₹1,728", v: 55728, on: step >= 0, tone: "text-amber" },
+    { k: "Protected overall", sub: "ITC + s.129 fine + DRC-01C + s.17(5)", v: 257825, on: step >= 0, d: 150, tone: "text-safe" },
   ];
   const filed = gate.done;
   return (
@@ -427,21 +380,21 @@ function Return({ step, gate }: SceneProps) {
             </Rv>
           ))}
         </div>
-        <Rv on={step >= 1} d={300}>
+        <Rv on={step >= 0} d={250}>
           <div className="flex items-baseline justify-between gap-3 bg-mark px-4 py-3">
-            <span className="font-semibold">To pay in cash</span><span className="amount text-[1.75rem]">₹7,092</span>
+            <span className="font-semibold">To pay in cash</span><span className="amount text-[1.75rem]">₹97,092</span>
           </div>
         </Rv>
         <div className="px-4 py-2 text-[0.72rem] text-ink-3">GSTR-1 due 11 Dec · GSTR-3B due 20 Dec</div>
       </div>
-      <Rv on={step >= 3 || filed} className="w-[190px]">
+      <Rv on={step >= 1 || filed} className="w-[190px]">
         <div className={`rounded-[16px] bg-card p-3 shadow-[var(--shadow)] ring-1 ring-line ${gate.waiting && !filed ? "nudge" : ""}`}>
           <div className="flex items-center gap-1.5 text-[0.86rem] font-semibold"><Lock className="size-3.5" />{filed ? "Approved" : "Approve and file"}</div>
-          <div className="mt-0.5 text-[0.72rem] text-ink-3">{filed ? "With the owner's PIN" : gate.waiting ? "Your turn. Type 1234." : "Owner's PIN"}</div>
+          <div className="mt-0.5 text-[0.72rem] text-ink-3">{filed ? "With the owner's PIN" : gate.waiting ? `Your turn. Type ${DEMO_PIN}.` : "Owner's PIN"}</div>
           <PinPad active={!filed} done={filed} pin={DEMO_PIN} onDone={gate.submit} />
         </div>
         <Rv on={filed} className="mt-3 space-y-2">
-          <Chip tone="safe">Filed · 11 Dec 2026</Chip>
+          <Chip tone="safe">Filed · Compliance Pack ready</Chip>
           <SimBadge className="!whitespace-normal !text-[0.6rem]" />
         </Rv>
       </Rv>
@@ -449,187 +402,53 @@ function Return({ step, gate }: SceneProps) {
   );
 }
 
-/* ---------------------------------------------------------------- 10. Tally */
-function Tally({ step }: SceneProps) {
-  const rows = [
-    { v: "₹54,000", k: "credit chased", who: "Hosur Castings", on: step >= 1 },
-    { v: "₹1,80,000", k: "penalty that never happened", who: "the truck to Pune", on: step >= 1, d: 200 },
-    { v: "1 truck", k: "not loaded on an old challan", who: "VPW/DC/014", on: step >= 1, d: 400 },
-    { v: "₹20,000", k: "not paid back", who: "the DRC-01C", on: step >= 2 },
-    { v: "₹3,825", k: "never claimed", who: "the Diwali lunch", on: step >= 2, d: 200 },
-    { v: "1 bill no.", k: "asked, not guessed", who: "Sri Ganesh Hardware", on: step >= 2, d: 400 },
-  ];
-  return (
-    <div className="absolute inset-0 flex flex-col">
-      <Paper className="px-6 py-5">
-        <div className="flex items-baseline justify-between border-b border-[#1d1f1c]/15 pb-2"><span className="text-[1.05rem] font-bold">November, added up</span><span className="text-[0.72rem] text-[#1d1f1c]/55">Demo: Vijaya Precision Works</span></div>
-        <ul className="divide-y divide-[#1d1f1c]/10">
-          {rows.map((r) => (
-            <Rv key={r.k} on={r.on} d={r.d}>
-              <li className="grid grid-cols-[7.5rem_1fr] items-baseline gap-3 py-2.5">
-                <span className="amount text-right text-[1.3rem]">{r.v}</span>
-                <span className="text-[0.88rem]">{r.k} <span className="text-[#1d1f1c]/55">· {r.who}</span></span>
-              </li>
-            </Rv>
-          ))}
-        </ul>
-        <Rv on={step >= 2} d={600}>
-          <div className="mt-1 flex items-baseline justify-between border-t-2 border-[#1d1f1c] pt-3">
-            <span className="font-semibold">At stake this month</span><span className="amount bg-mark px-1.5 text-[1.8rem]">₹2,57,825</span>
-          </div>
-        </Rv>
-      </Paper>
-      <Rv on={step >= 3} className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="text-[0.9rem] font-medium">Her part:</span>
-        <Chip tone="ink" size="md">20 photos</Chip><Chip tone="ink" size="md">1 voice note</Chip><Chip tone="ink" size="md">her PIN</Chip>
-        <span className="ml-auto"><Chip tone="safe" size="md">6 of 6 caught</Chip></span>
-      </Rv>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 11. The idea */
-function Idea({ step }: SceneProps) {
-  const rows = [
-    ["You type every bill in", "You send a photo, PDF or voice note", 1],
-    ["One language, typed", "English, हिन्दी, ಕನ್ನಡ, by voice too", 1],
-    ["A report at month-end", "A warning in rupees, the day the bill comes", 2],
-    ["Files when you click", "Waits for a person's PIN, and logs who said yes", 2],
-    ["Guesses, or leaves a blank", "Asks", 3],
-    ["Answers from memory", "Answers from 32 dated, sourced rules, or says “not sure”", 3],
-  ] as const;
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center">
-      <div className="overflow-hidden rounded-[18px] bg-card shadow-[var(--shadow)] ring-1 ring-line">
-        <div className="grid grid-cols-2 border-b border-line text-[0.84rem] font-medium">
-          <span className="px-4 py-3 text-ink-3">The usual way</span>
-          <span className="flex items-center gap-2 bg-band px-4 py-3 text-band-ink">Lekha</span>
-        </div>
-        {rows.map(([a, b, s], i) => (
-          <Rv key={a} on={step >= 0} d={i * 60}>
-            <div className="grid grid-cols-2 border-b border-line last:border-0">
-              <span className={`px-4 py-3 text-[0.88rem] text-ink-3 transition-opacity duration-500 ${step >= s ? "line-through decoration-line-strong" : ""}`}>{a}</span>
-              <span className="px-4 py-3 text-[0.92rem] font-medium"><Lit on={step >= s}>{b}</Lit></span>
-            </div>
-          </Rv>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 12. Inside one bill */
+/* ---------------------------------------------------------------- 9. 7 Lyzr agents & deterministic engine */
 const AGENTS = [
-  { k: "Router", Icon: Compass, ev: "photo → bill", s: 99 },
-  { k: "Reader", Icon: Camera, ev: "HC/26/412 · ₹3,54,000", s: 1 },
-  { k: "Verifier", Icon: ListChecks, ev: "second reading agrees", s: 1 },
-  { k: "Intake", Icon: ScanText, ev: "IGST 18% · HSN 7325", s: 99 },
-  { k: "Credit Guard", Icon: ShieldCheck, ev: "GSTR-2B: not filed", s: 2 },
-  { k: "Truck Shield", Icon: Truck, ev: "860 km · KA51AC7788", s: 2 },
-  { k: "Return", Icon: FileSpreadsheet, ev: "November draft", s: 2 },
-  { k: "GST Rules", Icon: BookOpenCheck, ev: "CGST s.17(5)(b)(i)", s: 2 },
-  { k: "Notice Triage", Icon: FileWarning, ev: "DRC-01C · 7 days", s: 99 },
+  { k: "Router & Intake", Icon: Compass, ev: "EN / HI / KN voice + text", s: 0 },
+  { k: "Reader & Verifier", Icon: Camera, ev: "dual-pass image OCR · asks if unsure", s: 1 },
+  { k: "Credit & Truck Shield", Icon: ShieldCheck, ev: "deterministic TS · IMS · 180d checks", s: 1 },
+  { k: "Compliance Rules", Icon: BookOpenCheck, ev: "cited GST, FSSAI, TDS, ESI, 43B(h)", s: 2 },
+  { k: "Inbox & Notice Triage", Icon: FileWarning, ev: "vendor PDFs + TRACES, FSSAI mail", s: 2 },
+  { k: "Returns & Exports", Icon: Truck, ev: "exact rupee math · Tally/Excel/JSON", s: 2 },
 ] as const;
-function Inside({ step }: SceneProps) {
-  return (
-    <div className="absolute inset-0 flex flex-col gap-[3px]">
-      <div className="mb-1 flex items-center justify-between text-[0.8rem] text-ink-3"><span>9 Lyzr agents · one bill&apos;s trail</span><span className="font-mono">audit_log</span></div>
-      {AGENTS.map(({ k, Icon, ev, s }, i) => (
-        <Rv key={k} on={step >= 0} d={i * 50}>
-          <div className={`grid grid-cols-[1.75rem_7.5rem_1fr] items-center gap-3 rounded-xl px-2.5 py-[0.3rem] transition-colors duration-500 ${step >= s && step < s + 1 ? "bg-mark" : step >= s ? "bg-mark-soft" : ""}`}>
-            <span className="grid size-7 place-items-center rounded-full bg-card ring-1 ring-line"><Icon className="size-3.5" strokeWidth={1.75} /></span>
-            <span className="text-[0.92rem] font-medium">{k}</span>
-            <span className="font-mono truncate text-right text-[0.72rem] text-ink-3">{ev}</span>
-          </div>
-        </Rv>
-      ))}
-      <Rv on={step >= 3} className="mt-2 flex items-center gap-3 rounded-xl bg-band px-3 py-2.5 text-band-ink">
-        <Calculator className="size-5 text-mark" strokeWidth={1.75} />
-        <div className="min-w-0 flex-1"><div className="text-[0.9rem] font-semibold">Tax maths: plain code, with tests</div><div className="font-mono text-[0.7rem] text-band-ink/60">src/gst · IMS · s.17(5) · Rule 37 · e-way limits · s.129</div></div>
-      </Rv>
-      <Rv on={step >= 3} d={250} className="flex items-center gap-3 rounded-xl bg-mark px-3 py-2.5">
-        <UserCheck className="size-5" strokeWidth={1.75} /><span className="text-[0.9rem] font-semibold">A person says yes</span><span className="ml-auto text-[0.76rem] text-ink/70">PIN · logged</span>
-      </Rv>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 13. Bill of materials */
-const BOM = [
-  { n: "01", part: "Agents", made: "Lyzr · 9 agents on GPT-6 Luna", s: 1 },
-  { n: "02", part: "Bill reading", made: "OpenRouter: Gemini 3.1 Flash-Lite, DeepSeek v4.1 Flash fallback", s: 1 },
-  { n: "03", part: "Voice", made: "Sarvam Saaras v4 (in) · Bulbul v4 (out)", s: 2 },
-  { n: "04", part: "App", made: "Next.js 16 · TypeScript · Tailwind · next-intl", s: 3 },
-  { n: "05", part: "Data", made: "Postgres + pgvector · Drizzle · Supabase Storage", s: 3 },
-  { n: "06", part: "Jobs", made: "Upstash QStash · outbox retries · 5-min scheduler", s: 3 },
-  { n: "07", part: "Channels", made: "Telegram Bot API (grammY) · web · WhatsApp Cloud API (built, off)", s: 3 },
-  { n: "08", part: "Test sets", made: "50 bills + answer key · 30 rule Qs (6 traps) · 10 notices · 20-bill month", s: 4 },
-  { n: "09", part: "Rule library", made: "32 dated rules · CBIC, GSTN, e-way bill sources", s: 4 },
-  { n: "10", part: "Checks", made: "Vitest (tax code) · Promptfoo (AI) · gauntlet 6/6", s: 4 },
-  { n: "11", part: "Govt. side", made: "Mock GST portal behind one connector · SIMULATED", s: 99 },
-];
-function Stack({ step }: SceneProps) {
-  return (
-    <div className="absolute inset-0 overflow-hidden rounded-[10px] bg-card text-[0.8rem] shadow-[var(--shadow)] ring-1 ring-ink">
-      <div className="grid grid-cols-[2.4rem_6.6rem_1fr] border-b border-ink bg-ground text-[0.72rem] font-medium text-ink-2">
-        <span className="border-r border-line px-2 py-2">No.</span><span className="border-r border-line px-2 py-2">Part</span><span className="px-2 py-2">Made with</span>
-      </div>
-      {BOM.map((r, i) => (
-        <Rv key={r.n} on={step >= 0} d={i * 40}>
-          <div className={`grid grid-cols-[2.4rem_6.6rem_1fr] border-b border-line transition-colors duration-500 ${step >= r.s && step < r.s + 1 ? "bg-mark" : step >= r.s ? "bg-mark-soft/70" : ""}`}>
-            <span className="font-mono border-r border-line px-2 py-[0.42rem] text-ink-3">{r.n}</span>
-            <span className="border-r border-line px-2 py-[0.42rem] font-semibold">{r.part}</span>
-            <span className="px-2 py-[0.42rem] leading-snug">{r.made}</span>
-          </div>
-        </Rv>
-      ))}
-      <div className="absolute inset-x-0 bottom-0 grid grid-cols-[1fr_auto_auto] border-t border-ink text-[0.7rem]">
-        <span className="border-r border-line px-3 py-2"><span className="text-ink-3">Title</span><br /><span className="font-semibold">Lekha.ai, bill of materials</span></span>
-        <span className="border-r border-line px-3 py-2"><span className="text-ink-3">Rev.</span><br /><span className="font-mono">Dec 2026</span></span>
-        <span className="px-3 py-2"><span className="text-ink-3">Drawn by</span><br /><span className="font-semibold">wrapchiktech</span></span>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 14. What broke */
-const LOG = [
-  { bad: "The reader invented numbers it couldn't see", fix: "Two readings must agree; any disagreement becomes a question", ref: "6e5f6fc", s: 1 },
-  { bad: "Tempted to make the demo look fully checked", fix: "Unknown stays “not checked yet”; government side says SIMULATED", ref: "adr/0001", s: 2 },
-  { bad: "WhatsApp needs weeks of Meta review for AI bots", fix: "Built behind a switch; live on Telegram and the web", ref: "judge-access.md", s: 3 },
-  { bad: "The 6-mistake test failed a day after it passed", fix: "Test the rule (over 180 days), not the date", ref: "0fb3546", s: 4 },
-  { bad: "Lyzr didn't offer the model we planned for", fix: "Agents on GPT-6 Luna, with an OpenRouter fallback", ref: "d8684e1", s: 4 },
-  { bad: "Billed for a model we thought was free", fix: "Free models named explicitly and tried first", ref: "llm.ts", s: 4 },
-];
-function Build({ step }: SceneProps) {
+function Idea({ step }: SceneProps) {
   return (
     <div className="absolute inset-0 flex flex-col gap-2">
-      <div className="grid grid-cols-[1fr_1fr] gap-3 px-1 text-[0.76rem] font-medium text-ink-3"><span>What went wrong</span><span>What we changed</span></div>
-      {LOG.map((r, i) => (
-        <Rv key={r.ref} on={step >= Math.min(r.s, i < 4 ? r.s : 4)} d={i >= 4 ? (i - 3) * 400 : 0}>
-          <div className={`grid grid-cols-[1fr_1fr] gap-3 rounded-xl bg-card p-3 ring-1 transition-shadow duration-500 ${step === r.s && i < 4 ? "shadow-[0_0_0_2.5px_var(--mark)] ring-transparent" : "ring-line"}`}>
-            <span className="text-[0.84rem] leading-snug text-risk">{r.bad}</span>
-            <span className="text-[0.84rem] font-medium leading-snug">{r.fix}<span className="font-mono mt-1 block text-[0.68rem] font-normal text-ink-3">{r.ref}</span></span>
+      <div className="flex items-center justify-between text-[0.8rem] text-ink-3"><span>7 Lyzr agents + deterministic TypeScript engine</span><span className="font-mono">Next.js 16 · Postgres</span></div>
+      {AGENTS.map(({ k, Icon, ev, s }, i) => (
+        <Rv key={k} on={step >= 0} d={i * 40}>
+          <div className={`grid grid-cols-[1.8rem_9.2rem_1fr] items-center gap-3 rounded-xl px-3 py-2 transition-colors duration-500 ${step >= s && step < s + 2 ? "bg-mark" : step >= s ? "bg-card ring-1 ring-line" : "bg-card/60 ring-1 ring-line"}`}>
+            <span className="grid size-7 place-items-center rounded-full bg-card ring-1 ring-line"><Icon className="size-3.5" strokeWidth={1.75} /></span>
+            <span className="text-[0.88rem] font-semibold">{k}</span>
+            <span className="font-mono truncate text-right text-[0.72rem] text-ink-2">{ev}</span>
           </div>
         </Rv>
       ))}
+      <Rv on={step >= 2} className="mt-1 rounded-xl border border-line bg-card px-3.5 py-2.5 text-[0.8rem]">
+        <div className="font-semibold text-safe">Grounded Rules + Qualified CA Fallback</div>
+        <div className="mt-0.5 text-ink-2">FSSAI D-1, FoSCoS annual fees, 43B(h) &amp; GST rules cite law directly; out-of-library questions refuse cleanly and suggest checking with a CA.</div>
+      </Rv>
+      <Rv on={step >= 3} className="rounded-xl bg-band px-3.5 py-2.5 text-band-ink">
+        <div className="flex items-center gap-2 text-[0.84rem] font-semibold"><Calculator className="size-4 text-mark" />Pure TypeScript Tax Math + Inline Manual Edit</div>
+        <div className="mt-0.5 font-mono text-[0.7rem] text-band-ink/65">Zero LLM arithmetic · pgvector RAG · QStash retries · ASP/GSP roadmap</div>
+      </Rv>
     </div>
   );
 }
 
-/* ---------------------------------------------------------------- 15. Who we talked to */
+/* ---------------------------------------------------------------- 10. Real MSME owners we heard */
 function Talked({ step }: SceneProps) {
   return (
-    <div className="absolute inset-0 flex flex-col gap-3">
-      {RESEARCH_IS_DRAFT && (
-        <div className="rounded-xl border border-dashed border-amber px-3 py-2 text-[0.8rem] text-amber">Draft. The team will replace these notes with their own before the finale.</div>
-      )}
+    <div className="absolute inset-0 flex flex-col gap-2.5 overflow-y-auto pr-1">
       {TALKS.map((t, i) => (
-        <Rv key={t.who} on={step >= i + 1}>
-          <div className={`rounded-2xl bg-card p-4 ring-1 transition-shadow duration-500 ${step === i + 1 ? "shadow-[0_0_0_2.5px_var(--mark)] ring-transparent" : "ring-line"}`}>
-            <div className="text-[0.92rem] font-semibold">{t.who}</div>
-            <p className="mt-1 text-[0.86rem] leading-snug text-ink-2">{t.said}</p>
-            <div className="mt-2 flex items-start gap-2 text-[0.84rem]"><ArrowRight className="mt-0.5 size-4 shrink-0" strokeWidth={2} /><span className="font-medium">{t.changed}</span></div>
+        <Rv key={t.who} on={step >= i}>
+          <div className={`rounded-2xl bg-card p-3.5 ring-1 transition-shadow duration-500 ${step === i + 1 || (step === 0 && i === 0) ? "shadow-[0_0_0_2.5px_var(--mark)] ring-transparent" : "ring-line"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[0.9rem] font-semibold">{t.who}</span>
+              {i === 0 && <Chip tone="risk">₹20,000 FSSAI fine</Chip>}
+            </div>
+            <p className="mt-1 text-[0.8rem] leading-snug text-ink-2">{t.said}</p>
+            <div className="mt-1.5 flex items-start gap-1.5 text-[0.78rem]"><ArrowRight className="mt-0.5 size-3.5 shrink-0 text-safe" strokeWidth={2} /><span className="font-medium">{t.changed}</span></div>
           </div>
         </Rv>
       ))}
@@ -637,76 +456,46 @@ function Talked({ step }: SceneProps) {
   );
 }
 
-/* ---------------------------------------------------------------- 16. Business */
-function Business({ step }: SceneProps) {
+/* ---------------------------------------------------------------- 11. Pricing, growth & Team */
+function Business({ step, links }: SceneProps) {
   const tiles = [
-    { k: "Owner", v: "Free", sub: "Plus ₹299–499 a month", on: step >= 0, hi: step === 0 || step === 1 },
-    { k: "Accountant", v: "₹99–149", sub: "per client, a month", on: step >= 0, hi: step === 0 },
-    { k: "Referral", v: "₹200 + 20%", sub: "first return, then Plus for 12 months", on: step >= 2, hi: step === 2 },
+    { k: "Free Plan", v: "₹0/mo", sub: "Up to 10 bills/mo · compliance calendar, basic reminders & Q&A", on: step >= 0, hi: false },
+    { k: "Lekha Pro", v: "₹400/mo", sub: "Unlimited bills · ₹350/mo billed yearly (₹4,200/yr) · voice, hi@lekhaai.xyz & exports", on: step >= 0, hi: true },
   ];
-  const road = ["90-day pilot · 3 accountants, 10 businesses", "Trade bodies, transporter unions, JanAI Cafés", "Referrals from accountants", "More states and languages", "Lending add-ons, only with consent"];
+  const cta = "press flex min-h-11 items-center gap-2.5 rounded-2xl px-4 text-[0.88rem] font-medium";
   return (
     <div className="absolute inset-0 flex flex-col gap-3 text-ink">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2.5">
         {tiles.map((t) => (
           <Rv key={t.k} on={t.on}>
             <div className={`h-full rounded-2xl p-3.5 transition-colors duration-500 ${t.hi ? "bg-mark" : "bg-card"}`}>
-              <div className="text-[0.78rem] text-ink-2">{t.k}</div>
-              <div className="amount mt-1 text-[1.35rem]">{t.v}</div>
+              <div className="text-[0.78rem] font-medium text-ink-2">{t.k}</div>
+              <div className="amount mt-1 text-[1.45rem]">{t.v}</div>
               <div className="mt-1 text-[0.72rem] leading-snug text-ink-2">{t.sub}</div>
             </div>
           </Rv>
         ))}
       </div>
-      <Rv on={step >= 1} className="rounded-2xl bg-card p-4">
-        <div className="flex items-baseline justify-between text-[0.8rem]"><span className="font-semibold">One business, one month</span><span className="text-ink-3">pilot prices</span></div>
-        <div className="mt-3 space-y-2 text-[0.78rem]">
-          <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2"><span className="text-ink-2">Cost to serve</span><span className="flex items-center gap-2"><span className="h-3 rounded-full bg-ink-3" style={{ width: "36%" }} /><span className="amount">~₹60</span></span></div>
-          <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2"><span className="text-ink-2">Accountant pays</span><span className="flex items-center gap-2"><span className="h-3 rounded-full bg-safe" style={{ width: "60%" }} /><span className="amount">₹99–149</span></span></div>
-        </div>
-      </Rv>
       <Rv on={step >= 2} className="rounded-2xl bg-card p-4">
-        <div className="text-[0.8rem] font-semibold">How it grows</div>
-        <ol className="mt-2 space-y-1.5">
-          {road.map((r, i) => (
-            <li key={r} className="flex items-center gap-2.5 text-[0.8rem]"><span className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.66rem] font-bold ${i === 0 ? "bg-mark text-ink" : "bg-ground-2 text-ink-2"}`}>{i + 1}</span>{r}</li>
-          ))}
-        </ol>
+        <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink-3">Team wrapchiktech · PS 3.1</div>
+        <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.98rem] font-semibold">
+          {TEAM.map((n) => <span key={n}>{n}</span>)}
+        </div>
+        <p className="mt-2 text-[0.78rem] text-ink-2">Direct-to-MSME focus across GST (with 2026 IMS), FSSAI, ESI/PF, TDS &amp; MSME 43B(h), plus 1-click CA Compliance Pack exports.</p>
       </Rv>
-      <Rv on={step >= 3} className="flex flex-wrap gap-1.5">
-        {["A language = 1 message file", "Mock portal → licensed provider: 1 connector", "One engine for every channel"].map((c) => (
-          <span key={c} className="rounded-full bg-mark px-3 py-1 text-[0.76rem] font-medium text-ink">{c}</span>
-        ))}
-      </Rv>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 17. Team */
-function Team({ step, links }: SceneProps) {
-  const cta = "press flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[0.95rem] font-medium";
-  return (
-    <div className="absolute inset-0 flex flex-col text-band-ink">
-      <ul className="space-y-1">
-        {TEAM.map((n, i) => (
-          <Rv key={n} on={step >= 0} d={i * 160}>
-            <li className="text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.03em]">{n}</li>
-          </Rv>
-        ))}
-      </ul>
-      <Rv on={step >= 0} d={700} className="mt-3 text-[0.9rem] text-band-ink/65">wrapchiktech · Tech4Bharat GAVS Hackathon 2026 · Problem 3.1</Rv>
-      <Rv on={step >= 1} className="mt-auto grid grid-cols-2 gap-2">
-        <a href="/demo?as=gauntlet" className={`${cta} col-span-2 bg-mark text-ink hover:brightness-95`}><Store className="size-5" strokeWidth={1.75} />Open Vijaya&apos;s shop (demo)<ArrowRight className="ml-auto size-4" /></a>
-        {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-5" />Send Lekha a bill</a>}
-        <Link href="/#try" className={`${cta} bg-white/8 ring-1 ring-white/20 hover:ring-white/50`}><Globe className="size-5" strokeWidth={1.75} />Try it here</Link>
-        <a href="/live" className={`${cta} bg-white/8 ring-1 ring-white/20 hover:ring-white/50 ${links.telegram ? "col-span-2" : ""}`}><Radio className="size-5 text-mark" strokeWidth={1.75} />Watch messages arrive live</a>
+      <Rv on={step >= 2} className="mt-auto grid grid-cols-2 gap-2 text-band-ink">
+        <a href="/demo?as=owner" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Vijaya Machine Shop<ArrowRight className="ml-auto size-4" /></a>
+        <a href="/demo?as=canteen" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><Store className="size-4 text-mark" strokeWidth={1.75} />Annapoorna Canteen<ArrowRight className="ml-auto size-4" /></a>
+        {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send Lekha a bill</a>}
+        <Link href="/judges" className={`${cta} bg-white/10 ring-1 ring-white/20 hover:ring-white/50 ${links.telegram ? "" : "col-span-2"}`}><Globe className="size-4" strokeWidth={1.75} />For Judges &amp; Architecture</Link>
+        <a href="/evals" className={`${cta} col-span-2 bg-white/10 ring-1 ring-white/20 hover:ring-white/50`}><Radio className="size-4 text-mark" strokeWidth={1.75} />View Live Eval Scorecard</a>
       </Rv>
     </div>
   );
 }
 
 export const SCENES: Record<string, (p: SceneProps) => React.ReactNode> = {
-  bag: Bag, send: Send, hosur: Hosur, lunch: Lunch, faded: Faded, notice: Notice, trucks: Trucks, cafe: Cafe,
-  return: Return, tally: Tally, idea: Idea, inside: Inside, stack: Stack, build: Build, talked: Talked, business: Business, team: Team,
+  bag: Bag, send: Send, hosur: Hosur, faded: Faded, notice: Notice, trucks: Trucks, cafe: Cafe,
+  return: Return, idea: Idea, talked: Talked, business: Business,
 };
 

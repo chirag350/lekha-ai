@@ -3,7 +3,6 @@ import { and, eq, ne, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { BillItem, BillIssue, DocType } from "@/db/schema";
 import { readDocument, crossCheck, type Vision } from "@/agents/vision";
-import { runAgent } from "@/agents/run";
 import { checkBill, missingFields, type BillFacts } from "@/gst/billcheck";
 import { checkGstin, normalizeGstin } from "@/gst/gstin";
 import { toPaise } from "@/gst/money";
@@ -24,21 +23,15 @@ import { sendSalePdf } from "./sale";
 export type Bill = typeof t.bills.$inferSelect;
 
 /**
- * After the first read: in parallel, the Lyzr Intake agent cleans up what was read and a second Gemini pass checks
- * the key fields against the document. Fields the second pass disagrees with are asked, never guessed.
- * Shared by bill intake and the evaluation suite, so the eval measures exactly what owners get.
+ * After the first read: a second Gemini/Lyzr pass checks the key fields against the document.
+ * Fields the second pass disagrees with are asked, never guessed; deterministic saveExtraction + checkBill
+ * handle all normalization and validation. Shared by bill intake and the evaluation suite.
  */
-export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: Vision, biz: { id: string; name: string; gstin: string | null; stateCode: string | null }, userId: string | null) {
-  const [out, mismatched] = await Promise.all([
-    runAgent("intake", {
-      source: "ocr", ocr: vision, today: today(),
-      business: { name: biz.name, gstin: biz.gstin, state_code: biz.stateCode },
-    }, { businessId: biz.id, userId }).catch(() => null),
-    crossCheck(file, vision, { businessId: biz.id }),
-  ]);
-  const unsure = [...vision.low_confidence, ...(out?.unsure ?? []), ...mismatched];
-  // The reader saw the document, so its document type wins over the clean-up agent's.
-  const clean = { ...vision, ...(out ?? {}), doc_type: vision.doc_type, low_confidence: [...new Set(unsure)] } as Vision;
+export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: Vision, biz: { id: string; name: string; gstin: string | null; stateCode: string | null }, _userId: string | null = null) {
+  void _userId;
+  const mismatched = await crossCheck(file, vision, { businessId: biz.id });
+  const unsure = [...vision.low_confidence, ...mismatched];
+  const clean = { ...vision, low_confidence: [...new Set(unsure)] } as Vision;
   return { clean, mismatched };
 }
 
@@ -174,11 +167,28 @@ export async function recheck(ctx: Ctx, billId: string) {
     docType, imsStatus, blockedFlags: hits, blockedCreditPaise: blockedPaise }).where(eq(t.bills.id, billId));
 }
 
-/** Asks for the next missing field, or shows the confirm card when nothing is missing. */
+/** Asks for the next missing field, auto-saves clean routine bills with Edit/Undo, or shows confirmation card when flags need attention. */
 export async function askNext(ctx: Ctx, billId: string) {
   const b = (await db.query.bills.findFirst({ where: eq(t.bills.id, billId) }))!;
   const field = b.missing[0];
-  if (!field) { await ctx.setState({}); return sendCard(ctx, b); }
+  if (!field) {
+    await ctx.setState({});
+    const mismatch = ((b.extraction as { verifyMismatch?: string[] } | null)?.verifyMismatch) ?? [];
+    const isCleanRoutine = b.status !== "confirmed"
+      && b.issues.length === 0
+      && b.blockedFlags.length === 0
+      && mismatch.length === 0
+      && b.docType !== "CREDIT_NOTE";
+    if (isCleanRoutine) {
+      await confirmBill(ctx, b);
+      ctx.buttons(cardText(ctx, b), [
+        { id: `bill_fix:${b.id}`, title: ctx.t("b_fix") },
+        { id: `bill_not:${b.id}`, title: ctx.t("b_not_bill") },
+      ]);
+      return;
+    }
+    return sendCard(ctx, b);
+  }
   await ctx.setState({ step: "bill_field", billId, field });
   if (field === "kind") return ctx.buttons(ctx.t("ask_kind"), [{ id: `kind:p:${b.id}`, title: ctx.t("b_bought") }, { id: `kind:s:${b.id}`, title: ctx.t("b_sold") }]);
   if (field === "amount_includes_tax") {

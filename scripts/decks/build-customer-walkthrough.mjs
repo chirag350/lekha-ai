@@ -118,16 +118,16 @@ async function main() {
     addHeader(s, { kicker: "STEP 4 · APPROVAL, ACCOUNTANT REVIEW & INCLUSION", title: "Owner signs with PIN — CA & JanAI Café work in tailored UIs" });
 
     addScreenMockup(s, { x: 0.58, y: 1.24, w: 3.9, shotName: "owner_return", urlLabel: "/app/return · 4-digit PIN gate" });
-    addScreenMockup(s, { x: 4.72, y: 1.24, w: 3.9, shotName: "ca_clients", urlLabel: "/ca · Priya Rao & Associates" });
+    addScreenMockup(s, { x: 4.72, y: 1.24, w: 3.9, shotName: "owner_compliance", urlLabel: "lekhaai.xyz/app/compliance · FSSAI & ESI" });
     addScreenMockup(s, { x: 8.86, y: 1.24, w: 3.89, shotName: "janai_kiosk", urlLabel: "/janai · Assisted kiosk PIN gate" });
 
     addCard(s, { x: 0.58, y: 4.24, w: 3.9, h: 2.58, fill: P.white, border: P.line, radius: 0.14 });
     s.addText("Owner Signs Monthly Draft", { x: 0.78, y: 4.44, w: 3.5, h: 0.3, isTextBox: true, margin: 0, fontSize: 13, bold: true, color: P.ink });
-    s.addText("Sees Table 3.1a, 4A, 4D & supplier holds cleanly before entering 4-digit PIN (Demo: 1234) and exporting Tally XML or Scrutiny ZIP.", { x: 0.78, y: 4.82, w: 3.5, h: 1.8, isTextBox: true, margin: 0, fontSize: 10.8, color: P.ink2 });
+    s.addText("Sees Table 3.1a, 4A, 4D & supplier holds cleanly before entering 4-digit PIN (Demo: 2468) and exporting Tally XML or Scrutiny ZIP.", { x: 0.78, y: 4.82, w: 3.5, h: 1.8, isTextBox: true, margin: 0, fontSize: 10.8, color: P.ink2 });
 
     addCard(s, { x: 4.72, y: 4.24, w: 3.9, h: 2.58, fill: "EFF4FF", border: "BDD1F9", radius: 0.14 });
     s.addText("CA Console Doubles Practice Capacity", { x: 4.92, y: 4.44, w: 3.5, h: 0.3, isTextBox: true, margin: 0, fontSize: 13, bold: true, color: P.blue });
-    s.addText("Accountants triage worst-first across 200+ MSMEs, reply to tax escalations (/ca/questions), & draft notice replies (/ca/notices).", { x: 4.92, y: 4.82, w: 3.5, h: 1.8, isTextBox: true, margin: 0, fontSize: 10.8, color: P.ink2 });
+    s.addText("MSME owners track GST (2026 IMS), FSSAI, ESI, TDS & 43B(h) on one calendar, and export a 1-click Compliance Pack ZIP for their CA.", { x: 4.92, y: 4.82, w: 3.5, h: 1.8, isTextBox: true, margin: 0, fontSize: 10.8, color: P.ink2 });
 
     addCard(s, { x: 8.86, y: 4.24, w: 3.89, h: 2.58, fill: P.markSoft, border: P.mark, radius: 0.14 });
     s.addText("JanAI Café Reaches Zero-Smartphone Shops", { x: 9.06, y: 4.44, w: 3.5, h: 0.3, isTextBox: true, margin: 0, fontSize: 13, bold: true, color: P.ink });
@@ -138,12 +138,12 @@ async function main() {
   {
     const s = pres.addSlide({ masterName: "DARK_CONTENT" });
     s.addNotes("Walk impact judges through revenue model, ~85% margin, and distribution via accountants and MSME clusters.");
-    addHeader(s, { kicker: "SUSTAINABILITY & DISTRIBUTION", title: "Freemium hook + ₹399 Owner Plus + CA referral flywheel", dark: true });
+    addHeader(s, { kicker: "SUSTAINABILITY & DISTRIBUTION", title: "Direct MSME pricing: Free ₹0 (10 bills/mo) & Pro ₹400/mo Unlimited", dark: true });
 
     const tiers = [
       { n: "Starter", p: "₹0 / mo", d: "Full legal calendar, hi@ inbox triage, 15 bill reads/mo & 48 compliance Q&A rules.", bg: P.darkCard, col: P.white, pCol: P.mark },
-      { n: "Owner Plus", p: "₹399 / mo", d: "Unlimited OCR, Sarvam voice notes, GSTR-2B credit chase, Tally XML & truck guards (~85% GM).", bg: P.mark, col: P.ink, pCol: P.ink },
-      { n: "CA Partner", p: "₹99–149 / client", d: "Deep Navy multi-client practice console, Notice Desk, Scrutiny ZIP + ₹200 bonus & 20% share.", bg: P.darkCard, col: P.white, pCol: P.blueSoft },
+      { n: "Lekha Pro", p: "₹400 / mo", d: "Strictly unlimited bills (₹350/mo yearly), EN/HI/KN voice, hi@ bills+mail, 2026 IMS & Tally/Excel/JSON CA Pack.", bg: P.mark, col: P.ink, pCol: P.ink },
+      { n: "Free Plan", p: "₹0 / mo", d: "Up to 10 bills/month, personalized compliance calendar, deadline reminders & plain-language Q&A.", bg: P.darkCard, col: P.white, pCol: P.blueSoft },
     ];
     tiers.forEach((t, i) => {
       const tx = 0.58 + i * 4.14;
@@ -159,7 +159,7 @@ async function main() {
     s.addText(
       [
         "18+ hrs/mo manual spreadsheet typing -> ~1.5 hrs review",
-        "₹54k–₹2.34L+ penalties avoided vs ₹399/mo subscription",
+        "₹54k–₹2.34L+ penalties avoided vs ₹400/mo unlimited Pro",
         "CA referral QR onboards 25 shops/CA with < ₹250 CAC",
       ].map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < 2, paraSpaceAfter: 8 } })),
       { x: 0.84, y: rowY + 0.64, w: 11.5, h: 1.38, isTextBox: true, margin: 0, fontSize: 12.5, color: P.white }
@@ -179,7 +179,7 @@ async function main() {
     s.addText("Try It Now · Judge Access", { x: 8.84, y: 1.29, w: 3.75, h: 0.58, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: "Cambria", fontSize: 16, bold: true, color: P.ink });
     s.addImage({ data: await qrImg("https://lekhaai.vercel.app/try"), x: 9.28, y: 2.18, w: 2.86, h: 2.86 });
     s.addText("lekhaai.vercel.app/try", { x: 8.84, y: 5.25, w: 3.75, h: 0.34, isTextBox: true, margin: 0, align: "center", fontFace: "Courier New", fontSize: 12.5, bold: true, color: P.blue });
-    s.addText("Ask: 'FSSAI Form D1 due date?'\nDemo PINs: Owner 1234 · JanAI 2468", { x: 8.84, y: 5.68, w: 3.75, h: 0.85, isTextBox: true, margin: 0, align: "center", fontSize: 10.5, color: P.ink2 });
+    s.addText("Ask: 'FSSAI Form D1 due date?'\nUnified Demo PIN: 2468 (Shop, Canteen & JanAI)", { x: 8.84, y: 5.68, w: 3.75, h: 0.85, isTextBox: true, margin: 0, align: "center", fontSize: 10.5, color: P.ink2 });
   }
 
   await saveThemed(pres, HIGHLIGHTER_THEME, "05_CustomerJourney_And_BoothWalkthrough.pptx");

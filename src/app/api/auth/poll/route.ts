@@ -11,5 +11,5 @@ export async function GET(req: Request) {
   await db.update(t.tokens).set({ usedAt: new Date() }).where(eq(t.tokens.token, token));
   await createSession(tok.userId);
   const user = await db.query.users.findFirst({ where: eq(t.users.id, tok.userId) });
-  return Response.json({ status: "ok", next: user?.role === "accountant" ? "/ca" : "/app" });
+  return Response.json({ status: "ok", next: user?.role === "janai_operator" ? "/janai" : "/app" });
 }

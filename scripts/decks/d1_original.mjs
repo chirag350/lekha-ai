@@ -91,8 +91,8 @@ export async function buildDeck1Original() {
     addFramedShot(s, {
       x: 6.55, y: 0.72, w: 6.2,
       shotName: "owner_home",
-      label: "Shop Owner Command Desk · Starter ₹0 / Plus ₹399/mo",
-      caption: "Live at lekhaai.xyz · PIN 1234 · Tally-ready Excel & Scrutiny ZIP",
+      label: "Shop Owner Command Desk · Free ₹0 / Pro ₹400/mo",
+      caption: "Live at lekhaai.xyz · PIN 2468 · Compliance Pack ZIP & 2026 IMS",
       border: O.border, radius: 0.06, fontFace: O.bodyFont,
     });
 
@@ -104,14 +104,14 @@ export async function buildDeck1Original() {
   // S2 — PROBLEM STATEMENT (Hero-stat left anchor inside 2x2 boxes — no empty voids)
   {
     const s = pres.addSlide();
-    addOriginalChrome(s, logoLight, { kicker: "MOTIVATION & PROBLEM SPACE", title: "Small businesses lose lakhs silently — inside and outside GST", slideNum: 2 });
+    addOriginalChrome(s, logoLight, { kicker: "MOTIVATION & PROBLEM SPACE", title: "Small businesses lose ₹2.54L+ — inside & outside GST", slideNum: 2 });
     s.addNotes("Present the concrete compliance burden CAs and MSME owners fight every month.");
 
     const cards = [
+      ["₹20,000", "Zero-Income FSSAI Trap (Field Story)", "MSME owner assumed ₹0 sales & ₹0 expenses meant zero filing; missed May 31 Form D-1 → ₹100/d fine hit in December.", O.ice, O.royal],
       ["₹54,000", "Locked Input Credit", "Vendor skips GSTR-1: under s.16(2)(aa) & Rule 36(4), buyer cash stays frozen.", O.crimsonSoft, O.crimson],
       ["₹1,80,000", "Highway s.129 Risk", "Missed 8h Part-B window (Rule 138(10)) invites 200% fine; >180d docs block EWBs.", O.cream, O.creamText],
-      ["₹100–200/d", "Uncapped Non-GST Fees", "FSSAI Form D1 (₹100/d), TDS Form 138/140 (ex-24Q/26Q, ₹200/d) & PF/ESI alerts.", O.ice, O.royal],
-      ["18 hrs/mo", "Admin & Notice Flood", "TRACES notices & s.43B(h) 45-day MSME pay rules buried in unsorted shop mail.", O.lavender, O.purple],
+      ["18 hrs/mo", "Uncapped Fees & Buried Mail", "TDS (₹200/d), PF/ESI, s.43B(h) & TRACES alerts buried inside unsorted shop email.", O.lavender, O.purple],
     ];
     cards.forEach(([num, h, d, bg, col], i) => {
       const colI = i % 2, rowI = Math.floor(i / 2);
@@ -123,7 +123,7 @@ export async function buildDeck1Original() {
     });
 
     addCard(s, { x: 0.58, y: 5.65, w: 12.17, h: 1.15, fill: O.mint, border: O.mintText, radius: 0.05 });
-    s.addText("Key Insight: ₹2,34,000+ single-month exposure and 18 hours of paperwork drop by 92% when compliance runs inside the owner's everyday chat.", {
+    s.addText("Key Insight: ₹2,54,000+ real exposure (GST freezes + ₹0-turnover statutory fines) and 18 hours/mo drop by 92% inside the owner's everyday chat.", {
       x: 0.85, y: 5.82, w: 11.6, h: 0.82, isTextBox: true, margin: 0, valign: "middle", wrap: true, fontFace: O.headFont, fontSize: 13.5, bold: true, color: O.mintText,
     });
   }
@@ -173,7 +173,7 @@ export async function buildDeck1Original() {
       x: 0.58, y: 1.24, w: 7.25,
       shotName: "crop_compliance",
       label: "Unified Statutory Calendar (GST, TDS, PF/ESI, FSSAI & KSPCB)",
-      caption: "6 onboarding answers → 33 statutory dates + custom tasks & pause switch",
+      caption: "6 setup questions → 33 dates (tracks ₹0 nil returns) + custom tasks & pause switch",
       border: O.border, radius: 0.05, fontFace: O.bodyFont,
     });
 
@@ -219,8 +219,8 @@ export async function buildDeck1Original() {
     s.addNotes("Three distinct UI skins eliminate context confusion across shop owners, CA firms & JanAI kiosk staff.");
 
     const roles = [
-      { shot: "crop_bills", lbl: "Owner · Flagged Bills & Inline Edit", t: "Shop Owner Workspace", d: "Action radar surfaces overdue dues and lets owners edit any bill field inline on web.", tag: "Owner PIN 1234 · Zero Auto-Filing", fill: O.ice, fg: O.royal },
-      { shot: "ca_clients", lbl: "CA Firm · Multi-Client Console", t: "CA Practice Workbench", d: "Built to rank 200+ MSMEs worst-first with tax escalation queues & DRC-01B/C replies.", tag: "Exports Tally-Ready XLSX & ZIP", fill: O.lavender, fg: O.purple },
+      { shot: "crop_bills", lbl: "Owner · Reconciled VPW & 2026 IMS", t: "Shop Owner Workspace", d: "Clean routine bills auto-save (Edit/Undo); returns, 2026 IMS & e-way wait for PIN 2468.", tag: "Owner PIN 2468 · Clean Auto-Save", fill: O.ice, fg: O.royal },
+      { shot: "owner_compliance", lbl: "Canteen Demo · FSSAI Focus", t: "Annapoorna Canteen & Mess", d: "Prevents the ₹20,000 FSSAI Form D-1/FoSCoS fine, tracks 12-staff ESI (not PF) & vendor PDFs.", tag: "Canteen Demo PIN 2468 · FSSAI Active", fill: O.lavender, fg: O.purple },
       { shot: "janai_kiosk", lbl: "JanAI Café · Assisted Kiosk Mode", t: "Assisted Community Kiosk", d: "Operator scans paper bills locally while zero-smartphone owners approve by PIN.", tag: "5-Try / 15-Min Lockout Protection", fill: O.mint, fg: O.mintText },
     ];
     roles.forEach((r, i) => {
@@ -245,7 +245,7 @@ export async function buildDeck1Original() {
 
     addCard(s, { x: 0.82, y: 1.92, w: 5.52, h: 1.12, fill: O.crimsonSoft, border: O.crimson, radius: 0.05 });
     s.addText("Broken Blanket Escalation (Before)", { x: 1.0, y: 2.02, w: 5.15, h: 0.26, isTextBox: true, margin: 0, fontFace: O.bodyFont, fontSize: 10.8, bold: true, color: O.crimson });
-    s.addText("FSSAI Form D1 / Schedule 4 question → 'I am not sure, forwarded to your GST accountant.'", { x: 1.0, y: 2.34, w: 5.15, h: 0.62, isTextBox: true, margin: 0, wrap: true, fontFace: O.bodyFont, fontSize: 11, color: O.ink2 });
+    s.addText("FSSAI Form D1 / Schedule 4 question → 'Rule is outside library -> advise consulting a qualified CA.'", { x: 1.0, y: 2.34, w: 5.15, h: 0.62, isTextBox: true, margin: 0, wrap: true, fontFace: O.bodyFont, fontSize: 11, color: O.ink2 });
 
     addCard(s, { x: 0.82, y: 3.2, w: 5.52, h: 1.95, fill: O.mint, border: O.mintText, radius: 0.05 });
     s.addText("Production Domain-Split Router (Tested 30/30 + 16/16)", { x: 1.0, y: 3.32, w: 5.15, h: 0.28, isTextBox: true, margin: 0, wrap: true, fontFace: O.bodyFont, fontSize: 10.8, bold: true, color: O.mintText });
@@ -314,13 +314,13 @@ export async function buildDeck1Original() {
   // S9 — PRICING & WORKLOAD-BACKED UNIT ECONOMICS WATERFALL
   {
     const s = pres.addSlide();
-    addOriginalChrome(s, logoLight, { kicker: "BUSINESS MODEL & SUSTAINABILITY", title: "₹399/mo Owner Plus (86.5% Direct GM) scaled via Partner CAs", slideNum: 9 });
-    s.addNotes("Honest two-track pricing + workload-backed margin waterfall + ~3-mo CA payback.");
+    addOriginalChrome(s, logoLight, { kicker: "BUSINESS MODEL & SUSTAINABILITY", title: "Free ₹0 (10 bills/mo) & Pro ₹400/mo Strictly Unlimited", slideNum: 9 });
+    s.addNotes("Direct-to-MSME pricing: ₹0 Free (10 bills/mo) & ₹400/mo Pro (₹350/mo yearly, unlimited bills).");
 
     [
       ["TAM: 6.3 Cr Indian MSMEs", "Shops, workshops, food units & fleet operators across India.", O.ice, O.royal],
       ["SAM: ~1.4 Cr Formalized Firms", "Active GST & licensed MSMEs using mobile messaging daily.", O.lavender, O.purple],
-      ["SOM Yr 1: 1,000 CAs → 25k Shops", "Partner CA firms (~₹1,158 CAC, 3-mo payback via bonus + share).", O.mint, O.mintText],
+      ["Direct MSME Distribution", "Telegram, Web, hi@ email forwarding & JanAI Café kiosks · 1-click CA Pack.", O.mint, O.mintText],
     ].forEach(([h, d, bg, fg], i) => {
       const fy = 1.24 + i * 1.28;
       addCard(s, { x: 0.58, y: fy, w: 3.85, h: 1.14, fill: bg, border: fg, radius: 0.05 });
@@ -329,9 +329,9 @@ export async function buildDeck1Original() {
     });
 
     [
-      ["Starter · ₹0 Free", "Statutory calendar, mail inbox triage, Q&A & 15 bills/mo.", O.ice, O.royal],
-      ["Owner Plus · ₹399/mo", "Unlimited dual-pass OCR, Saaras/Bulbul voice, 2B follow-ups & XLSX.", O.cream, O.crimson],
-      ["CA Seat · ₹99–149/client", "Firm-paid console seat (or ₹399 shop tier with 20% CA share).", O.lavender, O.purple],
+      ["Free Plan · ₹0/mo", "Up to 10 bills/mo, compliance calendar, deadline reminders & Q&A.", O.ice, O.royal],
+      ["Lekha Pro · ₹400/mo", "Strictly unlimited bills (₹350/mo yearly), voice, hi@ bills+mail, IMS & CA Pack.", O.cream, O.crimson],
+      ["1-Click CA Compliance Pack", "Included in Pro: Tally XML, formatted Excel registers, GSTR-1 JSON & summary.", O.lavender, O.purple],
     ].forEach(([h, d, bg, fg], i) => {
       const ty = 1.24 + i * 1.28;
       addCard(s, { x: 4.66, y: ty, w: 3.85, h: 1.14, fill: bg, border: fg, radius: 0.05 });
@@ -359,12 +359,12 @@ export async function buildDeck1Original() {
     addOriginalChrome(s, logoLight, { kicker: "VERIFICATION & LIVE DEMO", title: "Proven eval benchmarks & live access at lekhaai.xyz", slideNum: 10 });
     s.addNotes("Exact dataset scores + instant QR test.");
 
-    addFramedShot(s, { x: 0.58, y: 1.24, w: 5.65, shotName: "crop_evals", label: "Persisted Automated Benchmark Ledger", caption: "113 unit/parity tests + 9/9 Playwright EN/HI/KN browser E2E green", border: O.border, radius: 0.05, fontFace: O.bodyFont });
+    addFramedShot(s, { x: 0.58, y: 1.24, w: 5.65, shotName: "crop_evals", label: "Persisted Automated Benchmark Ledger", caption: "116 Vitest invariants + 8/8 Eval suites + Playwright E2E", border: O.border, radius: 0.05, fontFace: O.bodyFont });
 
     const kpis = [
       ["6 / 6 Gauntlet", "Poisoned bill traps caught", O.mint, O.mintText],
       ["30 / 30 + 16 / 16", "GST Q&A & Non-GST Hit@4", O.ice, O.royal],
-      ["100% (12.0s p95)", "10-bill sample + 50/50 keys", O.cream, O.creamText],
+      ["100% (4.5s p50 / 9.3s p95)", "50-bill OCR + 30/30 rules (6/6 traps)", O.cream, O.creamText],
       ["18h → 1.5h / mo", "92% reduction in shop paperwork", O.lavender, O.purple],
     ];
     kpis.forEach(([v, l, bg, fg], i) => {
@@ -378,7 +378,7 @@ export async function buildDeck1Original() {
       x: 9.42, y: 1.24, w: 3.33, h: 5.56,
       bannerFill: O.purple, bannerTextColor: "FFFFFF",
       title: "Scan to Test Live",
-      sublines: "Owner Demo PIN: 1234\nJanAI Kiosk PIN: 2468\nAsk: 'FSSAI Form D1 due date?'",
+      sublines: "Owner Demo PIN: 2468\nJanAI Kiosk PIN: 2468\nAsk: 'FSSAI Form D1 due date?'",
       accentColor: O.royal, border: O.purple,
       fontFace: O.bodyFont, headFont: O.headFont,
     });

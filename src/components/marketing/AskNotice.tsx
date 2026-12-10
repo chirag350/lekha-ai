@@ -70,9 +70,9 @@ export async function Voice({ className = "" }: { className?: string }) {
 export async function Approve({ className = "" }: { className?: string }) {
   const t = await getTranslations();
   return (
-    <Tile title={t("hero.promise3")} sub={t("agents.youd")} className={className}>
+    <Tile title={t("hero.promise3")} sub={t("promise.s3d")} className={className}>
       <PinDemo label={t("ret.approve")} done={t("app.approved")} />
-      <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Lock className="size-3.5" strokeWidth={1.75} />{t("agents.pin_log")}</p>
+      <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Lock className="size-3.5" strokeWidth={1.75} />{t("trust.p3")} · {t("app.pin_demo")}</p>
     </Tile>
   );
 }

@@ -1,7 +1,7 @@
 /**
- * CA exports: Tally-style Sales/Purchase registers (.xlsx/.csv) and the monthly "Scrutiny-Ready Working File" (ZIP):
- * registers, the source bills, IMS decisions and credit-note reversal declarations, s.17(5) flags and written
- * overrides, dated rule citations, Notice Triage drafts and the append-only audit log for the period.
+ * Owner Compliance Pack exports: Tally-style Sales/Purchase registers (.xlsx/.csv), TallyPrime XML vouchers,
+ * GSTR-1 JSON, and the monthly Compliance & Scrutiny Working File (ZIP): registers, source bills, IMS decisions,
+ * credit-note reversal declarations, s.17(5) flags, dated rule citations, Notice Triage drafts, and audit log.
  */
 import JSZip from "jszip";
 import { and, asc, eq, gte, inArray, lt } from "drizzle-orm";
@@ -92,12 +92,14 @@ export async function scrutinyPack(biz: Biz, asked: string) {
   const zip = new JSZip();
   const start = `${r.months[0]}-01`, end = `${nextPeriod(nextPeriod(r.months[r.months.length - 1]))}-01`;
   zip.file("README.txt", [
-    `Scrutiny-Ready Working File — ${biz.name} (${biz.gstin ?? "no GSTIN"}) — ${r.label}`,
-    `Generated ${new Date().toISOString()} by Lekha.ai.`, "",
-    "registers.xlsx / *.csv   Sales and purchase registers (Tally Excel-import layout), GSTR-3B summary, supplier trust scores.",
-    "bills/                   The source bill files as received (photo/PDF).",
-    "ims_decisions.csv        Accept / reject / pending per supplier record, who acted and when, credit-note reversal declarations.",
-    "blocked_credit_17_5.csv  Section 17(5) flags with the exact clause, and any written override (who, when, why).",
+    `Compliance Pack — ${biz.name} (${biz.gstin ?? "no GSTIN"}) — ${r.label}`,
+    `Generated ${new Date().toISOString()} by Lekha.ai for your CA, bookkeeper, or audit records.`, "",
+    "registers.xlsx / *.csv     Sales and purchase registers (Tally Excel-import layout), GSTR-3B summary, supplier trust scores.",
+    "tally_vouchers.xml         TallyPrime-compatible XML vouchers for all Sales and Purchase invoices in the period.",
+    "reconciliation_summary.txt Plain-language summary of sales, output tax, safe ITC, blocked credit, and cash payable.",
+    "bills/                     The source bill files as received (photo/PDF).",
+    "ims_decisions.csv          Accept / reject / pending per supplier record, who acted and when, credit-note reversal declarations.",
+    "blocked_credit_17_5.csv    Section 17(5) flags with the exact clause, and any written override (who, when, why).",
     "rule_citations.csv       The dated GST rules Lekha relies on, in force during this period, with sources.",
     "notices/                 Notice Triage reconciliations and draft replies (signed or not).",
     "audit_log.csv            The append-only audit log for the period (who did what, how they were verified).",
@@ -145,8 +147,36 @@ export async function scrutinyPack(biz: Biz, asked: string) {
       ...(n.explanations as { kind: string; usedPaise?: number; amountPaise: number; billIds: string[] }[]).map((e) => [`Explained: ${e.kind}`, rs(e.usedPaise ?? e.amountPaise),
         e.billIds.map((id) => noticeBills.find((b) => b.id === id)?.invoiceNo ?? id.slice(0, 8)).join(" ")]),
       ["Pay via DRC-03", rs(n.drc03Paise), ""], ["Status", n.status, ""], ["Signed reference", n.simRef ? `${n.simRef} (${SIM_BADGE})` : "", ""]]));
-    zip.file(`${name}_draft_reply.txt`, ((n.reply as { draft?: string } | null)?.draft ?? "") + (n.status === "replied" ? `\n\n[Signed by the accountant; sent via ${SIM_BADGE}, ref ${n.simRef}]` : "\n\n[DRAFT — not signed]"));
+    zip.file(`${name}_draft_reply.txt`, ((n.reply as { draft?: string } | null)?.draft ?? "") + (n.status === "replied" ? `\n\n[Sent via ${SIM_BADGE}, ref ${n.simRef}]` : "\n\n[DRAFT — verify with a qualified CA before filing]"));
   }
+  const esc = (s: string | null | undefined) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const tallyVouchers = r.bills.filter((b) => b.docType !== "DELIVERY_CHALLAN").map((b) => {
+    const dt = (b.invoiceDate ?? `${r.period}-01`).replace(/-/g, "");
+    const vtype = voucher(b);
+    const sign = b.kind === "sale" ? 1 : -1;
+    const partyAmt = (rs(b.totalPaise) * -sign).toFixed(2);
+    const taxAmt = (rs(b.taxablePaise) * sign).toFixed(2);
+    return `      <TALLYMESSAGE xmlns:UDF="TallyUDF">
+        <VOUCHER VCHTYPE="${esc(vtype)}" ACTION="Create">
+          <DATE>${dt}</DATE>
+          <VOUCHERNUMBER>${esc(b.invoiceNo ?? b.id.slice(0, 8))}</VOUCHERNUMBER>
+          <PARTYLEDGERNAME>${esc(b.partyName ?? "Cash")}</PARTYLEDGERNAME>
+          <PARTYGSTIN>${esc(b.partyGstin ?? "")}</PARTYGSTIN>
+          <ALLLEDGERENTRIES.LIST>
+            <LEDGERNAME>${esc(b.partyName ?? "Cash")}</LEDGERNAME>
+            <ISDEEMEDPOSITIVE>${b.kind === "sale" ? "Yes" : "No"}</ISDEEMEDPOSITIVE>
+            <AMOUNT>${partyAmt}</AMOUNT>
+          </ALLLEDGERENTRIES.LIST>
+          <ALLLEDGERENTRIES.LIST>
+            <LEDGERNAME>${b.kind === "sale" ? "GST Sales" : "GST Purchases"}</LEDGERNAME>
+            <ISDEEMEDPOSITIVE>${b.kind === "sale" ? "No" : "Yes"}</ISDEEMEDPOSITIVE>
+            <AMOUNT>${taxAmt}</AMOUNT>
+          </ALLLEDGERENTRIES.LIST>
+        </VOUCHER>
+      </TALLYMESSAGE>`;
+  }).join("\n");
+  zip.file("tally_vouchers.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<ENVELOPE>\n  <HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME></REQUESTDESC>\n      <REQUESTDATA>\n${tallyVouchers}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>\n`);
+  zip.file("reconciliation_summary.txt", r.summary.map((row) => row.map((c) => c ?? "").join(" | ")).join("\n"));
   zip.file("audit_log.csv", csv([["When", "Action", "Actor", "Actor Role", "Verification", "On Behalf Of", "Verified At", "Details"],
     ...audit.map((a) => [a.createdAt.toISOString(), a.action, a.actorId ? users.get(a.actorId) ?? a.actorId : "system", a.actorRole, a.verificationMethod,
       a.onBehalfOf ? users.get(a.onBehalfOf) ?? a.onBehalfOf : "", a.verifiedAt?.toISOString() ?? "", JSON.stringify(a.meta)])]));

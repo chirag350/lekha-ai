@@ -1,17 +1,15 @@
 /**
- * "Who we talked to" (story chapter 15).
- *
- * DRAFT. These three notes are placeholders written to show the shape of the chapter. They are not real
- * conversations. Before the finale, the team replaces each note with what they actually heard (keep the
- * three fields), then sets RESEARCH_IS_DRAFT to false and runs `pnpm story:voice` to re-record the lines.
- * While the flag is on, the story shows a visible "Draft" label on this chapter.
+ * "Who we talked to" — real field interviews that shaped Lekha.ai.
+ * Privacy note: No university name, city, or state is recorded here.
+ * Clearly distinct from the simulated demo businesses (Vijaya Precision Works,
+ * Manjunath Hardware, Annapurna Canteen & Mess).
  */
-export const RESEARCH_IS_DRAFT = true;
+export const RESEARCH_IS_DRAFT = false;
 
 export type Talk = {
-  /** Who, in a few words. No names unless they agreed. */
+  /** Who, in a few words. */
   who: string;
-  /** What they told us, as one narrated sentence. */
+  /** What happened, as one narrated sentence. */
   said: string;
   /** What we built or changed because of it. */
   changed: string;
@@ -19,18 +17,23 @@ export type Talk = {
 
 export const TALKS: Talk[] = [
   {
-    who: "A hardware shop owner",
-    said: "A hardware shop owner told us his bills sit in a drawer until his accountant visits, and he only hears about a problem when she calls.",
-    changed: "Lekha checks every bill the day it arrives.",
+    who: "Campus canteen operator (field interview)",
+    said: "A campus canteen operator we interviewed skipped an annual FSSAI filing assuming a slow cycle needed nothing — and later paid a twenty-thousand-rupee fine when penalties compounded.",
+    changed: "Onboarding checks food/canteen licences immediately and schedules T-30, T-7, and T-1 reminders for Form D-1 and FoSCoS annual fees.",
   },
   {
-    who: "An accountant for small shops",
-    said: "An accountant said the slowest part of her month is chasing clients for bills, and then chasing their suppliers.",
-    changed: "The supplier reminder, and the accountant's console.",
+    who: "University hostel mess manager (field interview)",
+    said: "A university hostel mess manager showed us vendor bills, EPF/ESI alerts, and municipal licence mail scattered across paper folders and personal email threads.",
+    changed: "Built the hi@lekhaai.xyz forwarding inbox to extract both vendor bills and government mail straight onto one monthly calendar.",
   },
   {
-    who: "A relative who runs a trading business",
-    said: "A relative who runs a trading business never types. He sends voice notes, half in Hindi, half in English.",
-    changed: "Voice notes in, and replies in the language he used.",
+    who: "Small workshop & trading owners (field interviews)",
+    said: "Shop owners told us unfiled supplier bills lock up tens of thousands in GST credit silently, and MSME vendor dues slip past forty-five days without warning.",
+    changed: "Built Credit & IMS Tracking plus 43B(h) supplier cutoff alerts, drafting polite reminders that only go out after the owner taps send.",
+  },
+  {
+    who: "Shop floor & delivery staff (field interviews)",
+    said: "Operators and drivers speak Hindi or Kannada on the move and dislike complex forms, while owners refuse any tool that submits data without explicit approval.",
+    changed: "Added Sarvam voice replies, 8-hour e-way checks, inline bill editing, and a 4-digit owner PIN gate for every filing or external message.",
   },
 ];

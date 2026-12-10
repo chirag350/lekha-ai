@@ -4,7 +4,7 @@
  *   pnpm eval:offline            → only the suites that need no keys (gauntlet, notice maths, rule retrieval, bill key)
  *   pnpm eval -- --suite=rules.answers --limit=10 --fresh-gauntlet
  *   pnpm eval:promptfoo          → the same AI suites through Promptfoo (needs the dev server running)
- * Results: evals/results/latest.json and /ca/evals.
+ * Results: evals/results/latest.json, /evals, and /judges.
  */
 import { config } from "dotenv";
 config({ path: [".env.local", ".env"], quiet: true });
@@ -22,6 +22,7 @@ async function main() {
     ["rules.compliance", () => s.complianceRetrievalSuite(), false],
     ["bills.key", () => s.billKeySuite(), false],
     ["bills.read", () => s.billReadSuite(limit), true],
+    ["bills.real", () => s.billRealSuite(limit), true],
     ["rules.answers", () => s.ruleAnswerSuite(), true],
     ["notices.drafts", () => s.noticeDraftSuite(), true],
   ];
@@ -39,10 +40,20 @@ async function main() {
     for (const [k, v] of Object.entries(r.metrics)) console.log(`   ${k}: ${v}${r.targets[k] ? `   (target ${r.targets[k]})` : ""}`);
     for (const c of r.cases.filter((x) => !x.ok).slice(0, 8)) console.log(`   ✗ ${c.id}: ${c.detail}`);
   }
+  if (only) {
+    const { readFile } = await import("node:fs/promises");
+    try {
+      const prev = JSON.parse(await readFile("evals/results/latest.json", "utf8")) as { results: import("@/evals/suites").SuiteResult[] };
+      const by = new Map(results.map((r) => [r.suite, r]));
+      const merged = prev.results.map((r) => by.get(r.suite) ?? r);
+      for (const r of results) if (!merged.some((m) => m.suite === r.suite)) merged.push(r);
+      results.splice(0, results.length, ...merged);
+    } catch { /* no previous run */ }
+  }
   const runId = await s.saveRun(results);
   const failed = results.filter((r) => r.status === "fail");
   console.log(`\nRun ${runId}: ${results.filter((r) => r.status === "pass").length} pass, ${failed.length} fail, ${results.filter((r) => r.status === "skipped").length} skipped.`);
-  console.log("Saved to evals/results/latest.json — open /ca/evals (demo accountant) to show it.");
+  console.log("Saved to evals/results/latest.json — open /evals or /judges to show the live scorecard.");
   process.exit(failed.length ? 1 : 0);
 }
 

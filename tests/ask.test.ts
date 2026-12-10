@@ -8,7 +8,7 @@ vi.hoisted(() => {
 
 const mockFindRules = vi.fn();
 const mockRunAgent = vi.fn();
-const mockInsert = vi.fn((..._args: unknown[]) => ({ values: vi.fn(() => ({ returning: vi.fn(async () => [{ id: "q-1" }]) })) }));
+const mockInsert = vi.fn(() => ({ values: vi.fn(() => ({ returning: vi.fn(async () => [{ id: "q-1" }]) })) }));
 const mockSelect = vi.fn();
 const mockNotify = vi.fn();
 
@@ -18,7 +18,7 @@ vi.mock("@/engine/deliver", () => ({ notify: (...args: unknown[]) => mockNotify(
 vi.mock("@/db", () => ({
   db: {
     select: (...args: unknown[]) => mockSelect(...args),
-    insert: (...args: unknown[]) => mockInsert(...args),
+    insert: () => mockInsert(),
     query: { users: { findFirst: vi.fn(async () => ({ role: "owner" })) } },
   },
   t: {
@@ -128,11 +128,11 @@ describe("rules domain & escalation split (FSSAI never goes to accountant)", () 
     expect(mockNotify).not.toHaveBeenCalled();
   });
 
-  it("still escalates tax/accounting questions to the linked accountant when unsure", async () => {
+  it("recommends checking with a qualified CA or tax professional when unsure on tax/accounting questions", async () => {
     const ctx = makeCtx(true);
     await escalate(ctx, "Can I claim transition credit on old stock under GST?", { domain: "tax_accounting" });
     const outText = ctx.out.map((m) => ("text" in m ? m.text : "")).join("\n");
-    expect(outText).toContain("CA Rao");
-    expect(mockNotify).toHaveBeenCalledTimes(1);
+    expect(outText).toContain("qualified CA or tax professional");
+    expect(mockNotify).not.toHaveBeenCalled();
   });
 });

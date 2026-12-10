@@ -7,7 +7,7 @@
  */
 import {
   pptxgen, iconImg, shotImg, addCard, addPill, addWordmark, addFramedShot,
-  addQrAccessCard, addMarginWaterfall, addHoursReductionBar, saveDeckFile, URL_DISPLAY,
+  addQrAccessCard, addMarginWaterfall, saveDeckFile, URL_DISPLAY,
 } from "./deck-helpers.mjs";
 
 const K = {
@@ -102,14 +102,14 @@ export async function buildDeck5MidnightKeynote() {
   // S2 — PROBLEM TELEMETRY (28pt monospace KPIs + Severity bars)
   {
     const s = pres.addSlide();
-    addKeynoteChrome(s, { kicker: "01 · PROBLEM TELEMETRY", title: "Why 6.3 Cr MSMEs suffer ₹2.34L+ monthly compliance blindness", slideNum: 2 });
-    s.addNotes("Quantify the problem cleanly with severity indicators and exact GST/non-GST statutes.");
+    addKeynoteChrome(s, { kicker: "01 · PROBLEM TELEMETRY", title: "Why 6.3 Cr MSMEs suffer ₹2.54L+ GST & nil-return penalty blindness", slideNum: 2 });
+    s.addNotes("Quantify the problem cleanly with the real Dec ₹20k FSSAI zero-income trap + GST statutes.");
 
     const cards = [
+      ["₹20,000", "Zero-Income FSSAI Trap (Dec)", "MSME assumed ₹0 income/expenses needed zero filing; missed May 31 D-1 (₹100/d) until Dec penalty.", 0.8, K.emerald],
       ["₹54,000", "Supplier ITC Freeze (s.16(2)(aa))", "Vendors skipping GSTR-1 lock buyer cash credit under Rule 36(4) with zero warning.", 0.85, K.coral],
       ["₹1,80,000", "Highway Detention Risk (s.129)", "Missed 8h Part-B window triggers 200% fine; >180d docs blocked from EWB creation.", 0.95, K.amber],
-      ["18h → 1.5h", "Thermal & Voice Book Chaos", "Blurred ink, EN/HI/KN voice notes & s.17(5) food/motor traps draw DRC-01B notices.", 0.88, K.cyan],
-      ["₹100–200/d", "Uncapped Non-GST Fines", "FSSAI Form D1 (₹100/d), TDS Form 138/140 (₹200/d), PF/ESI & s.43B(h) buried in email.", 0.72, K.emerald],
+      ["18h → 1.5h", "Mail, Voice & TDS/PF Flood", "TDS Form 138/140 (₹200/d), PF/ESI, TRACES alerts & blurred s.17(5) bills buried daily.", 0.88, K.cyan],
     ];
     cards.forEach(([num, h, d, fillPct, c], i) => {
       const col = i % 2, row = Math.floor(i / 2);
@@ -228,7 +228,7 @@ export async function buildDeck5MidnightKeynote() {
     addGlowCard(s, { x: 6.75, y: 1.24, w: 6.0, h: 5.56, topColor: K.emerald });
     s.addText("Deterministic Domain Escalation Tree", { x: 7.0, y: 1.46, w: 5.5, h: 0.36, isTextBox: true, margin: 0, fontFace: K.headFont, fontSize: 15.5, bold: true, color: K.emerald });
     [
-      ["Tax & Accounting Domain → CA Console", "Routes GST ITC edge cases, reverse charge & TDS questions to the client's linked Chartered Accountant.", K.cyanSoft, K.cyan],
+      ["Qualified CA Advisory Fallback", "Out-of-library questions set sure: false and recommend checking with a qualified CA.", K.cyanSoft, K.cyan],
       ["Licensing & Food Rules → Regulator Portal", "Zero nuisance CA escalation: cites 48 laws or links foscos.fssai.gov.in, labour.gov.in & nsws.gov.in.", K.emeraldSoft, K.emerald],
       ["Out-of-Scope Queries → Honest Refusal", "Refuses cleanly without fabricating statutory advice.", K.amberSoft, K.amber],
     ].forEach(([h, d, bg, c], i) => {
@@ -251,7 +251,7 @@ export async function buildDeck5MidnightKeynote() {
       ["1. Forwarded Mail", "Ingests EPFO, TRACES, FSSAI & Municipal mail safely.", K.dim],
       ["2. Pre-AI Privacy Wipe", "Detects OTPs & non-compliance promos → wipes bodyText before any AI call.", K.coral],
       ["3. Prompt-Injection Firewall", "Strict Zod schema + statute code allowlist + date regex blocks rogue actions.", K.amber],
-      ["4. Auto-Close & Task Safety", "Proof mail closes open obligations; custom shop tasks stay untouched on sync.", K.cyan],
+      ["4. Auto-Close & Nil-Return Safety", "Proof mail closes open obligations; tracks even ₹0 nil-return D-1 & custom tasks.", K.cyan],
     ].forEach(([h, d, c], i) => {
       const sy = 1.98 + i * 1.18;
       addCard(s, { x: 0.84, y: sy, w: 5.13, h: 1.0, fill: K.card2, border: c, radius: 0.08 });
@@ -297,7 +297,7 @@ export async function buildDeck5MidnightKeynote() {
     addKeynoteChrome(s, { kicker: "07 · ROLE ISOLATION & ATTRIBUTION", title: "CA Practice Console & Assisted Kiosk behind dual-actor audit context", slideNum: 8 });
     s.addNotes("Show how CA workbench and JanAI Kiosk maintain separate UX & HMAC/PIN security boundaries.");
 
-    addFramedShot(s, { x: 0.58, y: 1.24, w: 6.0, shotName: "ca_clients", label: "Deep Navy CA Practice Console", caption: "Built for 200+ MSME portfolios, notice replies & Tally XLSX/ZIP", dark: true, frameFill: K.card, barFill: "050812", border: K.border, labelColor: K.cyan, fontFace: K.bodyFont });
+    addFramedShot(s, { x: 0.58, y: 1.24, w: 6.0, shotName: "owner_compliance", label: "Annapoorna Canteen & MSME Pack Export", caption: "₹20k FSSAI D-1 protection, 2026 IMS Inbox & 1-click Tally/Excel/JSON CA Pack", dark: true, frameFill: K.card, barFill: "050812", border: K.border, labelColor: K.cyan, fontFace: K.bodyFont });
     addFramedShot(s, { x: 6.75, y: 1.24, w: 6.0, shotName: "janai_kiosk", label: "JanAI Café High-Contrast Assisted Kiosk", caption: "12h HMAC kiosk pass + 5-try / 15-min lockout + Bulbul v4 voice", dark: true, frameFill: K.card, barFill: "050812", border: K.border, labelColor: K.amber, fontFace: K.bodyFont });
 
     addGlowCard(s, { x: 0.58, y: 5.52, w: 12.17, h: 1.28, topColor: K.cyan });
@@ -327,7 +327,7 @@ export async function buildDeck5MidnightKeynote() {
     });
 
     addGlowCard(s, { x: 0.58, y: 5.36, w: 12.17, h: 1.44, topColor: K.emerald });
-    s.addText("Scale & Transparency: 6.3 Cr MSMEs → SOM 1,000 CAs × 25 shops (CA seat ₹99–149 or ₹399 shop tier · 3-mo payback). Live in prod: OCR, 8+ calendars, mail inbox, GSTR-2B match, XLSX/ZIP & audit log; labelled mock GST ARN & WhatsApp Cloud.", {
+    s.addText("Direct-to-MSME Pricing & Scope: Free ₹0/mo (10 bills) & Pro ₹400/mo (₹350/mo yearly, strictly unlimited). Live in prod: OCR, 8+ calendars, mail inbox, GSTR-2B match, XLSX/ZIP & audit log; labelled mock GST ARN & WhatsApp Cloud.", {
       x: 0.84, y: 5.52, w: 11.65, h: 1.12, isTextBox: true, margin: 0, valign: "middle", wrap: true, fontFace: K.bodyFont, fontSize: 11, color: K.white,
     });
   }
@@ -346,7 +346,7 @@ export async function buildDeck5MidnightKeynote() {
     });
 
     addGlowCard(s, { x: 0.58, y: 6.32, w: 7.42, h: 0.54, topColor: K.amber });
-    s.addText("Demo PINs: Shop Owner 1234  ·  JanAI Kiosk 2468  ·  EN / HI / KN", { x: 0.78, y: 6.38, w: 7.02, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: K.monoFont, fontSize: 11, bold: true, color: K.amber });
+    s.addText("Unified Demo PIN: 2468 · Direct MSME, Canteen & JanAI · EN / HI / KN", { x: 0.78, y: 6.38, w: 7.02, h: 0.42, isTextBox: true, margin: 0, align: "center", valign: "middle", fontFace: K.monoFont, fontSize: 11, bold: true, color: K.amber });
 
     await addQrAccessCard(s, {
       x: 8.32, y: 1.22, w: 4.43, h: 5.64,

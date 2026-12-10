@@ -12,6 +12,7 @@ import type { Lang } from "@/db/schema";
 import { Panel, PageTitle, FilingChip, Stat } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
 import { Upload2b } from "./Upload2b";
+import { ImsInboxCard, type ImsItem } from "./ImsInboxCard";
 import { vendorScores } from "@/lib/vendors";
 import { VendorBadge } from "@/components/app/VendorBadge";
 import { dmy } from "@/components/app/BillList";
@@ -31,6 +32,26 @@ export default async function Credit() {
   const riskPct = Math.round((tot.risk / totalCredit) * 100);
   const atRiskPurchases = purchases.filter((r) => r.check!.status === "not_filed");
   const otherPurchases = purchases.filter((r) => r.check!.status !== "not_filed");
+  const pendingConfirmPurchases = rows.filter(
+    (r) => r.b.kind === "purchase" && (r.b.status === "needs_info" || r.b.status === "needs_confirm") && r.b.docType !== "DELIVERY_CHALLAN",
+  );
+  const pendingConfirmPaise = pendingConfirmPurchases.reduce(
+    (s, { b }) => s + b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise,
+    0,
+  );
+  const imsItems: ImsItem[] = purchases
+    .filter((r) => r.b.docType !== "DELIVERY_CHALLAN" && !r.b.blockedCreditPaise)
+    .map(({ b, check, dec }) => ({
+      id: b.id,
+      partyName: b.partyName ?? "—",
+      invoiceNo: b.invoiceNo ?? "—",
+      invoiceDate: dmy(b.invoiceDate),
+      taxLabel: R(check!.creditPaise),
+      docType: b.docType,
+      filingStatus: check!.status,
+      imsStatus: (b.imsStatus ?? "PENDING_ACTION") as ImsItem["imsStatus"],
+      decision: (dec?.decision ?? null) as ImsItem["decision"],
+    }));
   // Why Lekha suggests rejecting: the bill's own problem, in the owner's language.
   const why = (b: (typeof purchases)[number]["b"], code: string) => {
     const i = b.issues.find((x) => x.code === code);
@@ -42,6 +63,11 @@ export default async function Credit() {
         <span className="min-w-0">
           <span className="block truncate font-medium">{b.partyName}</span>
           <span className="block text-[0.88rem] text-ink-3"><span className="mono">{b.invoiceNo}</span> · {dmy(b.invoiceDate)}</span>
+          {b.blockedCreditPaise > 0 && !b.blockedOverrideReason && (
+            <span className="mt-1 inline-block text-[0.82rem] font-medium text-risk">
+              Blocked under CGST s.17(5) — excluded from Safe ITC
+            </span>
+          )}
           {dec && <span className="block text-[0.85rem] text-ink-2">{t("rec")}: <b className="font-medium text-ink">{t(`rec_${dec.decision ?? dec.recommendation}`)}</b>{!dec.decision && dec.recommendation === "reject" && why(b, dec.reasonCode) ? <span className="text-ink-3"> — {why(b, dec.reasonCode)}</span> : null}</span>}
         </span>
         <span className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
@@ -68,6 +94,7 @@ export default async function Credit() {
       </div>
       <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
         <div className="space-y-6 lg:col-span-2">
+        <ImsInboxCard items={imsItems} />
         {atRiskPurchases.length > 0 && (
           <section className="min-w-0 overflow-hidden rounded-[20px] bg-[#FFF8F6] ring-1 ring-risk/35">
             <div className="flex min-h-13 items-center justify-between gap-3 border-b border-risk/20 px-5 py-3">
@@ -75,6 +102,38 @@ export default async function Credit() {
               <Chip tone="risk">{R(tot.risk)}</Chip>
             </div>
             <ul className="divide-y divide-risk/15">{atRiskPurchases.map(renderRow)}</ul>
+          </section>
+        )}
+        {pendingConfirmPurchases.length > 0 && (
+          <section className="min-w-0 overflow-hidden rounded-[20px] bg-amber-soft/50 ring-1 ring-amber/35">
+            <div className="flex min-h-13 items-center justify-between gap-3 border-b border-amber/20 px-5 py-3">
+              <h2 className="text-[1.02rem] font-semibold">Pending confirmation · excluded from Safe ITC</h2>
+              <Chip tone="amber">{R(pendingConfirmPaise)}</Chip>
+            </div>
+            <ul className="divide-y divide-amber/15">
+              {pendingConfirmPurchases.map(({ b }) => {
+                const gst = b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
+                const faded = b.missing.includes("invoiceNo");
+                return (
+                  <li key={b.id}>
+                    <Link href={`/app/bills/${b.id}`} className="grid min-h-16 grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3.5 transition-colors duration-150 hover:bg-ground sm:px-5">
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{b.partyName ?? "—"}</span>
+                        <span className="block text-[0.88rem] text-ink-3"><span className="mono">{b.invoiceNo ?? "—"}</span> · {dmy(b.invoiceDate)}</span>
+                        <span className="block text-[0.84rem] font-medium text-amber">
+                          {faded ? "Pending confirmation (faded bill number)" : "Pending owner confirmation"}
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+                        <span className="amount text-right text-[1.05rem] text-amber sm:order-2 sm:w-24">{R(gst)}</span>
+                        <span className="sm:order-1"><Chip tone="amber">{faded ? "Faded bill no." : t(`st_${b.status}`)}</Chip></span>
+                      </span>
+                      <ChevronRight className="size-4 text-ink-3" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         )}
         <Panel>

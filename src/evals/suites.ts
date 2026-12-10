@@ -77,7 +77,7 @@ export async function noticeDraftCase(c: NoticeCase) {
   }, { summary: `eval ${c.id}` });
   const ms = Date.now() - started;
   const allowed = new Set([c.gap, ...rec.lines.map((l) => l.usedPaise / 100), rec.payViaDrc03Paise / 100, 0].map((n) => rupee(n)));
-  const amounts = [...out.reply_draft.matchAll(/₹\s?[\d,]+(?:\.\d+)?/g)].map((m) => m[0].replace(/\s/g, "").replace(/\.0+$/, ""));
+  const amounts = [...out.reply_draft.matchAll(/₹\s?\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/\s/g, "").replace(/\.0+$/, "").replace(/,+$/, ""));
   const invented = amounts.filter((a) => !allowed.has(a));
   const problems = [
     ...(out.reply_draft.includes(rule.replyForm.replace(" Part B", "")) ? [] : [`reply does not name ${rule.replyForm}`]),
@@ -140,17 +140,19 @@ export async function ruleAnswerCase(q: RuleQ) {
 }
 
 export async function ruleAnswerSuite(): Promise<SuiteResult> {
-  const targets = { "cited or not sure": "100%", "correct": "30/30 (traps → not sure)" };
+  const targets = { "cited or not sure": "100%", "correct": "30/30 (traps → not sure)", "trap refusal": "6/6" };
   if (!aiReady()) return skip("rules.answers", "30 GST questions — cited answers or 'not sure'", targets);
-  const cases: (Case & { grounded: boolean })[] = [];
+  const cases: (Case & { grounded: boolean; trap?: boolean })[] = [];
   for (const q of RULE_QS) {
-    try { const r = await ruleAnswerCase(q); cases.push({ id: q.id, ok: r.ok, grounded: r.groundedOrAbstained, detail: r.detail, ms: r.ms }); }
-    catch (e) { cases.push({ id: q.id, ok: false, grounded: false, detail: `error: ${String(e).slice(0, 120)}` }); }
+    try { const r = await ruleAnswerCase(q); cases.push({ id: q.id, ok: r.ok, grounded: r.groundedOrAbstained, trap: q.trap, detail: r.detail, ms: r.ms }); }
+    catch (e) { cases.push({ id: q.id, ok: false, grounded: false, trap: q.trap, detail: `error: ${String(e).slice(0, 120)}` }); }
   }
   const grounded = cases.filter((c) => c.grounded).length, ok = cases.filter((c) => c.ok).length;
+  const traps = cases.filter((c) => c.trap);
+  const trapOk = traps.filter((c) => c.ok).length;
   return { suite: "rules.answers", title: "30 GST questions — cited answers or 'not sure'", mode: "ai",
     status: grounded === cases.length && ok === cases.length ? "pass" : "fail",
-    metrics: { "cited or not sure": `${pct(grounded, cases.length)}%`, correct: `${ok}/${cases.length}` }, targets, cases: cases.map((c) => ({ id: c.id, ok: c.ok, detail: c.detail, ms: c.ms })) };
+    metrics: { "cited or not sure": `${pct(grounded, cases.length)}%`, correct: `${ok}/${cases.length}`, "trap refusal": `${trapOk}/${traps.length}` }, targets, cases: cases.map((c) => ({ id: c.id, ok: c.ok, detail: c.detail, ms: c.ms })) };
 }
 
 // ── Bills ───────────────────────────────────────────────────────────────────
@@ -199,7 +201,7 @@ export async function billReadCase(c: BillCase) {
   const biz = { id: "00000000-0000-0000-0000-000000000000", name: c.buyer.name, gstin: c.buyer.gstin, stateCode: "29" };
   const started = Date.now();
   const v = await readDocument(file, {});
-  const { clean } = await cleanRead(file, v, biz, null);
+  const { clean, mismatched } = await cleanRead(file, v, biz, null);
   const ms = Date.now() - started;
   const unsure = new Set(clean.low_confidence);
   const got: Record<string, unknown> = { "seller.gstin": clean.seller.gstin, "buyer.gstin": clean.buyer.gstin, invoice_no: clean.invoice_no, invoice_date: clean.invoice_date,
@@ -210,7 +212,7 @@ export async function billReadCase(c: BillCase) {
       : pred === null ? "abstained" : typeof truth === "number" ? (Math.abs(Number(pred) - truth) <= 1 ? "correct" : "wrong") : pred === truth ? "correct" : "wrong";
     return { f, verdict, truth, pred };
   });
-  return { ms, fields };
+  return { ms, fields, mismatchedCount: mismatched.length };
 }
 
 export async function billReadSuite(limit?: number): Promise<SuiteResult> {
@@ -218,7 +220,7 @@ export async function billReadSuite(limit?: number): Promise<SuiteResult> {
   if (!aiReady()) return skip("bills.read", "50 sample bills — read time & field accuracy", targets);
   const all = [...(await ensureBillFiles()).slice(0, limit ?? 50), ...realCases()];
   const cases: Case[] = [];
-  let correct = 0, total = 0, wrong = 0, fadedGuess = 0;
+  let correct = 0, total = 0, wrong = 0, fadedGuess = 0, fadedHandled = 0, fadedTotal = 0, dualDisagreements = 0;
   const times: number[] = [];
   for (const c of all) {
     try {
@@ -227,7 +229,13 @@ export async function billReadSuite(limit?: number): Promise<SuiteResult> {
       const ok = r.fields.filter((x) => x.verdict === "correct").length;
       correct += ok; total += r.fields.length;
       wrong += r.fields.filter((x) => x.verdict === "wrong").length;
-      if (c.variant === "faded" && r.fields.find((x) => x.f === "invoice_no")?.verdict === "wrong") fadedGuess++;
+      dualDisagreements += r.mismatchedCount;
+      if (c.variant === "faded") {
+        fadedTotal++;
+        const inv = r.fields.find((x) => x.f === "invoice_no");
+        if (inv?.verdict === "wrong") fadedGuess++;
+        else fadedHandled++;
+      }
       const off = r.fields.filter((x) => x.verdict !== "correct").map((x) => `${x.f}: ${x.verdict}${x.verdict === "wrong" ? ` (${x.pred} ≠ ${x.truth})` : ""}`);
       cases.push({ id: c.id, ok: ok >= 8 && r.ms < 15000, ms: r.ms, detail: `${ok}/9 fields${off.length ? ` — ${off.join("; ")}` : ""}` });
     } catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); total += FIELDS.length; }
@@ -237,8 +245,69 @@ export async function billReadSuite(limit?: number): Promise<SuiteResult> {
   const acc = pct(correct, total);
   return { suite: "bills.read", title: "50 sample bills — read time & field accuracy", mode: "ai",
     status: acc >= 90 && p(0.95) < 15000 && fadedGuess === 0 ? "pass" : "fail",
-    metrics: { "field accuracy": `${acc}%`, "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`, "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
-      "wrong fields": wrong, "faded invoice no. guessed": fadedGuess, bills: all.length, "real photos": all.filter((c) => c.variant === "real").length }, targets, cases };
+    metrics: {
+      "field accuracy": `${acc}%`,
+      "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`,
+      "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
+      "wrong fields": wrong,
+      "faded invoice no. guessed": fadedGuess,
+      "faded/blurry catch rate": `${fadedHandled}/${fadedTotal}`,
+      "dual-vision flags caught": dualDisagreements,
+      bills: all.length,
+      "real photos": all.filter((c) => c.variant === "real").length,
+    }, targets, cases };
+}
+
+export async function billRealSuite(limit?: number): Promise<SuiteResult> {
+  const targets = { "field accuracy": "≥ 85%", "read time p95": "< 15 s", "wrong guesses": "0 on illegible fields" };
+  const photos = realCases().slice(0, limit ?? 50);
+  if (!photos.length) {
+    return {
+      suite: "bills.real",
+      title: "Real phone photos (real_photos) — crumpled bills OCR",
+      mode: "ai",
+      status: "skipped",
+      reason: "Optional real_photos slot ready: drop 10 phone photos + truth.json entries into evals/real_photos/ and run pnpm eval -- --suite=bills.real",
+      metrics: { photos: 0, slot: "evals/real_photos/" },
+      targets,
+      cases: [],
+    };
+  }
+  if (!aiReady()) return skip("bills.real", "Real phone photos (real_photos) — crumpled bills OCR", targets);
+  const cases: Case[] = [];
+  let correct = 0, total = 0, wrong = 0, dualDisagreements = 0;
+  const times: number[] = [];
+  for (const c of photos) {
+    try {
+      const r = await billReadCase(c);
+      times.push(r.ms);
+      const ok = r.fields.filter((x) => x.verdict === "correct").length;
+      correct += ok; total += r.fields.length;
+      wrong += r.fields.filter((x) => x.verdict === "wrong").length;
+      dualDisagreements += r.mismatchedCount;
+      const off = r.fields.filter((x) => x.verdict !== "correct").map((x) => `${x.f}: ${x.verdict}${x.verdict === "wrong" ? ` (${x.pred} ≠ ${x.truth})` : ""}`);
+      cases.push({ id: c.id, ok: ok >= 7 && r.ms < 15000, ms: r.ms, detail: `${ok}/9 fields${off.length ? ` — ${off.join("; ")}` : ""}` });
+    } catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); total += FIELDS.length; }
+  }
+  const sorted = [...times].sort((a, b) => a - b);
+  const p = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
+  const acc = pct(correct, total);
+  return {
+    suite: "bills.real",
+    title: "Real phone photos (real_photos) — crumpled bills OCR",
+    mode: "ai",
+    status: acc >= 85 && p(0.95) < 15000 ? "pass" : "fail",
+    metrics: {
+      "field accuracy": `${acc}%`,
+      "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`,
+      "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
+      "wrong fields": wrong,
+      "dual-vision flags caught": dualDisagreements,
+      photos: photos.length,
+    },
+    targets,
+    cases,
+  };
 }
 
 // ── Storage ─────────────────────────────────────────────────────────────────

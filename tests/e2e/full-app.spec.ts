@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 
 function trackErrors(page: Page) {
@@ -19,13 +20,13 @@ async function assertCleanPage(page: Page, path: string, viewportWidth: number) 
 test.describe("Public & Marketing UI (en / hi / kn, desktop & mobile)", () => {
   for (const lang of ["en", "hi", "kn"] as const) {
     for (const [tag, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]] as const) {
-      test(`landing page (${lang}, ${tag}) renders 10 agents, compliance, pricing with zero errors/overflow`, async ({ browser }) => {
+      test(`landing page (${lang}, ${tag}) renders promise, compliance, pricing with zero errors/overflow`, async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
         await ctx.addCookies([{ name: "lang", value: lang, url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
         const page = await ctx.newPage();
         const errors = trackErrors(page);
         await assertCleanPage(page, "/", w);
-        await expect(page.locator("#agents ol > li")).toHaveCount(10);
+        await expect(page.locator("#promise ol > li")).toHaveCount(3);
         await expect(page.locator("#pricing")).toBeVisible();
         await expect(page.locator("#compliance")).toBeVisible();
         expect(errors, `errors on / (${lang}, ${tag})`).toEqual([]);
@@ -34,27 +35,56 @@ test.describe("Public & Marketing UI (en / hi / kn, desktop & mobile)", () => {
     }
   }
 
-  test("public routes (/try, /live, /story, /login, /mock-portal, /t/demo, /r/DEMO01) load cleanly", async ({ page }) => {
+  test("public routes (/try, /live, /story, /login, /mock-portal, /judges, /evals, /t/demo) load cleanly", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(page);
-    for (const path of ["/try", "/live", "/story", "/login", "/mock-portal", "/t/demo", "/r/DEMO01"]) {
+    for (const path of ["/try", "/live", "/story", "/login", "/mock-portal", "/judges", "/evals", "/t/demo"]) {
       await assertCleanPage(page, path, 1440);
+    }
+
+    // Every pre-recorded static Story Mode MP3 in voice-manifest.json returns HTTP 200
+    const manifest = JSON.parse(readFileSync("src/story/voice-manifest.json", "utf8")) as {
+      lines: Record<string, { src: string }>;
+    };
+    for (const entry of Object.values(manifest.lines)) {
+      const r = await page.request.get(entry.src);
+      expect(r.status(), `static audio ${entry.src}`).toBe(200);
     }
     expect(errors).toEqual([]);
   });
 });
 
-test.describe("Owner App, Manual Controls, CA Console & JanAI Café", () => {
-  test("gauntlet owner workflow: Home, Compliance custom reminder & pause, Inbox, Bills manual edit, Credit, Trucks, Return", async ({ page }) => {
+test.describe("Owner App, Manual Controls, Canteen Demo & JanAI Café", () => {
+  test("owner workflow: Home, Compliance custom reminder & pause, Inbox, Bills manual edit, Credit IMS, Trucks, Return", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(page);
 
-    await page.goto("/demo?as=gauntlet", { waitUntil: "load" });
+    await page.goto("/demo?as=owner", { waitUntil: "load" });
     await expect(page).toHaveURL(/\/app/);
 
     for (const path of ["/app", "/app/bills", "/app/credit", "/app/trucks", "/app/return/2026-11", "/app/compliance", "/app/compliance/inbox"]) {
       await assertCleanPage(page, path, 1440);
     }
+
+    // VPW ITC Clarity + 2026 IMS Inbox interactive check
+    await page.goto("/app/credit", { waitUntil: "load" });
+    await expect(page.getByText(/Pending confirmation \(faded bill number\)/i)).toBeVisible();
+    const pendingBtn = page.getByRole("button", { name: /^Pending$/i }).first();
+    await expect(pendingBtn).toBeVisible();
+    await pendingBtn.click();
+    await expect(page.getByText(/Marked Pending/i)).toBeVisible({ timeout: 10_000 });
+    // Restore to Accept so seeded state stays clean
+    const acceptBtn = page.getByRole("button", { name: /^Accept$/i }).first();
+    await acceptBtn.click();
+    await expect(page.getByText(/Accepted in 2026 IMS/i)).toBeVisible({ timeout: 10_000 });
+
+    // Compliance Pack ZIP download check from /app/return/2026-11
+    await page.goto("/app/return/2026-11", { waitUntil: "load" });
+    const packHref = await page.locator('a[href$="/scrutiny-pack.zip"], a[href$="/compliance-pack.zip"]').first().getAttribute("href");
+    expect(packHref).toBeTruthy();
+    const zipRes = await page.request.get(packHref!);
+    expect(zipRes.status(), "compliance-pack.zip HTTP status").toBe(200);
+    expect((await zipRes.body()).length).toBeGreaterThan(200);
 
     // Manual Control: Custom Compliance Task + Reminder Toggle
     await page.goto("/app/compliance", { waitUntil: "load" });
@@ -92,12 +122,12 @@ test.describe("Owner App, Manual Controls, CA Console & JanAI Café", () => {
     expect(errors).toEqual([]);
   });
 
-  test("accountant console & JanAI Café routes load with zero errors", async ({ page }) => {
+  test("canteen demo & JanAI Café routes load with zero errors", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(page);
 
-    await page.goto("/demo?as=accountant", { waitUntil: "load" });
-    for (const path of ["/ca", "/ca/notices", "/ca/questions", "/ca/earnings", "/ca/evals"]) {
+    await page.goto("/demo?as=canteen", { waitUntil: "load" });
+    for (const path of ["/app", "/app/compliance", "/app/compliance/inbox"]) {
       await assertCleanPage(page, path, 1440);
     }
 

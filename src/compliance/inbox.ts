@@ -225,9 +225,44 @@ export async function processMail(id: string) {
         taskId = task?.id ?? null;
       }
     }
+    let billId: string | null = null;
+    if (out.kind === "supplier_invoice") {
+      const billAtt = row.attachments.find((a) => a.path && /^(application\/pdf|image\/)/.test(a.mime));
+      if (billAtt?.path) {
+        try {
+          const bytes = await getFile(billAtt.path);
+          const file = { bytes, mime: billAtt.mime };
+          const { readDocument } = await import("@/agents/vision");
+          const { cleanRead, saveExtraction, confirmBill } = await import("@/engine/flows/bills");
+          const { Ctx } = await import("@/engine/ctx");
+          const vision = await readDocument(file, { businessId: biz.id });
+          if (vision.readable && vision.doc_type !== "not_a_bill" && vision.doc_type !== "estimate") {
+            billId = crypto.randomUUID();
+            await db.insert(t.bills).values({
+              id: billId, businessId: biz.id, status: "reading",
+              source: billAtt.mime.includes("pdf") ? "pdf" : "photo",
+              filePath: billAtt.path, fileMime: billAtt.mime,
+            });
+            const { clean, mismatched } = await cleanRead(file, vision, biz, owner?.id ?? null);
+            const fallbackUser = owner ?? { id: biz.ownerId ?? "system", lang, role: "owner" } as typeof t.users.$inferSelect;
+            const ctx = new Ctx(fallbackUser, biz, "web", null, {});
+            await saveExtraction(ctx, billId, { ...clean, verifyMismatch: mismatched }, { suggestedRate: null });
+            const savedBill = await db.query.bills.findFirst({ where: eq(t.bills.id, billId) });
+            // Clean, verified routine bills auto-save into the register; flagged/uncertain ones await review.
+            if (savedBill && savedBill.status === "needs_confirm" && !savedBill.issues.length && !mismatched.length) {
+              await confirmBill(ctx, savedBill);
+            }
+            await audit(biz.id, owner?.id ?? null, "mail.bill_extracted", { emailId: row.id, billId, autoConfirmed: savedBill?.status === "needs_confirm" && !savedBill.issues.length });
+          }
+        } catch (err) {
+          console.warn("mail bill handoff", biz.id, String(err).slice(0, 160));
+        }
+      }
+    }
+
     // Only mail about compliance keeps its text.
     await db.update(t.inboundEmails).set({ ...patch, taskId }).where(eq(t.inboundEmails.id, row.id));
-    await audit(biz.id, null, "mail.read", { emailId: row.id, category: out.category, kind: out.kind, taskId });
+    await audit(biz.id, null, "mail.read", { emailId: row.id, category: out.category, kind: out.kind, taskId, billId });
 
     if (owner && !biz.isDemo && out.urgency !== "info") {
       const lines = [tr(lang, "mail_new", { title: out.title }), out.what];

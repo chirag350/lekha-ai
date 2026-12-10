@@ -33,7 +33,7 @@ export function Gstr1Box({ period, demo = false }: { period: string; demo?: bool
       <input value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" type="password" autoComplete="one-time-code"
         aria-label={t("pin")} placeholder="PIN" className="tnum h-11 w-24 rounded-full bg-ground px-4 text-center tracking-[0.3em] ring-1 ring-line" />
       <button className={`${btn.ghost} flex-1`} disabled={pending || pin.length !== 4}><Send className="size-4" />{t("file_gstr1")}</button>
-      {demo && <DemoPin pin="1234" onFill={setPin} className="basis-full justify-center" />}
+      {demo && <DemoPin pin="2468" onFill={setPin} className="basis-full justify-center" />}
     </form>
   );
 }

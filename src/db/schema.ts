@@ -411,7 +411,7 @@ export const demoFlags = pgTable("demo_flags", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** Evaluation runs (pnpm eval): one row per suite per run, shown on /ca/evals. */
+/** Evaluation runs (pnpm eval): one row per suite per run, shown on /evals and /judges. */
 export const evalRuns = pgTable("eval_runs", {
   id: id(),
   runId: text("run_id").notNull(),

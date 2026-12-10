@@ -65,16 +65,32 @@ export function billCases(): BillCase[] {
 }
 
 /**
- * Real shop bills: put photos/PDFs in evals/bills/real/ and list them in evals/bills/real/truth.json as
- * [{ "file": "chai-stall.jpg", "truth": { "seller.gstin": "…", "buyer.gstin": "…", "invoice_no": "…" | null,
- *    "invoice_date": "YYYY-MM-DD", "taxable": 0, "cgst": 0, "sgst": 0, "igst": 0, "total": 0 } }].
- * Use null for anything that genuinely can't be read — the correct answer there is to ask, not guess.
+ * Real shop phone photos: drop crumpled/real bill photos in `evals/real_photos/` (or legacy `evals/bills/real/`)
+ * and list ground-truth answers in `truth.json` inside that folder.
+ * Use `null` for any field that genuinely cannot be read — abstaining/asking scores as correct.
  */
 export function realCases(): BillCase[] {
-  const path = "evals/bills/real/truth.json";
-  if (!existsSync(path)) return [];
-  const rows = JSON.parse(readFileSync(path, "utf8")) as { file: string; truth: BillCase["truth"] }[];
-  return rows.map((r, i) => ({ id: `real-${String(i + 1).padStart(2, "0")}-${r.file.replace(/\.[^.]+$/, "")}`, variant: "real", file: `evals/bills/real/${r.file}`,
-    seller: { name: "", gstin: r.truth["seller.gstin"] }, buyer: { name: "Real bill buyer", gstin: r.truth["buyer.gstin"] }, invoiceNo: r.truth.invoice_no ?? "",
-    invoiceDate: r.truth.invoice_date, placeOfSupply: r.truth["buyer.gstin"]?.slice(0, 2) ?? "29", items: [], truth: r.truth }));
+  const dirs = ["evals/real_photos", "evals/bills/real"];
+  const out: BillCase[] = [];
+  for (const dir of dirs) {
+    const manifest = `${dir}/truth.json`;
+    if (!existsSync(manifest)) continue;
+    const rows = JSON.parse(readFileSync(manifest, "utf8")) as { file: string; truth: BillCase["truth"] }[];
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      out.push({
+        id: `real-${String(out.length + 1).padStart(2, "0")}-${r.file.replace(/\.[^.]+$/, "")}`,
+        variant: "real",
+        file: `${dir}/${r.file}`,
+        seller: { name: "", gstin: r.truth["seller.gstin"] },
+        buyer: { name: "Real bill buyer", gstin: r.truth["buyer.gstin"] },
+        invoiceNo: r.truth.invoice_no ?? "",
+        invoiceDate: r.truth.invoice_date,
+        placeOfSupply: r.truth["buyer.gstin"]?.slice(0, 2) ?? "29",
+        items: [],
+        truth: r.truth,
+      });
+    }
+  }
+  return out;
 }

@@ -1,8 +1,6 @@
 # Compliance beyond GST
 
-Lekha keeps one dated list per business of everything it must file, pay or renew, and reads the tax mail the owner
-forwards. Web: **Compliance** tab (`/app/compliance`, `/app/compliance/inbox`). Chat: "compliance" / "inbox" or the
-menu. Accountants see each client's overdue count on `/ca`.
+Lekha keeps one dated list per business of everything it must file, pay or renew, and reads both vendor PDFs and government/tax mail the owner forwards to `hi@lekhaai.xyz`. Web: **Compliance** tab (`/app/compliance`, `/app/compliance/inbox`). Chat: "compliance" / "inbox" or the menu. Owners can also download a 1-click Compliance Pack ZIP (`tally_vouchers.xml`, Excel registers, GSTR-1 JSON, reconciliation summary) to share with their own CA.
 
 ## How the list is made
 

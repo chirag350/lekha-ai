@@ -1,13 +1,11 @@
 import { stage } from "@/lib/progress";
-import { eq } from "drizzle-orm";
 import { db, t } from "@/db";
 import { findRules, type RuleHit } from "@/agents/rag";
 import { runAgent } from "@/agents/run";
 import { ruleDomain } from "@/gst/rules-data";
 import { env } from "@/lib/env";
-import { audit, type Ctx } from "../ctx";
-import { dmy, tr } from "../i18n";
-import { notify } from "../deliver";
+import { type Ctx } from "../ctx";
+import { dmy } from "../i18n";
 
 export type QuestionDomain = "tax_accounting" | "regulatory_licensing" | "general";
 
@@ -43,9 +41,9 @@ export function classifyQuestionDomain(question: string, retrieved: RuleHit[], a
 
 /**
  * Lekha was not sure (no verified cited rule).
- * - Licensing/regulatory questions (FSSAI, trade licences, labour, IEC, Udyam) link directly to the official portal — never to an accountant.
- * - General out-of-scope questions say not sure honestly without escalating.
- * - Tax/accounting questions escalate to the business's linked accountant (or advise checking with an accountant).
+ * - Licensing/regulatory questions (FSSAI, trade licences, labour, IEC, Udyam) link directly to the official portal.
+ * - General out-of-scope questions say not sure honestly without guessing.
+ * - Tax/accounting questions say not sure honestly and recommend checking with a qualified CA or tax professional.
  */
 export async function escalate(ctx: Ctx, question: string, opts: { domain?: QuestionDomain; portalHint?: string | null } = {}) {
   const domain = opts.domain ?? (REGULATORY_RE.test(question) ? "regulatory_licensing" : "tax_accounting");
@@ -63,17 +61,7 @@ export async function escalate(ctx: Ctx, question: string, opts: { domain?: Ques
     ctx.sayKey("not_sure_general");
     return;
   }
-  const biz = ctx.business;
-  const accs = biz ? await db.select({ u: t.users }).from(t.accountantLinks).innerJoin(t.users, eq(t.users.id, t.accountantLinks.accountantId))
-    .where(eq(t.accountantLinks.businessId, biz.id)) : [];
-  if (!biz || !accs.length) { ctx.sayKey("not_sure"); return; }
-  const [q] = await db.insert(t.questions).values({ businessId: biz.id, userId: ctx.user.id, question: question.slice(0, 1000) }).returning();
-  await audit(biz.id, ctx.user.id, "question.escalated", { questionId: q.id });
-  for (const { u } of accs) {
-    await notify(u.id, [{ type: "link", text: tr(u.lang, "question_for_ca", { business: biz.name, question: question.slice(0, 300) }),
-      url: `${env.APP_URL}/ca/questions`, label: tr(u.lang, "b_answer") }]);
-  }
-  ctx.sayKey("not_sure_escalated", { name: accs[0].u.name ?? "" });
+  ctx.sayKey("not_sure");
 }
 
 /**

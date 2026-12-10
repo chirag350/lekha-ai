@@ -52,9 +52,16 @@ export function BillActions(p: Props) {
         {p.lockedByReturn ? (
           <p className="text-[0.9rem] text-ink-2">{t("manual_edit_locked")}</p>
         ) : !editing ? (
-          <button type="button" className={`${btn.ghost} w-full`} onClick={() => setEditing(true)}>
-            <Pencil className="size-4" />{t("manual_edit_open")}
-          </button>
+          <div className="space-y-2">
+            <button type="button" className={`${btn.ghost} w-full`} onClick={() => setEditing(true)}>
+              <Pencil className="size-4" />{t("manual_edit_open")}
+            </button>
+            {p.status === "confirmed" && (
+              <button type="button" className={`${btn.ghost} w-full text-ink-3`} disabled={pending} onClick={() => run(() => notABill(p.id))}>
+                {t("not_bill")}
+              </button>
+            )}
+          </div>
         ) : (
           <form className="space-y-3 text-[0.92rem]" action={(fd) => start(async () => {
             const r = await editBillManually(p.id, fd);

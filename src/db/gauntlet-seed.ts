@@ -26,14 +26,14 @@ import { runCreditGuard, recommend, creditOf } from "@/engine/flows/credit";
 import { ewayCheck } from "@/engine/flows/eway";
 import { buildReturn, fileReturn, defaultPeriod } from "@/engine/flows/returns";
 import { triageNotice } from "@/engine/flows/notices";
-import { DEMO_PIN, seedDemo } from "./demo-seed";
+import { DEMO_PIN } from "./demo-seed";
 import { seedComplianceDemo } from "./compliance-seed";
 import { GAUNTLET_NAME, JANAI_OPERATOR_NAME, JANAI_DEMO_PIN } from "./demo-names";
 import { hashPin } from "@/lib/pin";
 
 const G = (s14: string) => s14 + gstinCheckChar(s14);
 const P = (rupees: number) => Math.round(rupees * 100);
-const ME = G("29AAKFV5512R1Z");
+export const VIJAYA_ME = G("29AAKFV5512R1Z");
 const NOTICE_REF = "ZD290000071234X";
 
 const PARTY = {
@@ -54,7 +54,7 @@ const PARTY = {
   cash: { name: "Cash customer", gstin: null as string | null },
 };
 
-type Spec = {
+export type VijayaSpec = {
   kind: "purchase" | "sale"; docType: DocType; party: { name: string; gstin: string | null }; no: string; date: string;
   desc: string; hsn: string; rate: number; taxable: number; filing?: FilingStatus; ims?: ImsStatus;
   pay?: { status: PaymentStatus; paid?: number }; reverseCharge?: boolean; planted?: number; faded?: boolean; jobWork?: boolean;
@@ -69,45 +69,11 @@ function monthDates(period: string, today: string, n: number) {
   return Array.from({ length: n }, (_, i) => addDays(`${period}-01`, Math.round((i * span) / Math.max(1, n - 1))));
 }
 
-export async function findGauntlet() {
-  return db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, GAUNTLET_NAME)) });
-}
-
-export async function seedGauntlet() {
-  await setPortalFailures(0); // a clean portal for the pitch
-  let accountant = await db.query.users.findFirst({ where: eq(t.users.referralCode, "DEMO01") });
-  if (!accountant) { await seedDemo(); accountant = await db.query.users.findFirst({ where: eq(t.users.referralCode, "DEMO01") }); }
-
-  // Reset ONLY the gauntlet business (the one path allowed to remove audit rows for demo data).
-  const old = await findGauntlet();
-  const oldOp = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
-  if (oldOp) await eraseWithAudit((tx) => tx.delete(t.users).where(eq(t.users.id, oldOp.id)));
-  if (old) {
-    await deletePrefix(`bills/${old.id}`);
-    await deletePrefix(`returns/${old.id}`);
-    await eraseWithAudit(async (tx) => {
-      await tx.delete(t.businesses).where(eq(t.businesses.id, old.id));
-      if (old.ownerId) await tx.delete(t.users).where(eq(t.users.id, old.ownerId));
-    });
-  }
-
-  const [owner] = await db.insert(t.users).values({ name: GAUNTLET_NAME, role: "owner", lang: "en", consentAt: new Date(), pinHash: DEMO_PIN }).returning();
-  const [biz] = await db.insert(t.businesses).values({ ownerId: owner.id, name: GAUNTLET_NAME, gstin: ME, stateCode: "29", isDemo: true,
-    referredBy: accountant!.id, address: "Demo address, Peenya Industrial Area, Bengaluru, Karnataka",
-    // JanAI Café: the owner's café PIN is set; consent is left for the live demo (consent screen + audio).
-    assistedPinHash: hashPin(JANAI_DEMO_PIN) }).returning();
-  await db.insert(t.users).values({ name: JANAI_OPERATOR_NAME, role: "janai_operator", lang: "en", consentAt: new Date() });
-  await db.insert(t.accountantLinks).values({ accountantId: accountant!.id, businessId: biz.id, via: "referral" });
-  const ctx = new Ctx(owner, biz, "web", null, {});
-
-  const today = todayIST();
-  const period = defaultPeriod();
-  const history = previousPeriod(previousPeriod(period)); // the month the DRC-01C is about
-  const nextOfHistory = previousPeriod(period);
+/** Pure seed specification for Vijaya Precision Works — shared by DB seeding and Vitest invariant tests. */
+export function buildVijayaSpecs(period: string, history: string, today: string) {
   const d = monthDates(period, today, 18);
-
-  // 18 bills in the return month + the 190-day-old challan + the live consignment = 20.
-  const month: Spec[] = [
+  // 18 bills across the return month + the 190-day-old challan + Sunrise Auto VPW/209 (in the return month) = 20.
+  const month: VijayaSpec[] = [
     { kind: "purchase", docType: "PURCHASE", party: PARTY.shakti, no: "SSS/2211", date: d[0], desc: "EN8 round bars 40 mm", hsn: "7214", rate: 18, taxable: 120000, filing: "filed", ims: "ACCEPTED", pay: { status: "PAID" } },
     { kind: "sale", docType: "SALE", party: PARTY.navya, no: "VPW/26-27/201", date: d[1], desc: "Pump shafts (machined)", hsn: "8483", rate: 18, taxable: 145000 },
     { kind: "purchase", docType: "PURCHASE", party: PARTY.peenya, no: "PTI/889", date: d[2], desc: "Carbide turning inserts", hsn: "8209", rate: 18, taxable: 36500, filing: "filed", ims: "ACCEPTED", pay: { status: "PAID" } },
@@ -131,19 +97,55 @@ export async function seedGauntlet() {
     { kind: "sale", docType: "SALE", party: PARTY.malnad, no: "VPW/26-27/208", date: d[17], desc: "Hinge pins", hsn: "7318", rate: 18, taxable: 22000 },
   ];
   // Mistake 4: a delivery challan for inter-state job work, dated 190 days ago
-  const challan: Spec = { kind: "sale", docType: "DELIVERY_CHALLAN", party: PARTY.heat, no: "VPW/DC/014", date: addDays(today, -190), desc: "Gear blanks sent for heat treatment (job work)", hsn: "8483", rate: 0, taxable: 120000, jobWork: true, planted: 4 };
-  // Mistake 5: a live inter-state consignment carrying ₹90,000 IGST
-  const live: Spec = { kind: "sale", docType: "SALE", party: PARTY.sunrise, no: "VPW/26-27/209", date: addDays(today, -1), desc: "Transmission shafts (machined)", hsn: "8483", rate: 18, taxable: 500000, planted: 5 };
+  const challan: VijayaSpec = { kind: "sale", docType: "DELIVERY_CHALLAN", party: PARTY.heat, no: "VPW/DC/014", date: addDays(today, -190), desc: "Gear blanks sent for heat treatment (job work)", hsn: "8483", rate: 0, taxable: 120000, jobWork: true, planted: 4 };
+  // Mistake 5: an inter-state consignment inside the return month carrying ₹90,000 IGST (so all 9 sales reconcile in November)
+  const live: VijayaSpec = { kind: "sale", docType: "SALE", party: PARTY.sunrise, no: "VPW/26-27/209", date: d[17], desc: "Transmission shafts (machined)", hsn: "8483", rate: 18, taxable: 500000, planted: 5 };
   // History for mistake 6: the month the DRC-01C is about (credit claimed in GSTR-3B that GSTR-2B did not show)
-  const past: Spec[] = [
+  const past: VijayaSpec[] = [
     { kind: "purchase", docType: "PURCHASE", party: PARTY.hubli, no: "HR/6610", date: `${history}-12`, desc: "Goods transport (GTA) Bengaluru–Hosur", hsn: "9965", rate: 5, taxable: 40000, reverseCharge: true, ims: "ACCEPTED", pay: { status: "PAID" } },
     { kind: "sale", docType: "SALE", party: PARTY.navya, no: "VPW/26-27/150", date: `${history}-15`, desc: "Pump shafts (machined)", hsn: "8483", rate: 18, taxable: 240000 },
     { kind: "purchase", docType: "PURCHASE", party: PARTY.mysore, no: "MF/1430", date: `${history}-20`, desc: "High-tensile bolts", hsn: "7318", rate: 18, taxable: 60000, filing: "filed", ims: "ACCEPTED", pay: { status: "PAID" } },
     { kind: "purchase", docType: "PURCHASE", party: PARTY.shakti, no: "SSS/2198", date: `${history}-28`, desc: "EN8 round bars 50 mm", hsn: "7214", rate: 18, taxable: 100000, filing: "filed", ims: "ACCEPTED", pay: { status: "PAID" } },
   ];
+  return { month, challan, live, past };
+}
 
-  const ids = new Map<Spec, string>();
-  async function insert(s: Spec, status: "confirmed" | "reading" = "confirmed") {
+export async function findGauntlet() {
+  return db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, GAUNTLET_NAME)) });
+}
+
+export async function seedGauntlet() {
+  await setPortalFailures(0); // a clean portal for the pitch
+
+  // Reset ONLY the gauntlet business (the one path allowed to remove audit rows for demo data).
+  const old = await findGauntlet();
+  const oldOp = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
+  if (oldOp) await eraseWithAudit((tx) => tx.delete(t.users).where(eq(t.users.id, oldOp.id)));
+  if (old) {
+    await deletePrefix(`bills/${old.id}`);
+    await deletePrefix(`returns/${old.id}`);
+    await eraseWithAudit(async (tx) => {
+      await tx.delete(t.businesses).where(eq(t.businesses.id, old.id));
+      if (old.ownerId) await tx.delete(t.users).where(eq(t.users.id, old.ownerId));
+    });
+  }
+
+  const [owner] = await db.insert(t.users).values({ name: GAUNTLET_NAME, role: "owner", lang: "en", consentAt: new Date(), pinHash: DEMO_PIN }).returning();
+  const [biz] = await db.insert(t.businesses).values({ ownerId: owner.id, name: GAUNTLET_NAME, gstin: VIJAYA_ME, stateCode: "29", isDemo: true,
+    address: "Demo address, Peenya Industrial Area, Bengaluru, Karnataka",
+    // JanAI Café: the owner's café PIN is unified with the owner Demo PIN (2468).
+    assistedPinHash: hashPin(JANAI_DEMO_PIN) }).returning();
+  await db.insert(t.users).values({ name: JANAI_OPERATOR_NAME, role: "janai_operator", lang: "en", consentAt: new Date() });
+  const ctx = new Ctx(owner, biz, "web", null, {});
+
+  const today = todayIST();
+  const period = defaultPeriod();
+  const history = previousPeriod(previousPeriod(period)); // the month the DRC-01C is about
+  const nextOfHistory = previousPeriod(period);
+  const { month, challan, live, past } = buildVijayaSpecs(period, history, today);
+
+  const ids = new Map<VijayaSpec, string>();
+  async function insert(s: VijayaSpec, status: "confirmed" | "reading" = "confirmed") {
     const taxable = P(s.taxable), tax = Math.round((taxable * s.rate) / 100);
     const supplierState = s.kind === "purchase" ? s.party.gstin?.slice(0, 2) : "29";
     const pos = s.kind === "sale" ? (s.party.gstin?.slice(0, 2) ?? "29") : "29";
@@ -151,7 +153,7 @@ export async function seedGauntlet() {
     const cgst = inter ? 0 : Math.floor(tax / 2), sgst = inter ? 0 : tax - cgst, igst = inter ? tax : 0;
     const total = taxable + tax;
     const item = { description: s.desc, hsn: s.hsn, qty: null, unit: null, ratePct: s.rate, taxablePaise: taxable };
-    const extraction = { doc_type: s.docType === "DELIVERY_CHALLAN" ? "delivery_challan" : "tax_invoice", job_work: s.jobWork ?? null, buyerGstinOnBill: s.kind === "purchase" ? ME : s.party.gstin };
+    const extraction = { doc_type: s.docType === "DELIVERY_CHALLAN" ? "delivery_challan" : "tax_invoice", job_work: s.jobWork ?? null, buyerGstinOnBill: s.kind === "purchase" ? VIJAYA_ME : s.party.gstin };
     const [b] = await db.insert(t.bills).values({
       businessId: biz.id, kind: s.kind, docType: s.docType, status, partyName: s.party.name, partyGstin: s.party.gstin, invoiceNo: s.no, invoiceDate: s.date,
       placeOfSupply: pos, items: [item], taxablePaise: taxable, cgstPaise: cgst, sgstPaise: sgst, igstPaise: igst, totalPaise: total, period: periodOf(s.date),
@@ -160,8 +162,8 @@ export async function seedGauntlet() {
       paymentDate: s.pay && s.pay.status !== "UNPAID" ? addDays(s.date, 7) < today ? addDays(s.date, 7) : today : null,
       reverseCharge: s.reverseCharge ?? null,
     }).returning();
-    const seller = s.kind === "sale" ? { name: biz.name, gstin: ME } : s.party;
-    const buyer = s.kind === "sale" ? s.party : { name: biz.name, gstin: ME };
+    const seller = s.kind === "sale" ? { name: biz.name, gstin: VIJAYA_ME } : s.party;
+    const buyer = s.kind === "sale" ? s.party : { name: biz.name, gstin: VIJAYA_ME };
     const pdf = await saleInvoicePdf({ seller: { ...seller, address: "Sample address", stateCode: seller.gstin?.slice(0, 2) ?? null }, buyer, invoiceNo: s.no,
       invoiceDate: s.date.split("-").reverse().join("-"), placeOfSupply: pos, items: [item], taxable, cgst, sgst, igst, total, sample: true, faded: s.faded,
       title: s.docType === "DELIVERY_CHALLAN" ? "DELIVERY CHALLAN" : undefined });
@@ -174,7 +176,7 @@ export async function seedGauntlet() {
     ids.set(s, b.id);
     return b;
   }
-  const load = async (s: Spec) => (await db.query.bills.findFirst({ where: eq(t.bills.id, ids.get(s)!) }))!;
+  const load = async (s: VijayaSpec) => (await db.query.bills.findFirst({ where: eq(t.bills.id, ids.get(s)!) }))!;
 
   // ── History month: filed return whose credit GSTR-2B didn't fully show (sets up the DRC-01C) ──
   for (const s of past) {
@@ -199,7 +201,7 @@ export async function seedGauntlet() {
       const b = await insert(s, "reading");
       const taxable = s.taxable, tax = Math.round(taxable * 0.18 * 100) / 100;
       await saveExtraction(ctx, b.id, {
-        doc_type: "tax_invoice", seller: { name: s.party.name, gstin: s.party.gstin, address: null }, buyer: { name: biz.name, gstin: ME, address: null },
+        doc_type: "tax_invoice", seller: { name: s.party.name, gstin: s.party.gstin, address: null }, buyer: { name: biz.name, gstin: VIJAYA_ME, address: null },
         invoice_no: null, invoice_date: s.date, place_of_supply: "29",
         items: [{ description: s.desc, hsn: s.hsn, qty: null, unit: null, rate_pct: s.rate, taxable }],
         taxable, cgst: tax / 2, sgst: tax / 2, igst: 0, cess: 0, total: taxable + tax,
@@ -252,7 +254,7 @@ export async function seedGauntlet() {
   // The owner sees this whole conversation in the Ask Lekha drawer.
   await deliver(owner, "web", ctx.out);
   await seedComplianceDemo(biz.id, "machine_shop");
-  return { ownerId: owner.id, businessId: biz.id, accountantId: accountant!.id, period, history };
+  return { ownerId: owner.id, businessId: biz.id, period, history };
 }
 
 export type GauntletCheck = { n: number; name: string; ok: boolean; detail: string };
@@ -302,7 +304,7 @@ export async function checkGauntlet(now = new Date()): Promise<GauntletCheck[]> 
   const clock = nt?.issuedOn ? noticeClock("DRC-01C", nt.issuedOn, now) : null;
   const kinds = ((nt?.explanations ?? []) as { kind: string }[]).map((e) => e.kind);
   const draft = (nt?.reply as { draft?: string } | null)?.draft ?? "";
-  out.push({ n: 6, name: "DRC-01C reconciled into a CA-ready Part B draft", ok: !!nt && nt.status === "draft_ready" && !!clock && !clock.overdue && clock.daysLeft <= 7
+  out.push({ n: 6, name: "DRC-01C reconciled into a ready Part B draft", ok: !!nt && nt.status === "draft_ready" && !!clock && !clock.overdue && clock.daysLeft <= 7
     && kinds.includes("rcm") && kinds.includes("timing") && nt.drc03Paise === P(10800) && draft.length > 40,
     detail: nt ? `${rupees(nt.gapPaise)} in notice, ${rupees(nt.explainedPaise)} explained (${kinds.join(" + ")}), ${rupees(nt.drc03Paise)} via DRC-03, ${clock?.daysLeft ?? "?"} days left` : "missing" });
 

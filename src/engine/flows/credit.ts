@@ -2,7 +2,6 @@ import { stage } from "@/lib/progress";
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { FilingStatus, ImsStatus, Lang } from "@/db/schema";
-import { runAgent } from "@/agents/run";
 import { waLink } from "@/channels/whatsapp";
 import { applyImsAction, deemedWarningDue, effectiveImsStatus, gstr2bDate, type ImsAction, type ReversalDeclaration } from "@/gst/ims";
 import { rule37Status } from "@/gst/payment";
@@ -55,17 +54,15 @@ export async function runCreditGuard(ctx: Ctx, b: Bill) {
   await db.insert(t.billDecisions).values({ billId: b.id, recommendation: rec, reasonCode: reason })
     .onConflictDoUpdate({ target: t.billDecisions.billId, set: { recommendation: rec, reasonCode: reason } });
 
-  let ownerMessage = "", reminder = "";
-  try {
-    const out = await runAgent("creditGuard", {
-      lang: ctx.lang, business: ctx.business!.name, supplier: b.partyName, supplier_gstin: b.partyGstin,
-      invoice_no: b.invoiceNo, invoice_date: dmy(b.invoiceDate), bill_total: money(b.totalPaise, "en"), tax_credit: money(credit, "en"),
-      filing_status: status, problems: b.issues.map((i) => issueText(ctx, i)), recommendation: rec,
-    }, { businessId: b.businessId, userId: ctx.user.id });
-    ownerMessage = out.owner_message; reminder = out.reminder_text;
-  } catch {
-    reminder = status === "filed" && rec === "accept" ? "" : fallbackReminder(b, credit, ctx.lang);
-  }
+  const probs = b.issues.map((i) => issueText(ctx, i)).join("; ");
+  const ownerMessage = rec === "reject"
+    ? ctx.t("cg_owner_reject", { no: b.invoiceNo ?? "—", problems: probs || reason, amount: money(credit, ctx.lang) })
+    : status === "filed"
+      ? ctx.t("cg_owner_filed", { no: b.invoiceNo ?? "—", amount: money(credit, ctx.lang) })
+      : status === "not_filed"
+        ? ctx.t("cg_owner_not_filed", { no: b.invoiceNo ?? "—", amount: money(credit, ctx.lang) })
+        : ctx.t("cg_owner_not_checked", { no: b.invoiceNo ?? "—", amount: money(credit, ctx.lang) });
+  const reminder = status === "filed" && rec === "accept" ? "" : fallbackReminder(b, credit, ctx.lang);
   if (reminder) await db.insert(t.supplierReminders).values({ businessId: b.businessId, billId: b.id, text: reminder });
 
   const statusLine = status === "filed" ? ctx.t("status_filed") : status === "not_filed" ? ctx.t("status_not_filed", { amount: money(credit, ctx.lang) }) : ctx.t("status_not_checked");
@@ -125,9 +122,6 @@ export async function imsAct(ctx: Ctx, b: Bill, action: ImsAction, reversal?: Re
     } catch { ctx.sayKey("portal_down"); }
   }
   if (r.notifyAccountant) {
-    const accs = await db.select({ u: t.users }).from(t.accountantLinks).innerJoin(t.users, eq(t.users.id, t.accountantLinks.accountantId))
-      .where(eq(t.accountantLinks.businessId, b.businessId));
-    for (const { u } of accs) await notify(u.id, [{ type: "text", text: tr(u.lang, "cn_rejected_ca", { business: ctx.business?.name ?? "", supplier: b.partyName ?? "", no: b.invoiceNo ?? "", tax: money(creditOf(b), u.lang) }) }]);
     ctx.sayKey("cn_rejected_owner");
   }
   return true;
@@ -208,14 +202,35 @@ export async function creditButton(ctx: Ctx, action: string, args: string[]): Pr
 }
 
 export async function creditTotals(businessId: string, period: string) {
-  const rows = await db.select({ status: t.creditChecks.status, sum: sql<number>`coalesce(sum(${t.creditChecks.creditPaise}),0)::bigint` })
-    .from(t.creditChecks).innerJoin(t.bills, eq(t.bills.id, t.creditChecks.billId))
-    .where(and(eq(t.creditChecks.businessId, businessId), eq(t.bills.period, period), eq(t.bills.status, "confirmed"),
-      // A duplicate or a bill made out to another GSTIN never gives credit, so it is not counted as safe or at risk.
-      sql`not (${t.bills.issues} @> '[{"code":"duplicate"}]'::jsonb or ${t.bills.issues} @> '[{"code":"not_your_gstin"}]'::jsonb)`))
-    .groupBy(t.creditChecks.status);
-  const get = (s: FilingStatus) => Number(rows.find((r) => r.status === s)?.sum ?? 0);
-  return { safe: get("filed"), risk: get("not_filed"), unchecked: get("not_checked") };
+  const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId), columns: { filingFrequency: true } });
+  const freq = biz?.filingFrequency ?? "MONTHLY";
+  const today = todayIST();
+  const rows = await db.select({
+    b: t.bills,
+    status: t.creditChecks.status,
+    creditPaise: t.creditChecks.creditPaise,
+    decision: t.billDecisions.decision,
+  })
+    .from(t.creditChecks)
+    .innerJoin(t.bills, eq(t.bills.id, t.creditChecks.billId))
+    .leftJoin(t.billDecisions, eq(t.billDecisions.billId, t.bills.id))
+    .where(and(eq(t.creditChecks.businessId, businessId), eq(t.bills.period, period), eq(t.bills.status, "confirmed")));
+
+  let safe = 0, risk = 0, unchecked = 0;
+  const IMS_DEC: Record<ImsStatus, "accept" | "reject" | "wait" | null> = { ACCEPTED: "accept", DEEMED_ACCEPTED: "accept", REJECTED: "reject", PENDING: "wait", PENDING_ACTION: null };
+  for (const { b, status, creditPaise, decision } of rows) {
+    if (b.docType === "CREDIT_NOTE" || b.docType === "DELIVERY_CHALLAN") continue;
+    if (b.issues.some((i) => i.code === "duplicate" || i.code === "not_your_gstin" || i.code === "credit_time_over")) continue;
+    const ims = b.imsStatus && b.period ? effectiveImsStatus({ status: b.imsStatus, docType: "invoice", period: b.period, today, freq }) : null;
+    const dec = ims ? IMS_DEC[ims] : decision ?? null;
+    if (dec === "reject") continue;
+    const blocked = b.blockedOverrideReason ? 0 : b.blockedCreditPaise;
+    const eligible = Math.max(0, creditPaise - blocked);
+    if (status === "filed" && dec !== "wait") safe += eligible;
+    else if (status === "not_filed" || (status === "filed" && dec === "wait")) risk += eligible;
+    else if (status === "not_checked") unchecked += eligible;
+  }
+  return { safe, risk, unchecked };
 }
 
 export async function showCredit(ctx: Ctx) {

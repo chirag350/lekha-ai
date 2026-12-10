@@ -3,36 +3,44 @@ import { db, t } from "@/db";
 import { createSession } from "@/lib/session";
 import { seedDemo } from "@/db/demo-seed";
 import { findGauntlet, seedGauntlet } from "@/db/gauntlet-seed";
-import { JANAI_OPERATOR_NAME } from "@/db/demo-names";
+import { CANTEEN_NAME, HARDWARE_NAME, JANAI_OPERATOR_NAME } from "@/db/demo-names";
 
 /**
- * Opens the labelled demo business (?as=accountant for the demo accountant, ?as=gauntlet for the 6-mistake gauntlet,
- * ?as=janai for the demo JanAI Café operator on the gauntlet business).
- * Builds the demo data if it is missing.
+ * Opens a labelled demo business:
+ * - ?as=owner (and silent redirect from ?as=gauntlet): Vijaya Precision Works (machine shop, 6-mistake gauntlet)
+ * - ?as=canteen: Annapurna Canteen & Mess (food business, FSSAI Form D-1 & annual fee)
+ * - ?as=janai: JanAI Café operator on Vijaya Precision Works
+ * - default (/demo): Manjunath Hardware (hardware & trading store)
  */
 export async function GET(req: Request) {
-  const as = new URL(req.url).searchParams.get("as");
-  // Same host as the request (localhost in dev, the deployment's domain in production): the session cookie was set here.
-  const go = (path: string) => new Response(null, { status: 303, headers: { Location: path } });
+  const url = new URL(req.url);
+  const as = url.searchParams.get("as");
+  const go = (path: string, status = 303) => new Response(null, { status, headers: { Location: path } });
+
+  if (as === "gauntlet") {
+    return go("/demo?as=owner", 307);
+  }
   if (as === "janai") {
     const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
     const op = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
     await createSession(op!.id);
     return go(`/janai/${g!.id}`);
   }
-  if (as === "gauntlet") {
+  if (as === "owner") {
     const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
     await createSession(g!.ownerId!);
     return go(`/app`);
   }
-  const asAcc = as === "accountant";
-  let biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, "%Manjunath%")) });
-  if (!biz) { await seedDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, "%Manjunath%")) }); }
-  if (asAcc) {
-    const acc = await db.query.users.findFirst({ where: eq(t.users.referralCode, "DEMO01") });
-    await createSession(acc!.id);
-    return go(`/ca`);
+  if (as === "canteen") {
+    let canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) });
+    if (!canteen) { await seedDemo(); canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) }); }
+    if (canteen?.ownerId) {
+      await createSession(canteen.ownerId);
+      return go(`/app/compliance`);
+    }
   }
+  let biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) });
+  if (!biz) { await seedDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) }); }
   await createSession(biz!.ownerId!);
   return go(`/app`);
 }

@@ -46,7 +46,7 @@ export async function Hero() {
               <li key={k} className="inline-flex items-center gap-2"><Check className="size-4 text-safe" strokeWidth={2.5} />{t(k)}</li>
             ))}
           </ul>
-          <a href="#stack" className="mt-6 inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-[0.88rem] font-medium text-ink-2 ring-1 ring-line transition-colors hover:text-ink hover:ring-ink-3">
+          <a href="/judges" className="mt-6 inline-flex items-center gap-2 rounded-full bg-card px-3.5 py-1.5 text-[0.88rem] font-medium text-ink-2 ring-1 ring-line transition-colors hover:text-ink hover:ring-ink-3">
               <span className="size-1.5 rounded-full bg-mark ring-2 ring-ink/80" aria-hidden="true" />{t("built")}
             </a>
         </div>

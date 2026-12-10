@@ -3,7 +3,7 @@ import type { Lang } from "@/db/schema";
 
 const BASE = "https://api.sarvam.ai";
 const CODE: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", kn: "kn-IN" };
-const SPEAKER: Record<Lang, string> = { en: "simran_hi_assistant", hi: "simran_hi_assistant", kn: "chaitra_kn_conversation" };
+const SPEAKER: Record<Lang, string> = { en: "aparna_en_companion", hi: "simran_hi_assistant", kn: "chaitra_kn_conversation" };
 
 export const voiceEnabled = () => Boolean(env.SARVAM_API_KEY);
 
@@ -29,7 +29,12 @@ export async function textToSpeech(text: string, lang: Lang): Promise<Buffer> {
     method: "POST",
     headers: { "api-subscription-key": env.SARVAM_API_KEY, "content-type": "application/json" },
     body: JSON.stringify({
-      text: clean, language_code: lang === "en" ? "en-IN" : CODE[lang], model: env.SARVAM_TTS_MODEL, speaker: SPEAKER[lang],
+      text: clean,
+      target_language_code: lang === "en" ? "en-IN" : CODE[lang],
+      model: env.SARVAM_TTS_MODEL,
+      speaker: SPEAKER[lang],
+      pace: 1.1,
+      enable_preprocessing: true,
       output_audio_codec: "mp3",
     }),
   });

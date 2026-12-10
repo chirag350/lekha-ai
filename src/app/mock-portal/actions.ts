@@ -14,7 +14,7 @@ export async function demoControlsAllowed() {
   if (env.DEMO_CONTROLS === "on") return true;
   const u = await sessionUser();
   if (!u) return false;
-  if (u.referralCode === "DEMO01" || (u.role === "janai_operator" && u.name === JANAI_OPERATOR_NAME)) return true;
+  if (u.role === "janai_operator" && u.name === JANAI_OPERATOR_NAME) return true;
   const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.ownerId, u.id) });
   return !!biz?.isDemo;
 }

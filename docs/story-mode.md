@@ -10,13 +10,13 @@ One month at a small machine shop in Peenya, told the way it really goes: twenty
 - **The highlighter reads along.** The narrated text sits on the left; the sentence being spoken gets the marker stroke, exactly like the brand's "highlighter on a bill". Click any sentence to hear it again. The scene on the right (real bills, Lekha's cards, the e-way bill, the notice, the return) changes on the same sentence.
 - **Voiced by Sarvam Bulbul, as a small cast:** a narrator, Lekha's own voice for her messages, and Vijaya's Kannada voice note. The audio is made once with `pnpm story:voice` and served as static files, so it plays instantly, costs nothing per visitor and never exposes the key. With no audio files, or the sound off, the story still plays at reading pace.
 - **Day and night.** The "before" chapter happens after hours, on the dark band. When Vijaya starts sending bills to Lekha the room turns to daylight. The finale goes back to the band.
-- **The story stops for your PIN.** At the return, Lekha waits for a person's yes, so the story waits for the judge to type the demo PIN (1234). They can skip it.
+- **The story stops for your PIN.** At the return, Lekha waits for a person's yes, so the story waits for the judge to type the demo PIN (2468). They can skip it.
 
 ## Chapters
 
 | # | Part | Chapter | Answers |
 |---|---|---|---|
-| 1 | Before | The bag under the counter | The problem (15–20 h a month, ₹1,500–3,000 per return) |
+| 1 | Before | The bag under the counter | The problem (₹20,000 FSSAI fine, ₹100–200/day penalties, ₹54,000 frozen credit) |
 | 2 | November | Sun 1 Nov: She sends the first bill | How it works |
 | 3 | November | Fri 6 Nov: The supplier who didn't file (₹54,000) | Credit Guard |
 | 4 | November | Tue 10 Nov: The Diwali lunch (₹3,825, s.17(5)) | Blocked credit |
@@ -24,10 +24,10 @@ One month at a small machine shop in Peenya, told the way it really goes: twenty
 | 6 | November | Mon 23 Nov: A letter about September (DRC-01C ₹30,800) | Notice Triage |
 | 7 | November | Thu 26 Nov: Two trucks (₹1,80,000 s.129; 180-day challan) | Truck Shield |
 | 8 | November | Mon 30 Nov: The JanAI Café | Assisted mode |
-| 9 | December | Fri 11 Dec: The return (PIN gate) | Return; approval |
+| 9 | December | Fri 11 Dec: The return (PIN gate) | Return (₹1,49,616 tax, ₹52,524 ITC, ₹97,092 payable); approval |
 | 10 | December | Sun 20 Dec: What the month was carrying (₹2,57,825 at stake) | Impact |
 | 11 | How it works | The idea | Form: brief explanation, what's new |
-| 12 | How it works | Inside one bill (9 agents) | Form: tech |
+| 12 | How it works | 7 Lyzr agents & deterministic TS core | Form: tech |
 | 13 | How it works | What it's made of (bill of materials) | Form: tech stack, tools, dataset |
 | 14 | The build | What broke, and what we changed | What we did, problems solved |
 | 15 | The build | Who we talked to | Form: MSME conversations |
@@ -59,11 +59,11 @@ Space play/pause · ← → previous/next line · Shift + ← → previous/next 
 
 ## Copy rules
 
-Plain everyday English, short sentences, concrete things (lathes, coolant, thermal paper). No invented customers, quotes, numbers or results. Targets stay targets. Simulated things say SIMULATED.
+Plain everyday English, short sentences, concrete things (lathes, coolant, thermal paper). Real field interviews are separated from simulated shops, and published evals replace placeholders on `/evals` & `/judges`. Simulated things say SIMULATED.
 
 ## Narration
 
-`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash`) and reuses lines that haven't changed. With ffmpeg installed it trims silence and evens out loudness. The cast lives in `CAST` in `src/story/script.ts`: narrator `shubh_en_narration` at pace 1.15, Lekha `simran_hi_assistant` (the product's own voice), Vijaya `chaitra_kn_conversation`, and the café consent `suchitra_kn_narration`. Total: about 8 min 45 s of speech, 4.3 MB of MP3.
+`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash` with `enable_preprocessing: true` and pre-synthesis number/code normalization) and trims/evens loudness via ffmpeg. The cast lives in `CAST` in `src/story/script.ts`: narrator `dev_en_conversational` at pace 1.14, Lekha `aparna_en_companion` at pace 1.12, Vijaya `chaitra_kn_conversation`, and the café consent `suchitra_kn_narration`. Total: 6 min 30 s of static speech MP3s.
 
 ## Before the finale
 

@@ -9,9 +9,23 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
+    ".vercel/**",
+    ".impeccable/**",
+    ".taste-skill/**",
+    "graphify-out/**",
+    "presentations/**",
+    "storage/**",
+    "test-results/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/audio/**",
+    "public/story/**",
+    "evals/results/**",
+    "evals/bills/**",
+    "evals/real_photos/**",
   ]),
 ]);
 

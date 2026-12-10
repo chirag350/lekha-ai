@@ -15,9 +15,6 @@ const TOURS: { match: (p: string) => boolean; id: string; steps: Step[] }[] = [
     { el: "status", k: "o1", side: "bottom" }, { el: "money", k: "o2", side: "bottom" }, { el: "return", k: "o3" }, { el: "bills", k: "o4", side: "top" },
     { el: "send", k: "o5" }, { el: "ask", k: "o6" }, { el: "nav", k: "o7" },
   ] },
-  { id: "ca", match: (p) => p === "/ca", steps: [
-    { el: "summary", k: "c1", side: "bottom" }, { el: "clients", k: "c2", side: "top" }, { el: "approve", k: "c3", side: "left" }, { el: "nav", k: "c4" },
-  ] },
   { id: "janai", match: (p) => p === "/janai", steps: [
     { el: "find", k: "j1", side: "bottom" }, { el: "demo-owner", k: "j2", side: "bottom" }, { el: "new-owner", k: "j3", side: "top" },
   ] },

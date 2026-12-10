@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight, FileText, List, Pause, Play, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { LogoMark } from "@/components/brand";
-import { ACTS, CHAPTERS, spoken, type Chapter, type Line } from "@/story/script";
+import { ACTS, CHAPTERS, DEMO_PIN, spoken, type Chapter, type Line } from "@/story/script";
+import type { EvalSnapshot } from "@/evals/snapshot";
 import manifest from "@/story/voice-manifest.json";
 import { GAP, TURN } from "@/story/runtime";
+import { JudgeExpressCard } from "./JudgeExpressCard";
 import { Fit } from "./parts";
 import { SCENES, SHEET } from "./Scenes";
 import "./story.css";
@@ -30,7 +32,7 @@ const dark = (ch: Chapter | undefined) => !ch || ch.act === "before" || ch.act =
 const mins = (ms: number) => `${Math.floor(ms / 60000)} min ${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")} s`;
 const FORM = CHAPTERS.map((c, i) => ({ c, i })).filter(({ c }) => c.form && c.id !== "inside");
 
-export function StoryMode({ links, locale }: { links: { telegram: string | null }; locale: string }) {
+export function StoryMode({ links, locale, snap }: { links: { telegram: string | null }; locale: string; snap?: EvalSnapshot | null }) {
   const [started, setStarted] = useState(false);
   const [ci, setCi] = useState(0);
   const [li, setLi] = useState(0);
@@ -209,7 +211,7 @@ export function StoryMode({ links, locale }: { links: { telegram: string | null 
 
   const gate = useMemo(() => ({ waiting, done: !!gates[ch.id], submit: passGate }), [waiting, gates, ch.id, passGate]);
 
-  if (!started) return <Cover locale={locale} onPlay={(i) => begin(i, true)} onRead={(i) => { setFollow(false); setPlaying(false); setStarted(true); go(i); }} />;
+  if (!started) return <Cover locale={locale} snap={snap} onPlay={(i) => begin(i, true)} onRead={(i) => { setFollow(false); setPlaying(false); setStarted(true); go(i); }} />;
 
   const isDark = dark(ch);
   return (
@@ -253,7 +255,7 @@ export function StoryMode({ links, locale }: { links: { telegram: string | null 
         )}
         {waiting && (
           <div role="status" className="mx-auto mb-2 flex w-fit items-center gap-3 rounded-full bg-mark py-1.5 pl-4 pr-1.5 text-[0.9rem] font-medium text-ink">
-            Lekha is waiting for your PIN: 1234
+            Lekha is waiting for your PIN: {DEMO_PIN}
             <button type="button" onClick={skipGate} className="press inline-flex min-h-8 items-center gap-1.5 rounded-full bg-ink px-3 text-[0.82rem] text-mark"><SkipForward className="size-3.5" />Skip</button>
           </div>
         )}
@@ -389,7 +391,7 @@ const NOTE: Record<string, string> = {
   hi: "यह कहानी अभी सिर्फ़ अंग्रेज़ी में है।",
   kn: "ಈ ಕಥೆ ಸದ್ಯಕ್ಕೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇದೆ.",
 };
-function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number) => void; onRead: (i: number) => void }) {
+function Cover({ locale, snap, onPlay, onRead }: { locale: string; snap?: EvalSnapshot | null; onPlay: (i: number) => void; onRead: (i: number) => void }) {
   // November 2026 starts on a Sunday. The days that matter are the chapters.
   const days = new Map<string, number>();
   CHAPTERS.forEach((c, i) => { if (c.day) days.set(`${c.day.mon}-${c.day.d}`, i); });
@@ -402,14 +404,17 @@ function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number)
           <Link href="/" className="flex items-center gap-2 font-semibold"><LogoMark size={26} />Lekha.ai</Link>
           <Link href="/" aria-label="Back to the site" className="press grid size-10 place-items-center rounded-full hover:bg-white/10"><X className="size-5" /></Link>
         </header>
-        <div className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-12">
+        <div className="mb-4 pt-2">
+          <JudgeExpressCard dark snap={snap} />
+        </div>
+        <div className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h1 className="display text-[clamp(2.6rem,5.6vw,4.9rem)] !leading-[1.12]">
               <span className="block">A month at</span>
               <span className="block"><span className="cover-mark">Vijaya Precision Works</span></span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-[var(--room-ink-2)] sm:text-[1.25rem]">
-              A machine shop in Peenya, twenty bills, and all the compliance and GST paperwork that comes with them. Then how we built the clerk that carries it, and what it will take to grow.
+              A simulated Peenya machine shop, twenty bills, and every GST, FSSAI, ESI, TDS &amp; 43B(h) deadline that lands in one month — paired with lessons from our field interviews and full architecture breakdown.
             </p>
             <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
               <button type="button" onClick={() => onPlay(0)} className="press inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-mark px-6 text-[1.05rem] font-semibold text-ink">
@@ -418,7 +423,7 @@ function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number)
               <button type="button" onClick={() => onRead(0)} className="press inline-flex min-h-13 items-center justify-center rounded-full px-6 text-[1.05rem] font-medium ring-1 ring-white/25 hover:ring-white/60">Read at my own pace</button>
             </div>
             <p className="mt-4 text-[0.92rem] text-[var(--room-ink-3)]">
-              {mins(TOTAL)}{HAS_VOICE ? ", narrated with Sarvam Bulbul" : ""}. The story is the first {Math.round(CHAPTERS.slice(0, firstHow).reduce((s, c) => s + chapterMs(c), 0) / 60000)} minutes. Space pauses, arrows move, and 1.5× is a tap away.
+              {mins(TOTAL)}{HAS_VOICE ? ", pre-recorded static Sarvam Bulbul audio (zero live API cost)" : ""}. The story is the first {Math.round(CHAPTERS.slice(0, firstHow).reduce((s, c) => s + chapterMs(c), 0) / 60000)} minutes. Space pauses, arrows move, and 1.25× / 1.5× speed is a tap away.
             </p>
             {NOTE[locale] && <p lang={locale} className="mt-2 text-[0.95rem] text-[var(--room-ink-2)]">{NOTE[locale]}</p>}
             <div className="mt-10 border-t border-white/12 pt-5">

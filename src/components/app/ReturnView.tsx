@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Download, FileJson, FileSpreadsheet, FolderArchive } from "lucide-react";
 import { db, t as T } from "@/db";
@@ -23,7 +23,7 @@ type Data = { gstr3b: ReturnType<typeof buildGstr3b>; dueDate: string; preflight
   frequency?: "MONTHLY" | "QRMP"; months?: string[]; quarter?: string | null; dues?: (DueDate & { month: string })[]; iff?: { month: string; due: string; billIds: string[] }[];
   bills: Record<string, { no: string | null; party: string | null; total: number; kind: string }> };
 
-export async function ReturnView({ business, period: asked, mode, base }: { business: { id: string; gstin: string | null; isDemo: boolean; filingFrequency: "MONTHLY" | "QRMP" }; period: string; mode: "owner" | "accountant"; base: string }) {
+export async function ReturnView({ business, period: asked, base }: { business: { id: string; gstin: string | null; isDemo: boolean; filingFrequency: "MONTHLY" | "QRMP" }; period: string; mode?: "owner"; base: string }) {
   const t = await getTranslations("app");
   const lang = (await getLocale()) as Lang;
   const R = (p: number) => formatINR(p, lang);
@@ -35,6 +35,16 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
   const qrmp = business.filingFrequency === "QRMP";
   const period = qrmp ? quarterEnd(asked) : asked;
   if (qrmp) periods.splice(0, periods.length, ...new Set(periods.map(quarterEnd)));
+  const pendingBills = await db.query.bills.findMany({
+    where: and(
+      eq(T.bills.businessId, business.id),
+      eq(T.bills.period, period),
+      eq(T.bills.kind, "purchase"),
+      inArray(T.bills.status, ["needs_info", "needs_confirm"]),
+      sql`${T.bills.docType} is distinct from 'DELIVERY_CHALLAN'`,
+    ),
+  });
+  const pendingGstPaise = pendingBills.reduce((s, b) => s + b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise, 0);
   const label = (p: string) => (qrmp ? quarterLabel(p) : monthName(p, lang));
   const month = label(period);
   const picker = (
@@ -84,7 +94,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                     </summary>
                     <div className="flex flex-wrap gap-2 bg-amber-soft/40 px-5 py-3">
                       {l.line.billIds.map((id) => (
-                        <Link key={id} href={mode === "owner" ? `/app/bills/${id}` : "#"} className="rounded-md bg-card px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">
+                        <Link key={id} href={`/app/bills/${id}`} className="rounded-md bg-card px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">
                           {d.bills[id]?.no ?? "?"} · <span className="tnum">{R(d.bills[id]?.total ?? 0)}</span>
                         </Link>
                       ))}
@@ -93,6 +103,31 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                   </details>
                 </li>
               ))}
+              {pendingBills.length > 0 && (
+                <li>
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-ground-2/50 [&::-webkit-details-marker]:hidden">
+                      <span>
+                        <span className="block text-[1.02rem]">Pending confirmation (not in Safe ITC)</span>
+                        <span className="text-[0.85rem] text-amber underline decoration-dotted underline-offset-4">
+                          {pendingBills.some((b) => b.missing.includes("invoiceNo")) ? "Pending confirmation (faded bill number)" : `${pendingBills.length} bill(s) awaiting review`}
+                        </span>
+                      </span>
+                      <span className="text-right">
+                        <span className="amount block text-[1.45rem] text-amber">{R(pendingGstPaise)}</span>
+                        <span className="text-[0.82rem] text-ink-3">excluded</span>
+                      </span>
+                    </summary>
+                    <div className="flex flex-wrap gap-2 bg-amber-soft/40 px-5 py-3">
+                      {pendingBills.map((b) => (
+                        <Link key={b.id} href={`/app/bills/${b.id}`} className="rounded-md bg-card px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">
+                          {b.partyName ?? "?"} ({b.invoiceNo ?? "faded"}) · <span className="tnum">{R(b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise)}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                </li>
+              )}
             </ul>
           </Panel>
           <Panel title={t("preflight")}>
@@ -101,7 +136,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                 {pf.map((i, n) => (
                   <li key={n} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[0.95rem]">
                     <span>{pfText(i)}</span>
-                    {i.code === "rcm_check" && mode === "owner" && r.status === "draft" && (
+                    {i.code === "rcm_check" && r.status === "draft" && (
                       <span className="flex flex-col gap-1.5">{i.billIds.slice(0, 5).map((id) => (
                         <span key={id} className="flex items-center gap-2 text-[0.85rem]">{d.bills[id]?.no}<RcmButtons billId={id} /></span>
                       ))}</span>
@@ -138,7 +173,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
               {(r.simRef || r.gstr1Ref) && <SimBadge />}
               <div className="space-y-2 rounded-xl bg-ground p-3 ring-1 ring-line">
                 <p className="text-[0.88rem] font-medium">{t("filing")}{qrmp && d.months ? ` · ${d.months.map((m) => monthName(m, lang)).join(", ")}` : ""}</p>
-                {mode === "owner" && <FrequencyToggle value={business.filingFrequency} />}
+                <FrequencyToggle value={business.filingFrequency} />
                 {!!d.dues?.length && (
                   <ul className="space-y-0.5 text-[0.85rem] text-ink-2">{d.dues.map((x) => (
                     <li key={`${x.kind}-${x.due}`} className="flex justify-between gap-2"><span>{t(`due_${x.kind}`)}{x.optional ? ` (${t("optional")})` : ""}</span><span className="tnum">{dmy(x.due)}</span></li>
@@ -149,7 +184,7 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                 ))}
               </div>
               {r.gstr1Ref && <p className="text-[0.9rem] text-ink-2">{t("gstr1_filed", { ref: r.gstr1Ref })}</p>}
-              {!r.gstr1FiledAt && r.status === "draft" && mode === "owner" && (
+              {!r.gstr1FiledAt && r.status === "draft" && (
                 <div className="space-y-2 rounded-xl bg-ground p-3 ring-1 ring-line">
                   <p className="text-[0.88rem] text-ink-2">{t("gstr1_hint")}</p>
                   <Gstr1Box period={period} demo={business.isDemo} />
@@ -161,11 +196,11 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
                   <p className="text-ink-2">{d.gstr1a.map((x) => d.bills[x.billId]?.no ?? "?").join(", ")}</p>
                 </div>
               )}
-              {r.status === "draft" && <ApproveBox period={period} returnId={r.id} mode={mode} demo={business.isDemo} />}
+              {r.status === "draft" && <ApproveBox period={period} returnId={r.id} mode="owner" demo={business.isDemo} />}
               <div className="grid gap-2">
+                <a href={`/api/export/${business.id}/${period}/compliance-pack.zip`} className="press inline-flex items-center justify-center gap-2 rounded-full bg-band px-4 py-3 font-medium text-band-ink"><FolderArchive className="size-4" />{t("export_zip")}</a>
                 <a href={`/api/returns/${r.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><Download className="size-4" />{t("download_pdf")}</a>
                 <a href={`/api/export/${business.id}/${period}/registers.xlsx`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileSpreadsheet className="size-4" />{t("export_xlsx")}</a>
-                {mode === "accountant" && <a href={`/api/export/${business.id}/${period}/scrutiny.zip`} className="press inline-flex items-center gap-2 rounded-full bg-band px-4 py-2.5 font-medium text-band-ink"><FolderArchive className="size-4" />{t("export_zip")}</a>}
                 {business.gstin && <a href={`/api/returns/${r.id}/gstr1.json`} className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2.5 font-medium ring-1 ring-line-strong hover:ring-ink-3"><FileJson className="size-4" />{t("download_json")}</a>}
               </div>
             </div>

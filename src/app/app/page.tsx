@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, CalendarClock, CheckCircle2, FileSpreadsheet, Receipt, Scale, Truck } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, FileSpreadsheet, FolderArchive, Receipt, Scale, Truck } from "lucide-react";
 import { requireOwner } from "@/lib/guard";
 import { homeData } from "@/lib/queries";
 import { formatINR } from "@/gst/money";
@@ -89,10 +89,20 @@ export default async function Home() {
                   {data?.dueDate && <p className="mt-2 inline-flex items-center gap-1.5 text-[0.9rem] font-medium text-amber"><CalendarClock className="size-4" strokeWidth={2} />{t("due_on", { date: dmy(data.dueDate) })}</p>}
                 </div>
               </div>
-              <span className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-band px-5 font-medium text-band-ink transition-colors group-hover:bg-band-2 sm:inline-flex">
-                {t("open_return")}<ArrowRight className="size-4" />
-              </span>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <span className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-band px-5 font-medium text-band-ink transition-colors group-hover:bg-band-2 sm:inline-flex">
+                  {t("open_return")}<ArrowRight className="size-4" />
+                </span>
+              </div>
             </Link>
+          )}
+          {d.ret && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-3.5 ring-1 ring-line">
+              <span className="text-[0.92rem] text-ink-2">{t("export_zip_d")}</span>
+              <a href={`/api/export/${business.id}/${d.retPeriod}/compliance-pack.zip`} className="press inline-flex min-h-10 items-center gap-2 rounded-full bg-ground px-4 text-[0.9rem] font-semibold text-ink ring-1 ring-line-strong hover:bg-ground-2">
+                <FolderArchive className="size-4" />{t("export_zip")}
+              </a>
+            </div>
           )}
 
           <div data-tour="bills"><Panel title={bills.length ? `${t("check_bills")} · ${bills.length}` : t("check_bills")}>

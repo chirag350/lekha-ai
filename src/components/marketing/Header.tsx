@@ -7,7 +7,13 @@ import { MobileNav } from "./MobileNav";
 
 export async function Header() {
   const t = await getTranslations("nav");
-  const links = (["how", "features", "compliance", "accountants", "pricing"] as const).map((k) => ({ href: k === "how" ? "#demo" : `#${k}`, label: t(k) }));
+  const links = [
+    { href: "#demo", label: t("how") },
+    { href: "#features", label: t("features") },
+    { href: "#compliance", label: t("compliance") },
+    { href: "#pricing", label: t("pricing") },
+    { href: "/judges", label: t("judges") },
+  ];
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-ground/80 backdrop-blur-md">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-band focus:px-3 focus:py-2 focus:text-band-ink">{t("skip")}</a>

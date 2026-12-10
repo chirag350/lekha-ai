@@ -10,7 +10,7 @@ const ROWS = [
   { s: "Shree Cement Distributors", b: "SCD/1184", c: "₹11,520", st: "safe" },
   { s: "Deccan Paints & Hardware", b: "DPH/26/772", c: "₹9,720", st: "risk" },
   { s: "Raj Hardware Wholesale", b: "RHW/3321", c: "₹2,808", st: "risk" },
-  { s: "Nandi Agro Suppliers", b: "NAS/0917", c: "₹1,800", st: "unchecked" },
+  { s: "Kaveri Steel Traders", b: "KST-2340", c: "₹1,764", st: "risk" },
 ] as const;
 const TONE = { safe: "safe", risk: "risk", unchecked: "ink" } as const;
 
@@ -38,7 +38,7 @@ export function CreditGuard({ className = "" }: { className?: string }) {
         <div className="flex flex-wrap items-end justify-between gap-4 border-t border-line bg-risk-soft/60 px-4 py-4">
           <div>
             <div className="text-[0.85rem] text-ink-2">{t("risk")}</div>
-            <div className="amount mt-1 text-[2.1rem] text-risk">₹12,528</div>
+            <div className="amount mt-1 text-[2.1rem] text-risk">₹14,292</div>
           </div>
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open}
             className="press inline-flex min-h-11 items-center gap-2 rounded-full bg-band px-4 font-medium text-band-ink hover:bg-band-2">

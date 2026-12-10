@@ -1,21 +1,17 @@
 import { eq } from "drizzle-orm";
-import { customAlphabet } from "nanoid";
 import { db, t } from "@/db";
 import type { Lang } from "@/db/schema";
 import { checkGstin } from "@/gst/gstin";
 import { audit, type Ctx } from "../ctx";
 import { showMenu } from "../menus";
-import { joinAsAccountant } from "./account";
 import { whatsappOn } from "@/lib/links";
 import { KEYWORDS } from "../i18n";
 
-const refCode = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 6);
-
 /** Every step of setup. While one is set, messages go to setup, even when consent and a business exist (after Start over). */
-const SETUP = new Set(["lang", "role", "consent", "biz_name", "biz_gstin", "acc_name"]);
+const SETUP = new Set(["lang", "consent", "biz_name", "biz_gstin"]);
 
 export const needsOnboarding = (ctx: Ctx) =>
-  !ctx.user.consentAt || (ctx.user.role === "owner" && !ctx.business) || SETUP.has(ctx.state.step ?? "");
+  !ctx.user.consentAt || !ctx.business || SETUP.has(ctx.state.step ?? "");
 
 export async function startOnboarding(ctx: Ctx) {
   await ctx.setState({ ...keep(ctx), step: "lang" });
@@ -24,8 +20,7 @@ export async function startOnboarding(ctx: Ctx) {
   ]);
 }
 
-/** Keeps referral / accountant-invite info across onboarding steps. */
-const keep = (ctx: Ctx) => ({ ref: ctx.state.ref, accToken: ctx.state.accToken, pendingMedia: ctx.state.pendingMedia, pendingText: ctx.state.pendingText });
+const keep = (ctx: Ctx) => ({ pendingMedia: ctx.state.pendingMedia, pendingText: ctx.state.pendingText });
 
 export async function onboarding(ctx: Ctx): Promise<void> {
   const inb = ctx.inbound!;
@@ -39,32 +34,26 @@ export async function onboarding(ctx: Ctx): Promise<void> {
 
   if (btn.startsWith("lang:")) {
     const lang = btn.slice(5) as Lang;
-    [ctx.user] = await db.update(t.users).set({ lang }).where(eq(t.users.id, ctx.user.id)).returning();
+    [ctx.user] = await db.update(t.users).set({ lang, role: "owner" }).where(eq(t.users.id, ctx.user.id)).returning();
     // Linking a Telegram chat to a WhatsApp account only makes sense while WhatsApp is on.
     if (ctx.channel === "telegram" && !ctx.user.phone && whatsappOn)
       ctx.push({ type: "contact_request", text: ctx.t("tg_link"), label: ctx.t("tg_link_btn") });
-    return askRole(ctx);
-  }
-  if (inb.kind === "contact" && inb.contactPhone) return; // handled in index (linking)
-  if (btn.startsWith("role:")) {
-    const role = btn.slice(5) === "accountant" ? "accountant" : "owner";
-    [ctx.user] = await db.update(t.users).set({ role }).where(eq(t.users.id, ctx.user.id)).returning();
     await ctx.setState({ ...keep(ctx), step: "consent" });
     ctx.buttons(ctx.t("consent"), [{ id: "consent:yes", title: ctx.t("consent_yes") }, { id: "consent:no", title: ctx.t("consent_no") }]);
     return;
   }
+  if (inb.kind === "contact" && inb.contactPhone) return; // handled in index (linking)
   if (btn === "consent:no") { await ctx.setState(keep(ctx)); ctx.sayKey("consent_declined"); return; }
   if (btn === "consent:yes") {
-    [ctx.user] = await db.update(t.users).set({ consentAt: new Date() }).where(eq(t.users.id, ctx.user.id)).returning();
+    [ctx.user] = await db.update(t.users).set({ consentAt: new Date(), role: "owner" }).where(eq(t.users.id, ctx.user.id)).returning();
     await audit(null, ctx.user.id, "consent.given");
-    if (ctx.user.role === "accountant") { await ctx.setState({ ...keep(ctx), step: "acc_name" }); ctx.sayKey("ask_your_name"); }
-    else { await ctx.setState({ ...keep(ctx), step: "biz_name" }); ctx.sayKey("ask_biz_name"); }
+    await ctx.setState({ ...keep(ctx), step: "biz_name" });
+    ctx.sayKey("ask_biz_name");
     return;
   }
 
   // Names can't be skipped, and a typed "skip" must never become one: ask again.
   if (step === "biz_name" && KEYWORDS.skip.test(typed)) { ctx.sayKey("ask_biz_name"); return; }
-  if (step === "acc_name" && KEYWORDS.skip.test(typed)) { ctx.sayKey("ask_your_name"); return; }
   if (step === "biz_name" && inb.kind === "text" && inb.text) {
     const name = inb.text.trim().slice(0, 120);
     // After "Start over" the business made the first time round is reused, so there is never a second one.
@@ -94,24 +83,12 @@ export async function onboarding(ctx: Ctx): Promise<void> {
     }
     if (inb.kind === "image" || inb.kind === "document") return; // certificate photo handled by files flow
   }
-  if (step === "acc_name" && inb.kind === "text" && inb.text) {
-    [ctx.user] = await db.update(t.users).set({ name: inb.text.trim().slice(0, 80), referralCode: refCode() })
-      .where(eq(t.users.id, ctx.user.id)).returning();
-    const accToken = ctx.state.accToken as string | undefined;
-    await ctx.clearState();
-    ctx.sayKey("onboarded_accountant", { name: ctx.user.name ?? "" });
-    if (accToken) await joinAsAccountant(ctx, accToken);
-    showMenu(ctx);
-    return;
-  }
 
   // Anything else during onboarding: repeat the current question.
   if (!step || step === "lang") return startOnboarding(ctx);
-  if (step === "role") return askRole(ctx);
   if (step === "consent") { ctx.buttons(ctx.t("consent"), [{ id: "consent:yes", title: ctx.t("consent_yes") }, { id: "consent:no", title: ctx.t("consent_no") }]); return; }
   if (step === "biz_name") { ctx.sayKey("ask_biz_name"); return; }
   if (step === "biz_gstin") { ctx.buttons(ctx.t("ask_gstin"), [{ id: "gstin:skip", title: ctx.t("skip") }]); return; }
-  if (step === "acc_name") { ctx.sayKey("ask_your_name"); return; }
   return startOnboarding(ctx);
 }
 
@@ -126,19 +103,6 @@ export async function restartSetup(ctx: Ctx) {
   return startOnboarding(ctx);
 }
 
-async function askRole(ctx: Ctx) {
-  // An accountant invite link or a referral link already tells us the role.
-  if (ctx.state.accToken || ctx.state.ref) {
-    const role = ctx.state.accToken ? "accountant" : "owner";
-    [ctx.user] = await db.update(t.users).set({ role }).where(eq(t.users.id, ctx.user.id)).returning();
-    await ctx.setState({ ...keep(ctx), step: "consent" });
-    ctx.buttons(ctx.t("consent"), [{ id: "consent:yes", title: ctx.t("consent_yes") }, { id: "consent:no", title: ctx.t("consent_no") }]);
-    return;
-  }
-  await ctx.setState({ ...keep(ctx), step: "role" });
-  ctx.buttons(ctx.t("role_pick"), [{ id: "role:owner", title: ctx.t("role_owner") }, { id: "role:accountant", title: ctx.t("role_accountant") }]);
-}
-
 /** Validates and saves the business GSTIN. Returns false (and explains) if it is wrong. */
 export async function setBusinessGstin(ctx: Ctx, raw: string): Promise<boolean> {
   const g = checkGstin(raw);
@@ -150,17 +114,7 @@ export async function setBusinessGstin(ctx: Ctx, raw: string): Promise<boolean> 
 }
 
 export async function finishOwner(ctx: Ctx) {
-  const ref = ctx.state.ref as string | undefined;
   await ctx.clearState();
-  if (ref && ctx.business) {
-    const acc = await db.query.users.findFirst({ where: eq(t.users.referralCode, ref) });
-    if (acc && acc.role === "accountant") {
-      await db.update(t.businesses).set({ referredBy: acc.id }).where(eq(t.businesses.id, ctx.business.id));
-      await db.insert(t.accountantLinks).values({ accountantId: acc.id, businessId: ctx.business.id, via: "referral" }).onConflictDoNothing();
-      await audit(ctx.business.id, ctx.user.id, "referral.joined", { accountantId: acc.id });
-      ctx.sayKey("referred_by", { name: acc.name ?? "" });
-    }
-  }
   ctx.sayKey("onboarded_owner", { name: ctx.business?.name ?? "" });
   showMenu(ctx);
 }

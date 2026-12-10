@@ -1,7 +1,6 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { EwayStatus } from "@/db/schema";
-import { runAgent } from "@/agents/run";
 import { validityDays, needsEwayBill, partBRequired, baseDocCheck, expiryStage, lifeStage, EWB_MAX_LIFE_DAYS } from "@/gst/eway";
 import { section129 } from "@/gst/penalty";
 import { todayIST } from "@/gst/period";
@@ -72,19 +71,11 @@ export async function setDistance(ctx: Ctx, billId: string, km: number, odc = fa
   const [e] = await db.update(t.ewayBills).set({ distanceKm: km, odc, status: "awaiting_vehicle" }).where(eq(t.ewayBills.billId, billId)).returning();
   const token = await makeToken("transporter", { minutes: 3 * 24 * 60, businessId: biz.id, refId: e.id });
   const link = `${env.APP_URL}/t/${token}`;
-  let ownerMsg = "", transporterMsg = "";
-  try {
-    const out = await runAgent("truckShield", {
-      lang: ctx.lang, business: biz.name, buyer: b.partyName, bill_no: b.invoiceNo, bill_date: dmy(b.invoiceDate), value: money(b.totalPaise, "en"),
-      distance_km: km, validity_days: validityDays(km, odc), over_dimensional: odc, step: "waiting_for_vehicle_number",
-    }, { businessId: biz.id, userId: ctx.user.id });
-    ownerMsg = out.owner_message; transporterMsg = out.transporter_message.replace("{link}", link);
-  } catch {
-    transporterMsg = `Namaste! Please add the vehicle number for ${biz.name} bill ${b.invoiceNo ?? ""} here: ${link}\nनमस्ते! कृपया गाड़ी नंबर यहाँ डालें: ${link}`;
-  }
-  if (!transporterMsg.includes(link)) transporterMsg += `\n${link}`;
+  const days = validityDays(km, odc);
+  const ownerMsg = ctx.t("ts_owner_msg", { no: b.invoiceNo ?? "—", value: money(b.totalPaise, ctx.lang), km, days });
+  const transporterMsg = ctx.t("ts_driver_msg", { business: biz.name, no: b.invoiceNo ?? "", link });
   if (ownerMsg) ctx.say(ownerMsg);
-  ctx.sayKey("eway_validity_from_partb", { days: validityDays(km, odc) });
+  ctx.sayKey("eway_validity_from_partb", { days });
   ctx.push({ type: "link", text: ctx.t("eway_draft"), url: ctx.channel === "telegram"
     ? `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(transporterMsg)}` : waLink(transporterMsg), label: `🚚 ${ctx.t("transporter_link")}` });
   await audit(biz.id, ctx.user.id, "eway.draft", { ewayId: e.id, km, odc });

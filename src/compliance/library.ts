@@ -155,7 +155,7 @@ export const LIBRARY: Item[] = [
 
   // Food
   { code: "FSSAI_D1", area: "food", why: (c) => (c.p.food === "state" || c.p.food === "central" ? "food_licence" : null), dues: yearly("05-31"),
-    source: { name: "FSS (Licensing and Registration) Regulations 2011, Reg 2.1.13: annual return D1 by 31 May; ₹100 a day late", url: SRC.fssai } },
+    source: { name: "FSS Regulations 2011, Reg 2.1.13: Form D-1 by 31 May (₹100/day capped at 5× annual fee); post-Apr 2026 annual FoSCoS fee prevents deemed suspension", url: SRC.fssai } },
 
   // Company and LLP
   { code: "ROC_DPT3", area: "company", why: (c) => (c.p.entity === "company" ? "company" : null), dues: yearly("06-30"),
