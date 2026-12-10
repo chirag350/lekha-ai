@@ -6,7 +6,8 @@ import { db, t } from "@/db";
 import { requireOwner, requireAccountant } from "@/lib/guard";
 import { Ctx } from "@/engine/ctx";
 import { deliver } from "@/engine/deliver";
-import { billButton } from "@/engine/flows/bills";
+import { billButton, confirmBill as confirmBillFlow, recheck } from "@/engine/flows/bills";
+import { checkGstin } from "@/gst/gstin";
 import { creditButton, imsAct, markPaid, overrideBlocked } from "@/engine/flows/credit";
 import { ewayButton, setDistance, extendEway } from "@/engine/flows/eway";
 import { importGstr2b } from "@/engine/flows/g2b";
@@ -32,6 +33,56 @@ async function viaEngine(fn: (ctx: Ctx) => Promise<unknown>) {
 export async function confirmBill(id: string) { await viaEngine((c) => billButton(c, "bill_ok", [id])); }
 export async function notABill(id: string) { await viaEngine((c) => billButton(c, "bill_not", [id])); }
 export async function setKind(id: string, kind: "p" | "s") { await viaEngine((c) => billButton(c, "kind", [kind, id])); }
+
+/** Direct manual edit of bill fields from the web UI (Manual Control), re-running deterministic checks. */
+export async function editBillManually(id: string, form: FormData) {
+  const { user, business, b } = await ownBill(id);
+  if (!b) return { error: "none" as const };
+  if (b.period) {
+    const ret = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, business.id), eq(t.gstReturns.period, b.period)) });
+    if (ret?.status === "filed") return { error: "filed" as const };
+  }
+  const kindRaw = String(form.get("kind") ?? "");
+  const kind: "purchase" | "sale" | null = kindRaw === "sale" ? "sale" : kindRaw === "purchase" ? "purchase" : b.kind;
+  const partyName = String(form.get("partyName") ?? "").trim().slice(0, 120) || null;
+  const rawGstin = String(form.get("partyGstin") ?? "").trim().toUpperCase();
+  let partyGstin: string | null = null;
+  if (rawGstin) {
+    const g = checkGstin(rawGstin);
+    if (!g.ok) return { error: "gstin" as const };
+    partyGstin = g.gstin;
+  }
+  const invoiceNo = String(form.get("invoiceNo") ?? "").trim().slice(0, 40) || null;
+  const invoiceDate = String(form.get("invoiceDate") ?? "").trim();
+  if (invoiceDate && (!/^\d{4}-\d{2}-\d{2}$/.test(invoiceDate) || Number.isNaN(Date.parse(invoiceDate)))) {
+    return { error: "date" as const };
+  }
+  const num = (k: string) => toPaise(String(form.get(k) ?? "0"));
+  const taxablePaise = num("taxable");
+  const cgstPaise = num("cgst");
+  const sgstPaise = num("sgst");
+  const igstPaise = num("igst");
+  const totalPaise = num("total");
+  const confirmNow = form.get("confirmNow") === "on";
+  const ext = (b.extraction ?? {}) as Record<string, unknown>;
+
+  await db.update(t.bills).set({
+    kind, partyName, partyGstin, invoiceNo, invoiceDate: invoiceDate || null,
+    taxablePaise, cgstPaise, sgstPaise, igstPaise, totalPaise,
+    extraction: { ...ext, needsRate: false, needsTaxAnswer: false, verifyMismatch: [] },
+  }).where(eq(t.bills.id, id));
+
+  const ctx = new Ctx(user, business, "web", null, {});
+  await recheck(ctx, id);
+  await audit(business.id, user.id, "bill.edited_manually", { billId: id }, { verification: "session" });
+  const updated = await db.query.bills.findFirst({ where: eq(t.bills.id, id) });
+  if (confirmNow && updated && updated.status === "needs_confirm") {
+    await confirmBillFlow(ctx, updated);
+    await deliver(ctx.user, "web", ctx.out);
+  }
+  revalidatePath("/app", "layout");
+  return { ok: true as const };
+}
 export async function decide(id: string, d: "accept" | "reject" | "wait") { await viaEngine((c) => creditButton(c, "dec", [d, id])); }
 export async function markFiled(id: string) { await viaEngine((c) => creditButton(c, "filed", [id])); }
 export async function createEway(ewayId: string) { await viaEngine((c) => ewayButton(c, "eway_make", [ewayId])); }

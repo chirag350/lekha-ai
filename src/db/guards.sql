@@ -29,6 +29,7 @@ update bills set ims_status = 'PENDING_ACTION' where ims_status is null and kind
 -- 3. Compliance beyond GST (additive only; drizzle-kit push makes the same tables, this lets an existing database
 --    be upgraded without push). Safe to re-run.
 alter table businesses add column if not exists compliance_profile jsonb;
+alter table businesses add column if not exists reminders_paused boolean not null default false;
 alter table businesses add column if not exists inbox_code text;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'businesses_inbox_code_unique') then

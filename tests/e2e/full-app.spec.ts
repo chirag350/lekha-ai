@@ -1,0 +1,111 @@
+import { test, expect, type Page } from "@playwright/test";
+
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  page.on("response", (r) => { if (r.status() >= 500) errors.push(`http ${r.status()}: ${r.url()}`); });
+  return errors;
+}
+
+async function assertCleanPage(page: Page, path: string, viewportWidth: number) {
+  const res = await page.goto(path, { waitUntil: "load" });
+  expect(res?.status(), `status for ${path}`).toBeLessThan(400);
+  await page.waitForTimeout(300);
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(sw, `horizontal overflow on ${path} at ${viewportWidth}px`).toBeLessThanOrEqual(viewportWidth);
+}
+
+test.describe("Public & Marketing UI (en / hi / kn, desktop & mobile)", () => {
+  for (const lang of ["en", "hi", "kn"] as const) {
+    for (const [tag, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]] as const) {
+      test(`landing page (${lang}, ${tag}) renders 10 agents, compliance, pricing with zero errors/overflow`, async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+        await ctx.addCookies([{ name: "lang", value: lang, url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
+        const page = await ctx.newPage();
+        const errors = trackErrors(page);
+        await assertCleanPage(page, "/", w);
+        await expect(page.locator("#agents ol > li")).toHaveCount(10);
+        await expect(page.locator("#pricing")).toBeVisible();
+        await expect(page.locator("#compliance")).toBeVisible();
+        expect(errors, `errors on / (${lang}, ${tag})`).toEqual([]);
+        await ctx.close();
+      });
+    }
+  }
+
+  test("public routes (/try, /live, /story, /login, /mock-portal, /t/demo, /r/DEMO01) load cleanly", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = trackErrors(page);
+    for (const path of ["/try", "/live", "/story", "/login", "/mock-portal", "/t/demo", "/r/DEMO01"]) {
+      await assertCleanPage(page, path, 1440);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe("Owner App, Manual Controls, CA Console & JanAI Café", () => {
+  test("gauntlet owner workflow: Home, Compliance custom reminder & pause, Inbox, Bills manual edit, Credit, Trucks, Return", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = trackErrors(page);
+
+    await page.goto("/demo?as=gauntlet", { waitUntil: "load" });
+    await expect(page).toHaveURL(/\/app/);
+
+    for (const path of ["/app", "/app/bills", "/app/credit", "/app/trucks", "/app/return/2026-11", "/app/compliance", "/app/compliance/inbox"]) {
+      await assertCleanPage(page, path, 1440);
+    }
+
+    // Manual Control: Custom Compliance Task + Reminder Toggle
+    await page.goto("/app/compliance", { waitUntil: "load" });
+    await page.getByRole("button", { name: /Add custom reminder/i }).click();
+    await page.locator('input[name="title"]').fill("E2E Shop Trade Licence Check");
+    await page.locator('input[name="dueDate"]').fill("2026-12-25");
+    await page.getByRole("button", { name: /^Save$/i }).click();
+    const customItem = page.getByText("E2E Shop Trade Licence Check").first();
+    await expect(customItem).toBeVisible({ timeout: 10_000 });
+    await customItem.click();
+    await page.getByRole("button", { name: /^Remove$/i }).first().click();
+
+    // Pause & Resume Reminders
+    const pauseBtn = page.getByRole("button", { name: /Reminders: On/i });
+    await pauseBtn.click();
+    await expect(page.getByRole("button", { name: /Reminders: Paused/i })).toBeVisible({ timeout: 10_000 });
+    await page.getByRole("button", { name: /Reminders: Paused/i }).click();
+    await expect(page.getByRole("button", { name: /Reminders: On/i })).toBeVisible({ timeout: 10_000 });
+
+    // Manual Control: Bill inline manual edit panel opens
+    await page.goto("/app/bills", { waitUntil: "load" });
+    const firstBill = page.locator('a[href^="/app/bills/"]').first();
+    await firstBill.click();
+    await page.waitForLoadState("load");
+    const editBtn = page.getByRole("button", { name: /Edit bill fields manually/i });
+    if (await editBtn.isVisible()) {
+      await editBtn.click();
+      await expect(page.locator('input[name="invoiceNo"]')).toBeVisible();
+    }
+
+    // Mobile check on /app/compliance and /app
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertCleanPage(page, "/app", 390);
+    await assertCleanPage(page, "/app/compliance", 390);
+    expect(errors).toEqual([]);
+  });
+
+  test("accountant console & JanAI Café routes load with zero errors", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const errors = trackErrors(page);
+
+    await page.goto("/demo?as=accountant", { waitUntil: "load" });
+    for (const path of ["/ca", "/ca/notices", "/ca/questions", "/ca/earnings", "/ca/evals"]) {
+      await assertCleanPage(page, path, 1440);
+    }
+
+    await page.goto("/demo?as=janai", { waitUntil: "load" });
+    await expect(page).toHaveURL(/\/janai/);
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(sw).toBeLessThanOrEqual(1440);
+
+    expect(errors).toEqual([]);
+  });
+});

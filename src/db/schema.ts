@@ -55,6 +55,8 @@ export const businesses = pgTable("businesses", {
   referredBy: uuid("referred_by").references(() => users.id, { onDelete: "set null" }),
   /** Compliance: the owner's answers (what kind of business, staff, food, TDS…). null = not set up yet. */
   complianceProfile: jsonb("compliance_profile").$type<Profile>(),
+  /** Manual control: owner can pause automated compliance reminder messages anytime. */
+  remindersPaused: boolean("reminders_paused").notNull().default(false),
   /** Compliance inbox: the code in hi+CODE@lekhaai.xyz, so forwarded mail finds this business. */
   inboxCode: text("inbox_code").unique(),
   createdAt: createdAt(),

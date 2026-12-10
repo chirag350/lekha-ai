@@ -237,29 +237,29 @@
    "t": "Her part was twenty photos, one voice note, and her PIN when it mattered."
   },
   "idea.0": {
-   "src": "/story/voice/ef7d9176424f.mp3",
-   "ms": 6592,
-   "t": "That's the idea. Lekha is a GST clerk that lives in the chat app an owner already uses."
+   "src": "/story/voice/0bb4559b39e0.mp3",
+   "ms": 6035,
+   "t": "That's the idea. Lekha is a compliance and tax clerk that lives in the chat app an owner already uses."
   },
   "idea.1": {
-   "src": "/story/voice/0e0e9ea34da5.mp3",
-   "ms": 5583,
-   "t": "She sends whatever she has: a photo, a PDF, a voice note. There are no forms."
+   "src": "/story/voice/c95c30dcda16.mp3",
+   "ms": 7151,
+   "t": "She sends whatever she has: a photo, a PDF, a voice note, or a forwarded tax mail. There are no forms."
   },
   "idea.2": {
-   "src": "/story/voice/efe3edb8f925.mp3",
-   "ms": 10261,
-   "t": "Lekha reads it, checks it against the law, warns her in rupees while there's time, and does the paperwork. A person says yes before anything goes out."
+   "src": "/story/voice/99ce43e64129.mp3",
+   "ms": 14772,
+   "t": "Lekha reads it, checks it against the law, tracks her deadlines across GST, FSSAI, PF, TDS and licences, and drafts the paperwork. A person says yes before anything goes out."
   },
   "idea.3": {
-   "src": "/story/voice/8b3d0489af3a.mp3",
-   "ms": 10249,
-   "t": "What's new is the order. Most software waits for the owner to type, then reports at month-end. Lekha reads first, warns early, and asks when it isn't sure."
+   "src": "/story/voice/eab5a0605b4e.mp3",
+   "ms": 9989,
+   "t": "What's new is the order. Most software waits for the owner to type, then reports at month-end. Lekha reads first, warns early, and leaves manual control in the owner's hands."
   },
   "inside.0": {
-   "src": "/story/voice/08a2c8151bff.mp3",
-   "ms": 5784,
-   "t": "Behind the chat, every bill passes through nine Lyzr agents, each with one job."
+   "src": "/story/voice/99f7d752b3a1.mp3",
+   "ms": 6932,
+   "t": "Behind the chat, every bill and tax mail passes through ten Lyzr agents, each with one job."
   },
   "inside.1": {
    "src": "/story/voice/ed289f3c3d90.mp3",
@@ -267,14 +267,14 @@
    "t": "A reader pulls out the fields, and a verifier reads them again. Where they disagree, Lekha asks."
   },
   "inside.2": {
-   "src": "/story/voice/81c25edb3096.mp3",
-   "ms": 9489,
-   "t": "Credit Guard checks suppliers, Truck Shield checks trips, the return agent builds the month, and GST Rules answers only from dated, sourced rules."
+   "src": "/story/voice/3fce0c053f06.mp3",
+   "ms": 9822,
+   "t": "Credit Guard checks suppliers, Truck Shield checks trips, Inbox reads tax mail, and Compliance Rules answers only from dated, sourced rules."
   },
   "inside.3": {
-   "src": "/story/voice/6214295ada62.mp3",
-   "ms": 6836,
-   "t": "None of them does the tax maths. That's plain code with tests, so the same bill always gives the same number."
+   "src": "/story/voice/4859b4389ee4.mp3",
+   "ms": 8660,
+   "t": "None of them does the tax maths or due dates. That's plain code with tests, so the same bill always gives the same number."
   },
   "stack.0": {
    "src": "/story/voice/36366fa34d19.mp3",
@@ -297,9 +297,9 @@
    "t": "The app is Next.js and TypeScript on Postgres, with a queue that retries whatever fails."
   },
   "stack.4": {
-   "src": "/story/voice/19d1404f2f82.mp3",
-   "ms": 9014,
-   "t": "There's no public dataset of Indian small-business bills, so we built our own test sets, and a library of thirty-two dated, sourced GST rules."
+   "src": "/story/voice/fe6a6284ca5d.mp3",
+   "ms": 10929,
+   "t": "There's no public dataset of Indian small-business bills, so we built our own test sets, and a library of forty-eight dated, sourced compliance and GST rules."
   },
   "build.0": {
    "src": "/story/voice/7efb721a08ed.mp3",
@@ -347,14 +347,14 @@
    "t": "A relative who runs a trading business never types. He sends voice notes, half in Hindi, half in English."
   },
   "business.0": {
-   "src": "/story/voice/1eca2b2cb925.mp3",
-   "ms": 7836,
-   "t": "Owners use Lekha free. Accountants pay, ninety-nine to a hundred and forty-nine rupees per client a month, because they get the hours back."
+   "src": "/story/voice/352231487388.mp3",
+   "ms": 10514,
+   "t": "Owners start free with compliance tracking, reminders and draft returns. Accountants pay, ninety-nine to a hundred and forty-nine rupees per client a month, because they get the hours back."
   },
   "business.1": {
-   "src": "/story/voice/656143fd69ca.mp3",
-   "ms": 7130,
-   "t": "Owners who want more can pay for Plus. We aim to serve one business for about sixty rupees a month."
+   "src": "/story/voice/fdc94346501a.mp3",
+   "ms": 9598,
+   "t": "Owners who want voice and unlimited scale pay three hundred and ninety-nine rupees a month on Plus. We aim to serve one business for about sixty rupees a month."
   },
   "business.2": {
    "src": "/story/voice/a8ad3a00fca8.mp3",

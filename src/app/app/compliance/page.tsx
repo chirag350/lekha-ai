@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowRight, CheckCircle2, ExternalLink, Inbox, Mail } from "lucide-react";
+import { ArrowRight, CalendarCheck, CheckCircle2, ExternalLink, Inbox, Mail } from "lucide-react";
 import { db, t as T } from "@/db";
 import type { Lang } from "@/db/schema";
 import { requireOwner } from "@/lib/guard";
 import { addDays, daysBetween, todayIST } from "@/gst/period";
-import { LIB, MAIL, plan, type Item } from "@/compliance/library";
+import { CUSTOM, LIB, MAIL, plan, type Item } from "@/compliance/library";
 import { syncTasks, type TaskRow } from "@/compliance/tasks";
 import { renewKind } from "@/compliance/text";
 import { forwardAddress, inboxCounts } from "@/compliance/inbox";
@@ -14,7 +14,7 @@ import { ensureInboxCode } from "@/compliance/setup";
 import { Panel, PageTitle } from "@/components/app/ui";
 import { Chip } from "@/components/brand";
 import { CmpTabs, DateLeaf, longDate, monthYear } from "@/components/app/compliance-ui";
-import { AskAbout, CopyText, LicenceForm, ProfileEditor, ProfileForm, RemoveButton, TaskButtons } from "@/components/app/ComplianceClient";
+import { AskAbout, ComplianceHeader, CopyText, LicenceForm, ProfileEditor, ProfileForm, RemoveButton, TaskButtons, TaskDateEditor } from "@/components/app/ComplianceClient";
 
 export const maxDuration = 60;
 
@@ -51,15 +51,30 @@ export default async function CompliancePage() {
     db.query.licences.findMany({ where: eq(T.licences.businessId, business.id), orderBy: (x, { asc }) => [asc(x.validUntil)] }),
     db.query.inboundEmails.findMany({ where: and(eq(T.inboundEmails.businessId, business.id), eq(T.inboundEmails.status, "done")), orderBy: (x) => [desc(x.receivedAt)], limit: 3 }),
   ]);
+  const urgentEnd = addDays(today, 7);
   const soonEnd = addDays(today, 45);
-  const soon = tasks.filter((x) => x.dueDate <= soonEnd);
+  const urgentSoon = tasks.filter((x) => x.dueDate <= urgentEnd);
+  const upcomingSoon = tasks.filter((x) => x.dueDate > urgentEnd && x.dueDate <= soonEnd);
+  const soon = [...urgentSoon, ...upcomingSoon];
   const later = tasks.filter((x) => x.dueDate > soonEnd);
   const overdue = soon.filter((x) => x.dueDate < today).length;
-  const week = soon.filter((x) => x.dueDate >= today && x.dueDate <= addDays(today, 7)).length;
+  const week = soon.filter((x) => x.dueDate >= today && x.dueDate <= urgentEnd).length;
   const noDate = plan({ p: profile, state: business.stateCode, freq: business.filingFrequency }, today, today).filter((e) => !e.item.dues);
 
+  const lawTag = (code: string): { label: string; cls: string } => {
+    if (code === CUSTOM) return { label: "Custom", cls: "bg-mark-soft text-ink ring-1 ring-[#e6c46a]" };
+    if (code === MAIL) return { label: "Inbox", cls: "bg-blue-soft text-blue" };
+    const area = LIB.get(code)?.area;
+    if (area === "gst" || code.startsWith("GST_")) return { label: "GST", cls: "bg-blue-soft text-blue" };
+    if (area === "tds" || area === "income_tax") return { label: "TDS / IT", cls: "bg-[#EDE9FE] text-[#5B21B6]" };
+    if (area === "payroll") return { label: "PF / Labour", cls: "bg-safe-soft text-safe" };
+    if (area === "food" || code.includes("FSSAI")) return { label: "FSSAI", cls: "bg-amber-soft text-amber" };
+    if (area === "trade") return { label: "Import / IEC", cls: "bg-[#E0F2FE] text-[#0369A1]" };
+    return { label: "Licence / ROC", cls: "bg-ground-2 text-ink-2" };
+  };
+
   const title = (x: TaskRow) => {
-    if (x.code === MAIL) return x.title ?? "—";
+    if (x.code === MAIL || x.code === CUSTOM) return x.title ?? "—";
     const kind = renewKind(x.code);
     return kind ? t("renew", { licence: t(`lic_${kind}`) }) : tl(`${x.code}.t`);
   };
@@ -89,14 +104,18 @@ export default async function CompliancePage() {
     const s = state(x);
     const p = periodLabel(x);
     const why = whyOf(x);
+    const cat = lawTag(x.code);
     const link = item?.link?.replace("{key}", x.periodKey);
     return (
-      <li key={x.id}>
+      <li key={x.id} className={x.code === CUSTOM ? "border-l-4 border-l-mark" : ""}>
         <details className="group">
           <summary className="flex min-h-[4.5rem] cursor-pointer list-none items-center gap-3.5 px-5 py-3 transition-colors duration-150 hover:bg-ground [&::-webkit-details-marker]:hidden">
             <DateLeaf iso={x.dueDate} lang={lang} tone={s.tone} />
             <span className="min-w-0 flex-1">
-              <span className="block font-medium leading-snug">{title(x)}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-medium leading-snug">{title(x)}</span>
+                <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[0.72rem] font-semibold ${cat.cls}`}>{cat.label}</span>
+              </span>
               <span className="mt-0.5 block text-[0.88rem] text-ink-3 sm:truncate">{[p, why].filter(Boolean).join(" · ") || longDate(x.dueDate, lang)}</span>
               {/* Phones: the status sits under the text so the title keeps the full width. */}
               <span className="mt-1.5 block sm:hidden">{s.chip}</span>
@@ -107,10 +126,14 @@ export default async function CompliancePage() {
             {item && <p className="max-w-2xl text-ink-2">{tl(`${x.code}.w`)}</p>}
             {item && <p className="max-w-2xl"><span className="font-medium text-risk">{t("if_missed")}</span> <span className="text-ink-2">{tl(`${x.code}.p`)}</span></p>}
             {x.code === MAIL && <p className="text-ink-2">{t("from_mail")}</p>}
+            {x.code === CUSTOM && <p className="text-ink-2">{t("from_custom")}</p>}
             <p className="text-[0.88rem] text-ink-3">{t("due_full", { date: longDate(x.dueDate, lang) })}</p>
             {item && <a href={item.source.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1.5 text-[0.85rem] text-blue hover:underline"><ExternalLink className="mt-0.5 size-3.5 shrink-0" />{item.source.name}</a>}
-            <div className="flex flex-wrap gap-2 pt-1">
-              <TaskButtons id={x.id} status={x.status} canSkip={x.code !== MAIL} />
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <TaskButtons id={x.id} status={x.status} canSkip={x.code !== MAIL && x.code !== CUSTOM} />
+              {(x.code === CUSTOM || x.code === MAIL) && x.status === "open" && (
+                <TaskDateEditor id={x.id} dueDate={x.dueDate} canDelete={x.code === CUSTOM} />
+              )}
               {link && <Link href={link} className="press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-4 text-[0.9rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">{t("open_in_lekha")}<ArrowRight className="size-3.5" /></Link>}
               {x.emailId && <Link href={`/app/compliance/inbox/${x.emailId}`} className="press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-4 text-[0.9rem] font-medium ring-1 ring-line-strong hover:ring-ink-3"><Mail className="size-3.5" />{t("see_mail")}</Link>}
               {item && <AskAbout text={t("ask_about", { what: tl(`${x.code}.t`) })} label={t("ask_lekha")} />}
@@ -129,9 +152,9 @@ export default async function CompliancePage() {
 
   return (
     <>
-      <PageTitle title={t("title")} sub={t("sub")} right={tabs} />
+      <PageTitle title={t("title")} sub={t("sub")} right={tabs} badge={t("tab_dates")} icon={<CalendarCheck className="size-3.5 text-amber" />} />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-tour="cmp-status">
+      <ComplianceHeader paused={business.remindersPaused}>
         <h2 className="flex items-center gap-2.5 text-[1.5rem] font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
           {overdue + week ? t("status_count", { count: overdue + week }) : <><CheckCircle2 className="size-7 text-safe" strokeWidth={2} />{t("status_clear")}</>}
         </h2>
@@ -140,12 +163,22 @@ export default async function CompliancePage() {
           {week > 0 && <Chip tone="amber" size="md">{t("week_n", { count: week })}</Chip>}
           <Chip tone="ink" size="md">{t("tracked_n", { count: tasks.length })}</Chip>
         </div>
-      </div>
+      </ComplianceHeader>
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div className="min-w-0 space-y-5 lg:col-span-3">
+          {urgentSoon.length > 0 && (
+            <section className="min-w-0 overflow-hidden rounded-[20px] bg-[#FFFDF7] ring-1 ring-[#F0C869]">
+              <div className="flex min-h-13 items-center justify-between gap-3 border-b border-[#F3DFA6] bg-mark-soft/45 px-5 py-3">
+                <h2 className="text-[1.02rem] font-semibold text-ink">{t("status_count", { count: urgentSoon.length })}</h2>
+                {overdue > 0 ? <Chip tone="risk">{t("overdue_n", { count: overdue })}</Chip> : <Chip tone="amber">{t("week_n", { count: week })}</Chip>}
+              </div>
+              <ul className="divide-y divide-[#F3E9C9]">{urgentSoon.map(row)}</ul>
+            </section>
+          )}
+
           <Panel title={t("next_45")}>
-            {soon.length ? <ul className="divide-y divide-line">{soon.map(row)}</ul>
+            {upcomingSoon.length ? <ul className="divide-y divide-line">{upcomingSoon.map(row)}</ul>
               : <p className="flex items-center gap-2 px-5 py-8 text-ink-2"><CheckCircle2 className="size-5 text-safe" strokeWidth={1.75} />{t("nothing_soon")}</p>}
           </Panel>
 

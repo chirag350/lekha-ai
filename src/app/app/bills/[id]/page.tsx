@@ -28,11 +28,12 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
   const lang = (await getLocale()) as Lang;
   const b = await db.query.bills.findFirst({ where: and(eq(T.bills.id, id), eq(T.bills.businessId, business.id)) });
   if (!b) notFound();
-  const [check, dec, reminder, eway] = await Promise.all([
+  const [check, dec, reminder, eway, ret] = await Promise.all([
     db.query.creditChecks.findFirst({ where: eq(T.creditChecks.billId, id) }),
     db.query.billDecisions.findFirst({ where: eq(T.billDecisions.billId, id) }),
     db.query.supplierReminders.findFirst({ where: eq(T.supplierReminders.billId, id), orderBy: desc(T.supplierReminders.createdAt) }),
     db.query.ewayBills.findFirst({ where: eq(T.ewayBills.billId, id) }),
+    b.period ? db.query.gstReturns.findFirst({ where: and(eq(T.gstReturns.businessId, business.id), eq(T.gstReturns.period, b.period)) }) : Promise.resolve(null),
   ]);
   const tax = b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
   const R = (p: number) => formatINR(p, lang);
@@ -97,6 +98,13 @@ export default async function BillPage({ params }: { params: Promise<{ id: strin
           )}
           <BillActions
             id={b.id} status={b.status} kind={b.kind} needsKind={b.missing.includes("kind")} docType={b.docType}
+            lockedByReturn={ret?.status === "filed"}
+            editable={{
+              kind: b.kind, partyName: b.partyName ?? "", partyGstin: b.partyGstin ?? "",
+              invoiceNo: b.invoiceNo ?? "", invoiceDate: b.invoiceDate ?? "",
+              taxable: String(b.taxablePaise / 100), cgst: String(b.cgstPaise / 100),
+              sgst: String(b.sgstPaise / 100), igst: String(b.igstPaise / 100), total: String(b.totalPaise / 100),
+            }}
             filing={check?.status ?? null} rec={dec?.recommendation ?? null} decision={dec?.decision ?? null}
             ims={ims} imsDate={b.period ? dmy(gstr2bDate(b.period, business.filingFrequency)) : null} reversal={isCN && b.reversalKind ? R(b.reversalPaise) : null}
             reminder={reminder?.text ?? null}

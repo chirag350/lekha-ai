@@ -25,7 +25,7 @@ import { answerQuestion } from "./flows/ask";
 import { handleG2bFile } from "./flows/g2b";
 import { saleFromText } from "./flows/sale";
 import * as acc from "./flows/account";
-import { showCompliance, showInbox } from "./flows/compliance";
+import { showCompliance, showInbox, markComplianceDone } from "./flows/compliance";
 
 /** Entry point for every message from every channel. */
 export async function handleInbound(inb: Inbound) {
@@ -266,6 +266,7 @@ async function button(ctx: Ctx, action: string, args: string[], flush: () => Pro
     case "rcm": if (ctx.business) await rcmAnswer(ctx, args[1], args[0] === "y"); return;
     case "filing": if (ctx.business && ctx.user.role === "owner") await setFilingFrequency(ctx, args[0] === "QRMP" ? "QRMP" : "MONTHLY"); return;
     case "bill_ok": case "bill_fix": case "bill_not": case "kind": case "fix": case "tax": await billButton(ctx, action, args); return;
+    case "cmp_done": await markComplianceDone(ctx, args[0]); return;
     case "consent": case "role": case "gstin": return showMenu(ctx); // stale onboarding buttons
   }
   ctx.sayKey("unknown");

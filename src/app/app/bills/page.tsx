@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Search } from "lucide-react";
+import { Receipt, Search } from "lucide-react";
 import { requireOwner } from "@/lib/guard";
 import { billsFor } from "@/lib/queries";
 import { searchBills } from "@/lib/billsearch";
@@ -12,7 +12,11 @@ export default async function Bills({ searchParams }: { searchParams: Promise<{ 
   const { business } = await requireOwner();
   const t = await getTranslations("app");
   const { f = "all", q = "" } = await searchParams;
-  let rows = await billsFor(business.id);
+  const allRows = await billsFor(business.id);
+  const pCount = allRows.filter((r) => r.b.kind === "purchase").length;
+  const sCount = allRows.filter((r) => r.b.kind === "sale").length;
+  const issueCount = allRows.filter((r) => r.b.issues.length || r.b.status !== "confirmed").length;
+  let rows = allRows;
   if (f === "purchase" || f === "sale") rows = rows.filter((r) => r.b.kind === f);
   if (f === "problems") rows = rows.filter((r) => r.b.issues.length || r.b.status !== "confirmed");
   const needle = q.trim();
@@ -27,7 +31,21 @@ export default async function Bills({ searchParams }: { searchParams: Promise<{ 
   const filters = ["all", "purchase", "sale", "problems"] as const;
   return (
     <>
-      <PageTitle title={t("bills")} sub={t("bills_help")} />
+      <PageTitle title={t("bills")} sub={t("bills_help")} badge={t("bills")} icon={<Receipt className="size-3.5 text-ink" />} />
+      <dl className="mb-5 grid grid-cols-3 gap-3">
+        <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-line">
+          <dt className="text-[0.8rem] text-ink-3">{t("filter_purchase")}</dt>
+          <dd className="amount mt-0.5 text-[1.45rem] text-ink">{pCount}</dd>
+        </div>
+        <div className="rounded-2xl bg-blue-soft/45 px-4 py-3 ring-1 ring-blue/20">
+          <dt className="text-[0.8rem] text-blue">{t("filter_sale")}</dt>
+          <dd className="amount mt-0.5 text-[1.45rem] text-blue">{sCount}</dd>
+        </div>
+        <div className={`rounded-2xl px-4 py-3 ring-1 ${issueCount ? "bg-amber-soft/65 ring-[#e6c46a]" : "bg-card ring-line"}`}>
+          <dt className="text-[0.8rem] text-amber">{t("filter_problems")}</dt>
+          <dd className="amount mt-0.5 text-[1.45rem] text-amber">{issueCount}</dd>
+        </div>
+      </dl>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <nav className="flex gap-1 overflow-x-auto rounded-full bg-card p-1 ring-1 ring-line" aria-label={t("bills")}>
           {filters.map((k) => (

@@ -314,7 +314,7 @@ export async function answerField(ctx: Ctx, text: string) {
   await askNext(ctx, billId);
 }
 
-async function confirmBill(ctx: Ctx, b: Bill) {
+export async function confirmBill(ctx: Ctx, b: Bill) {
   if (b.status === "confirmed") { ctx.sayKey("saved"); return; }
   if (b.missing.length) return askNext(ctx, b.id);
   const partyId = await upsertParty(b);

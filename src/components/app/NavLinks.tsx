@@ -29,12 +29,22 @@ export function NavLinks({ kind, variant }: { kind: "owner" | "ca"; variant: "si
   if (variant === "side")
     return (
       <nav className="space-y-1" data-tour="nav">
-        {items.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} title={label}
-            className={`flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[1rem] transition-colors duration-150 group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:px-0 ${active(href) ? "bg-band font-medium text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink"}`}>
-            <Icon className={`size-5 shrink-0 ${active(href) ? "text-mark" : "text-ink-3"}`} strokeWidth={1.75} /><span className="truncate group-data-[collapsed=true]/sb:hidden">{label}</span>
-          </Link>
-        ))}
+        {items.map(({ href, label, Icon }) => {
+          const isAct = active(href);
+          const ca = kind === "ca";
+          const rowCls = ca
+            ? isAct ? "bg-[#1D4ED8] font-medium text-white shadow-sm" : "text-slate-300 hover:bg-white/10 hover:text-white"
+            : isAct ? "bg-band font-medium text-band-ink" : "text-ink-2 hover:bg-ground hover:text-ink";
+          const iconCls = ca
+            ? isAct ? "text-white" : "text-slate-400"
+            : isAct ? "text-mark" : "text-ink-3";
+          return (
+            <Link key={href} href={href} aria-current={isAct ? "page" : undefined} title={label}
+              className={`flex h-12 items-center gap-3 rounded-2xl px-3.5 text-[1rem] transition-colors duration-150 group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:px-0 ${rowCls}`}>
+              <Icon className={`size-5 shrink-0 ${iconCls}`} strokeWidth={1.75} /><span className="truncate group-data-[collapsed=true]/sb:hidden">{label}</span>
+            </Link>
+          );
+        })}
       </nav>
     );
 

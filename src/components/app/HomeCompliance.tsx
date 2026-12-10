@@ -4,7 +4,7 @@ import { ArrowRight, CalendarCheck } from "lucide-react";
 import type { Lang } from "@/db/schema";
 import type { Business } from "@/engine/ctx";
 import { daysBetween, todayIST } from "@/gst/period";
-import { MAIL } from "@/compliance/library";
+import { CUSTOM, MAIL } from "@/compliance/library";
 import { renewKind } from "@/compliance/text";
 import { syncTasks, upcoming } from "@/compliance/tasks";
 import { inboxCounts } from "@/compliance/inbox";
@@ -30,7 +30,7 @@ export async function HomeCompliance({ business }: { business: Business }) {
   await syncTasks(business, today);
   const [rows, mail] = await Promise.all([upcoming(business.id, 30, today), inboxCounts(business.id)]);
   const late = rows.filter((r) => r.dueDate < today).length;
-  const title = (code: string, own: string | null) => (code === MAIL ? own ?? "—" : renewKind(code) ? t("renew", { licence: t(`lic_${renewKind(code)}`) }) : tl(`${code}.t`));
+  const title = (code: string, own: string | null) => (code === MAIL || code === CUSTOM ? own ?? "—" : renewKind(code) ? t("renew", { licence: t(`lic_${renewKind(code)}`) }) : tl(`${code}.t`));
   return (
     <section data-tour="compliance" className="overflow-hidden rounded-[20px] bg-card ring-1 ring-line">
       <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line px-5 py-3">

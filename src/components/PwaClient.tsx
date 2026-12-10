@@ -37,7 +37,7 @@ export function PwaClient() {
   if (!evt) return null;
   const close = () => { try { localStorage.setItem(DISMISS, "1"); } catch {} setEvt(null); };
   return (
-    <div role="dialog" aria-label="Install Lekha" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-band p-3 pl-4 text-band-ink shadow-lg">
+    <div role="dialog" aria-label="Install Lekha" className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-band p-3 pl-4 text-band-ink shadow-lg md:inset-x-auto md:right-5 md:bottom-5 md:mx-0">
       <span className="flex-1 text-[0.95rem] leading-snug">Install Lekha on your phone for one-tap access.</span>
       <button type="button" onClick={async () => { await evt.prompt(); await evt.userChoice.catch(() => {}); setEvt(null); }}
         className="inline-flex items-center gap-1.5 rounded-full bg-mark px-4 py-2 text-[0.9rem] font-semibold text-ink">

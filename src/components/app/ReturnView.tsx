@@ -63,7 +63,14 @@ export async function ReturnView({ business, period: asked, mode, base }: { busi
     { bills: nos(i.billIds), ...Object.fromEntries(Object.entries(i.params ?? {}).map(([k, v]) => [k, typeof v === "number" ? R(v) : v])) });
   return (
     <>
-      <PageTitle title={t("return_title", { month })} sub={t("return_due", { date: dmy(d.dueDate) })} right={picker} />
+      <PageTitle title={t("return_title", { month })} sub={t("return_due", { date: dmy(d.dueDate) })} badge={t("return")} icon={<FileSpreadsheet className="size-3.5 text-ink" />} right={picker} />
+      <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 ring-1 ${r.status === "filed" ? "bg-safe-soft/75 text-safe ring-safe/30" : r.status === "approved" ? "bg-blue-soft/75 text-blue ring-blue/25" : "bg-mark-soft/80 text-ink ring-[#e6c46a]"}`}>
+        <div className="flex items-center gap-2.5">
+          <Chip tone={r.status === "filed" ? "safe" : r.status === "approved" ? "blue" : "amber"}>{t(r.status === "filed" ? "filed" : r.status === "approved" ? "approved" : "draft")}</Chip>
+          <span className="text-[0.92rem] font-medium">{t("return_due", { date: dmy(d.dueDate) })}</span>
+        </div>
+        <span className="amount text-[1.15rem]">{t("cash")}: {R(g.cashTotal)}</span>
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5 [&>*]:min-w-0">
         <div className="min-w-0 space-y-6 lg:col-span-3">
           <Panel>

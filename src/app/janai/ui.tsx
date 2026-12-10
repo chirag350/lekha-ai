@@ -35,8 +35,8 @@ export function PinModal({ title, onClose, onPin, demoPin }: { title: string; on
           <button type="button" onClick={onClose} aria-label={t("cancel")} className="grid size-9 place-items-center rounded-full text-ink-3"><X className="size-5" /></button>
         </div>
         <p className="mt-1 flex items-center gap-2 text-[0.95rem] text-ink-2"><Lock className="size-4 shrink-0" />{t("pin_owner_only")}</p>
-        <input ref={ref} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" autoComplete="off"
-          aria-label={t("pin")} className="tnum mt-4 h-16 w-full rounded-2xl bg-ground text-center text-[2rem] tracking-[0.5em] ring-1 ring-line outline-none focus:ring-2 focus:ring-ink" />
+        <input ref={ref} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" type="password" autoComplete="off" placeholder="••••"
+          aria-label={t("pin")} className="tnum mt-4 h-16 w-full rounded-2xl bg-ground text-center text-[2rem] tracking-[0.5em] placeholder:tracking-[0.35em] placeholder:text-ink-3/50 ring-1 ring-line outline-none focus:ring-2 focus:ring-ink" />
         {demoPin && <DemoPin pin={demoPin} onFill={setPin} className="mt-3 w-full justify-center" />}
         <button disabled={pending || !(pin.length === 4 || pin.length === 6)} className={`${big} mt-4 bg-band text-band-ink`}>
           {pending ? <Loader2 className="size-5 animate-spin" /> : <CheckCircle2 className="size-5" />}{t("pin_confirm")}

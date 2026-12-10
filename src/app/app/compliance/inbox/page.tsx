@@ -33,9 +33,26 @@ export default async function InboxPage() {
   const connected = inboxReady();
   const needSenders = !plusOn() && !senders.length;
 
+  const urgentCount = mails.filter((m) => m.summary?.urgency === "act_now" || m.status === "failed").length;
+
   return (
     <>
-      <PageTitle title={t("inbox_title")} sub={t("inbox_sub")} right={<CmpTabs active="inbox" labels={{ dates: t("tab_dates"), inbox: t("tab_inbox") }} inboxBadge={counts.urgent} />} />
+      <PageTitle title={t("inbox_title")} sub={t("inbox_sub")} badge={t("tab_inbox")} icon={<Inbox className="size-3.5 text-blue" />} right={<CmpTabs active="inbox" labels={{ dates: t("tab_dates"), inbox: t("tab_inbox") }} inboxBadge={counts.urgent} />} />
+
+      <dl className="mb-6 grid grid-cols-3 gap-3">
+        <div className={`rounded-2xl p-4 ring-1 ${urgentCount ? "bg-risk-soft/60 ring-risk/30" : "bg-card ring-line"}`}>
+          <dt className="text-[0.82rem] font-medium text-ink-2">{t("urg_act_now")}</dt>
+          <dd className={`amount mt-1 text-[1.6rem] ${urgentCount ? "text-risk" : "text-ink"}`}>{urgentCount}</dd>
+        </div>
+        <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+          <dt className="text-[0.82rem] font-medium text-ink-2">{t("mails")}</dt>
+          <dd className="amount mt-1 text-[1.6rem] text-safe">{mails.length}</dd>
+        </div>
+        <div className="rounded-2xl bg-card p-4 ring-1 ring-line">
+          <dt className="text-[0.82rem] font-medium text-ink-2">{t("st_skipped")}</dt>
+          <dd className="amount mt-1 text-[1.6rem] text-ink-3">{counts.skipped}</dd>
+        </div>
+      </dl>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div className="min-w-0 space-y-5 lg:col-span-3">

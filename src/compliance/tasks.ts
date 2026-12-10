@@ -1,10 +1,10 @@
-import { and, eq, inArray, isNotNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lt, lte, notInArray, or, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { env } from "@/lib/env";
 import { addDays, todayIST } from "@/gst/period";
 import { notify } from "@/engine/deliver";
 import { dmy, tr } from "@/engine/i18n";
-import { LIB, MAIL, plan, RENEW, DONE_BY_RETURN } from "./library";
+import { CUSTOM, LIB, MAIL, plan, RENEW, DONE_BY_RETURN } from "./library";
 import { taskTitle } from "./text";
 import { reminderStage } from "./reminders";
 
@@ -43,9 +43,9 @@ export async function syncTasks(biz: Business, today = todayIST()) {
           set: { dueDate: sql`excluded.due_date` }, setWhere: sql`${t.complianceTasks.status} = 'open'` });
     }
   }
-  // Open library / renewal tasks that no longer apply (profile changed, licence removed) go away.
+  // Open library / renewal tasks that no longer apply (profile changed, licence removed) go away; MAIL and CUSTOM stay.
   const keep = new Set(want.map((w) => `${w.code}|${w.periodKey}`));
-  const open = await db.query.complianceTasks.findMany({ where: and(eq(t.complianceTasks.businessId, biz.id), eq(t.complianceTasks.status, "open"), ne(t.complianceTasks.code, MAIL)) });
+  const open = await db.query.complianceTasks.findMany({ where: and(eq(t.complianceTasks.businessId, biz.id), eq(t.complianceTasks.status, "open"), notInArray(t.complianceTasks.code, [MAIL, CUSTOM])) });
   const stale = open.filter((o) => !keep.has(`${o.code}|${o.periodKey}`) && o.dueDate >= from).map((o) => o.id);
   if (stale.length) await db.delete(t.complianceTasks).where(inArray(t.complianceTasks.id, stale));
 
@@ -79,7 +79,7 @@ export async function complianceTick(now = new Date()) {
       const prev = task.alertStage as keyof typeof ORDER | null;
       return !prev || ORDER[st] > ORDER[prev] ? [{ task, st }] : [];
     });
-    if (!send.length || !biz.ownerId) continue;
+    if (!send.length || !biz.ownerId || biz.remindersPaused) continue;
     // Demo businesses never message anyone.
     if (!biz.isDemo) {
       const owner = await db.query.users.findFirst({ where: eq(t.users.id, biz.ownerId) });

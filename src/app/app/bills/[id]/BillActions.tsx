@@ -2,17 +2,22 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Copy, Send, Truck, Wallet, ShieldAlert } from "lucide-react";
+import { Check, Copy, Pencil, Send, Truck, Wallet, ShieldAlert } from "lucide-react";
 import { Chip, SimBadge } from "@/components/brand";
 import { Panel, btn } from "@/components/app/ui";
 import {
-  confirmBill, notABill, setKind, decide, markFiled, createEway, setEwayDistance, imsAccept, payBill, overrideBlockedAction,
+  confirmBill, editBillManually, notABill, setKind, decide, markFiled, createEway, setEwayDistance, imsAccept, payBill, overrideBlockedAction,
   extendEwayAction, ewayDelivered,
 } from "@/app/app/actions";
 
 type Ims = "PENDING_ACTION" | "ACCEPTED" | "REJECTED" | "PENDING" | "DEEMED_ACCEPTED";
+type EditableBill = {
+  kind: "purchase" | "sale" | null; partyName: string; partyGstin: string;
+  invoiceNo: string; invoiceDate: string; taxable: string; cgst: string; sgst: string; igst: string; total: string;
+};
 type Props = {
   id: string; status: string; kind: "purchase" | "sale" | null; needsKind: boolean; docType: string | null;
+  lockedByReturn?: boolean; editable: EditableBill;
   filing: "filed" | "not_filed" | "not_checked" | null; rec: "accept" | "reject" | "wait" | null; decision: "accept" | "reject" | "wait" | null;
   ims: Ims | null; imsDate: string | null; reversal: string | null;
   reminder: string | null;
@@ -36,25 +41,101 @@ export function BillActions(p: Props) {
   const [paid, setPaid] = useState("");
   const [reason, setReason] = useState("");
   const [kmLeft, setKmLeft] = useState("");
+  const [editing, setEditing] = useState(false);
   const run = (fn: () => Promise<unknown>) => start(async () => { await fn(); toast.success("✓"); });
   const ask = () => window.dispatchEvent(new Event("lekha:ask"));
   const isCN = p.docType === "CREDIT_NOTE";
 
+  const manualEditor = p.status !== "not_a_bill" && (
+    <Panel title={t("manual_edit_title")}>
+      <div className="p-5">
+        {p.lockedByReturn ? (
+          <p className="text-[0.9rem] text-ink-2">{t("manual_edit_locked")}</p>
+        ) : !editing ? (
+          <button type="button" className={`${btn.ghost} w-full`} onClick={() => setEditing(true)}>
+            <Pencil className="size-4" />{t("manual_edit_open")}
+          </button>
+        ) : (
+          <form className="space-y-3 text-[0.92rem]" action={(fd) => start(async () => {
+            const r = await editBillManually(p.id, fd);
+            if ("error" in r) toast.error(t(`manual_edit_err_${r.error}`));
+            else { toast.success(t("manual_edit_saved")); setEditing(false); }
+          })}>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("kind")}</span>
+                <select name="kind" defaultValue={p.editable.kind ?? "purchase"} className="h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line">
+                  <option value="purchase">{t("kind_purchase")}</option>
+                  <option value="sale">{t("kind_sale")}</option>
+                </select>
+              </label>
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("date")}</span>
+                <input name="invoiceDate" type="date" defaultValue={p.editable.invoiceDate} className="h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+            </div>
+            <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("party")}</span>
+              <input name="partyName" defaultValue={p.editable.partyName} className="h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">GSTIN</span>
+                <input name="partyGstin" defaultValue={p.editable.partyGstin} maxLength={15} className="mono h-10 w-full rounded-xl bg-ground px-3 uppercase ring-1 ring-line" />
+              </label>
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("bill_no")}</span>
+                <input name="invoiceNo" defaultValue={p.editable.invoiceNo} className="mono h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("taxable")}</span>
+                <input name="taxable" defaultValue={p.editable.taxable} inputMode="decimal" className="tnum h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">{t("total")}</span>
+                <input name="total" defaultValue={p.editable.total} inputMode="decimal" className="tnum h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">CGST</span>
+                <input name="cgst" defaultValue={p.editable.cgst} inputMode="decimal" className="tnum h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">SGST</span>
+                <input name="sgst" defaultValue={p.editable.sgst} inputMode="decimal" className="tnum h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+              <label className="block"><span className="mb-1 block text-[0.82rem] text-ink-3">IGST</span>
+                <input name="igst" defaultValue={p.editable.igst} inputMode="decimal" className="tnum h-10 w-full rounded-xl bg-ground px-3 ring-1 ring-line" />
+              </label>
+            </div>
+            {p.status !== "confirmed" && (
+              <label className="flex items-center gap-2 text-[0.9rem]">
+                <input type="checkbox" name="confirmNow" defaultChecked className="size-4 accent-[var(--safe)]" />
+                {t("manual_edit_confirm")}
+              </label>
+            )}
+            <div className="flex gap-2">
+              <button className={`${btn.ink} flex-1`} disabled={pending}>{t("save")}</button>
+              <button type="button" className={btn.ghost} onClick={() => setEditing(false)}>{t("cancel")}</button>
+            </div>
+          </form>
+        )}
+      </div>
+    </Panel>
+  );
+
   if (p.status !== "confirmed") {
     return (
-      <Panel title={t(`st_${p.status}`)}>
-        <div className="space-y-3 p-5">
-          {p.needsKind && (
-            <div className="grid grid-cols-2 gap-2">
-              <button className={btn.ghost} disabled={pending} onClick={() => run(() => setKind(p.id, "p"))}>{t("kind_purchase")}</button>
-              <button className={btn.ghost} disabled={pending} onClick={() => run(() => setKind(p.id, "s"))}>{t("kind_sale")}</button>
-            </div>
-          )}
-          {p.status === "needs_confirm" && <button className={`${btn.leaf} w-full`} disabled={pending} onClick={() => run(() => confirmBill(p.id))}><Check className="size-4" />{t("confirm")}</button>}
-          {p.status === "needs_info" && <button className={`${btn.ink} w-full`} onClick={ask}>{t("ask")}</button>}
-          <button className={`${btn.ghost} w-full`} disabled={pending} onClick={() => run(() => notABill(p.id))}>{t("not_bill")}</button>
-        </div>
-      </Panel>
+      <>
+        <Panel title={t(`st_${p.status}`)}>
+          <div className="space-y-3 p-5">
+            {p.needsKind && (
+              <div className="grid grid-cols-2 gap-2">
+                <button className={btn.ghost} disabled={pending} onClick={() => run(() => setKind(p.id, "p"))}>{t("kind_purchase")}</button>
+                <button className={btn.ghost} disabled={pending} onClick={() => run(() => setKind(p.id, "s"))}>{t("kind_sale")}</button>
+              </div>
+            )}
+            {p.status === "needs_confirm" && <button className={`${btn.leaf} w-full`} disabled={pending} onClick={() => run(() => confirmBill(p.id))}><Check className="size-4" />{t("confirm")}</button>}
+            {p.status === "needs_info" && <button className={`${btn.ink} w-full`} onClick={ask}>{t("ask")}</button>}
+            <button className={`${btn.ghost} w-full`} disabled={pending} onClick={() => run(() => notABill(p.id))}>{t("not_bill")}</button>
+          </div>
+        </Panel>
+        {manualEditor}
+      </>
     );
   }
 
@@ -204,6 +285,7 @@ export function BillActions(p: Props) {
           </div>
         </Panel>
       )}
+      {manualEditor}
     </>
   );
 }

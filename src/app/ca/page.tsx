@@ -35,7 +35,7 @@ export default async function Clients() {
   const atRisk = rows.reduce((n, x) => n + x.risk, 0);
   return (
     <>
-      <PageTitle title={t("title")} sub={`${monthName(period, lang)} · ${t("clients_help")}`} />
+      <PageTitle title={t("title")} sub={`${monthName(period, lang)} · ${t("clients_help")}`} badge={ta("ca_console")} />
       <dl className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3" data-tour="summary">
         <Stat label={t("sum_clients")} value={String(rows.length)} />
         <Stat label={t("sum_waiting")} value={String(waiting)} tone={waiting ? "ink" : "safe"} />

@@ -14,7 +14,7 @@ import { syncTasks } from "@/compliance/tasks";
 import { ensureInboxCode } from "@/compliance/setup";
 import { normEmail, validEmail } from "@/compliance/mail";
 import { addMailByHand, inboxReady, pollInbox, processMail } from "@/compliance/inbox";
-import { MAIL } from "@/compliance/library";
+import { CUSTOM, MAIL } from "@/compliance/library";
 
 const refresh = () => revalidatePath("/app", "layout");
 
@@ -38,6 +38,48 @@ export async function setTaskStatus(id: string, status: "done" | "not_needed" | 
     ? { status, doneAt: null, doneBy: null, doneVia: null }
     : { status, doneAt: new Date(), doneBy: user.id, doneVia: "person" }).where(eq(t.complianceTasks.id, id));
   await audit(business.id, user.id, `compliance.task_${status}`, { taskId: id, code: task.code, periodKey: task.periodKey }, { verification: "session" });
+  refresh();
+}
+
+export async function addCustomTask(form: FormData) {
+  const { user, business } = await requireOwner();
+  const title = String(form.get("title") ?? "").trim().slice(0, 120);
+  const dueDate = String(form.get("dueDate") ?? "").trim();
+  if (title.length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) {
+    return { error: "bad" as const };
+  }
+  const [task] = await db.insert(t.complianceTasks).values({
+    businessId: business.id, code: CUSTOM, periodKey: `CUSTOM:${nanoid(8)}`, dueDate, title,
+  }).returning();
+  await audit(business.id, user.id, "compliance.task_added", { taskId: task.id, dueDate }, { verification: "session" });
+  refresh();
+  return { ok: true as const };
+}
+
+export async function rescheduleTask(id: string, dueDate: string) {
+  const { user, business } = await requireOwner();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate))) return { error: "bad" as const };
+  const task = await db.query.complianceTasks.findFirst({ where: and(eq(t.complianceTasks.id, id), eq(t.complianceTasks.businessId, business.id)) });
+  if (!task || (task.code !== CUSTOM && task.code !== MAIL)) return { error: "bad" as const };
+  await db.update(t.complianceTasks).set({ dueDate, alertStage: null }).where(eq(t.complianceTasks.id, id));
+  await audit(business.id, user.id, "compliance.task_rescheduled", { taskId: id, dueDate }, { verification: "session" });
+  refresh();
+  return { ok: true as const };
+}
+
+export async function deleteCustomTask(id: string) {
+  const { user, business } = await requireOwner();
+  const task = await db.query.complianceTasks.findFirst({ where: and(eq(t.complianceTasks.id, id), eq(t.complianceTasks.businessId, business.id)) });
+  if (!task || task.code !== CUSTOM) return;
+  await db.delete(t.complianceTasks).where(eq(t.complianceTasks.id, id));
+  await audit(business.id, user.id, "compliance.task_deleted", { taskId: id }, { verification: "session" });
+  refresh();
+}
+
+export async function toggleReminders(paused: boolean) {
+  const { user, business } = await requireOwner();
+  await db.update(t.businesses).set({ remindersPaused: paused }).where(eq(t.businesses.id, business.id));
+  await audit(business.id, user.id, paused ? "compliance.reminders_paused" : "compliance.reminders_resumed", {}, { verification: "session" });
   refresh();
 }
 

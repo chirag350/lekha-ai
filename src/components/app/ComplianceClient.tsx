@@ -3,10 +3,11 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Check, Copy, FilePlus2, Loader2, MessageCircleQuestion, RefreshCw, RotateCcw, Trash2, Undo2, X } from "lucide-react";
+import { Bell, BellOff, CalendarPlus, Check, Copy, FilePlus2, Loader2, MessageCircleQuestion, RefreshCw, RotateCcw, Trash2, Undo2, X } from "lucide-react";
 import { ENTITIES, FOODS, GST_SCHEMES, LICENCE_KINDS, STAFF, TURNOVERS, type Profile } from "@/compliance/profile";
 import {
-  saveProfile, setTaskStatus, addLicence, removeLicence, addSenderEmail, removeSenderEmail, checkMail, addMail, retryMail, deleteMail, mailToBills,
+  saveProfile, setTaskStatus, addCustomTask, rescheduleTask, deleteCustomTask, toggleReminders,
+  addLicence, removeLicence, addSenderEmail, removeSenderEmail, checkMail, addMail, retryMail, deleteMail, mailToBills,
 } from "@/app/app/compliance/actions";
 import { btn } from "./ui";
 
@@ -142,6 +143,90 @@ export function RemoveButton({ id, kind, label }: { id: string; kind: "licence" 
       onClick={() => start(async () => { if (kind === "licence") await removeLicence(id); else await removeSenderEmail(id); })}>
       {pending ? <Loader2 className="size-4 animate-spin" /> : <X className="size-4" />}
     </button>
+  );
+}
+
+export function ReminderToggle({ paused }: { paused: boolean }) {
+  const t = useTranslations("cmp");
+  const [pending, start] = useTransition();
+  return (
+    <button type="button" disabled={pending} onClick={() => start(async () => {
+      await toggleReminders(!paused);
+      toast.success(t(paused ? "reminders_resumed" : "reminders_paused"));
+    })} className={`${paused ? btn.ghost : btn.safe} min-h-10 shrink-0 px-4 text-[0.9rem]`}>
+      {paused ? <BellOff className="size-4" /> : <Bell className="size-4" />}
+      {t(paused ? "reminders_off" : "reminders_on")}
+    </button>
+  );
+}
+
+/** Status bar actions + expandable full-width custom-reminder form below it so controls never stretch. */
+export function ComplianceHeader({ paused, children }: { paused: boolean; children: React.ReactNode }) {
+  const t = useTranslations("cmp");
+  const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3" data-tour="cmp-status">
+        {children}
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <ReminderToggle paused={paused} />
+          {!open && (
+            <button type="button" className={`${btn.ghost} min-h-10 shrink-0 px-4 text-[0.9rem]`} onClick={() => setOpen(true)}>
+              <CalendarPlus className="size-4" />{t("custom_add")}
+            </button>
+          )}
+        </div>
+      </div>
+      {open && (
+        <form
+          className="mt-4 grid gap-3 rounded-[20px] bg-card p-4 ring-1 ring-line sm:grid-cols-[1fr_12.5rem_auto] sm:items-end sm:p-5"
+          action={(fd) => start(async () => {
+            const r = await addCustomTask(fd);
+            if ("error" in r) toast.error(t("custom_bad"));
+            else { toast.success(t("saved")); setOpen(false); }
+          })}
+        >
+          <label className="block min-w-0">
+            <span className="mb-1 block text-[0.85rem] text-ink-3">{t("custom_title")}</span>
+            <input name="title" required minLength={2} maxLength={120} placeholder={t("custom_ph")} className="h-11 w-full rounded-xl bg-ground px-3.5 ring-1 ring-line-strong focus:ring-2 focus:ring-ink focus:outline-none" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[0.85rem] text-ink-3">{t("last_date")}</span>
+            <input name="dueDate" type="date" required className="h-11 w-full rounded-xl bg-ground px-3 ring-1 ring-line-strong focus:ring-2 focus:ring-ink focus:outline-none" />
+          </label>
+          <div className="flex items-center gap-2">
+            <button type="submit" className={`${btn.ink} min-h-11 px-5 text-[0.9rem]`} disabled={pending}>{t("save")}</button>
+            <button type="button" className={`${btn.ghost} min-h-11 px-4 text-[0.9rem]`} onClick={() => setOpen(false)}>{t("cancel")}</button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function TaskDateEditor({ id, dueDate, canDelete }: { id: string; dueDate: string; canDelete: boolean }) {
+  const t = useTranslations("cmp");
+  const [pending, start] = useTransition();
+  const [date, setDate] = useState(dueDate);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t("last_date")}
+        className="h-10 rounded-xl bg-card px-3 text-[0.9rem] ring-1 ring-line-strong" />
+      {date !== dueDate && (
+        <button type="button" disabled={pending} className={`${btn.ink} min-h-10 px-3 text-[0.88rem]`}
+          onClick={() => start(async () => {
+            const r = await rescheduleTask(id, date);
+            if ("error" in r) toast.error(t("custom_bad")); else toast.success(t("saved"));
+          })}>{t("reschedule")}</button>
+      )}
+      {canDelete && (
+        <button type="button" disabled={pending} className={`${btn.ghost} min-h-10 px-3 text-[0.88rem] hover:text-risk`}
+          onClick={() => start(async () => { await deleteCustomTask(id); toast.success(t("deleted")); })}>
+          <Trash2 className="size-4" />{t("remove")}
+        </button>
+      )}
+    </div>
   );
 }
 

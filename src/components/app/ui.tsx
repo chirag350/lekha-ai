@@ -2,11 +2,16 @@ import Link from "next/link";
 import { Chip, type ChipTone } from "@/components/brand";
 import type { FilingStatus } from "@/db/schema";
 
-/** Page heading with one plain line that says what this page is for. */
-export function PageTitle({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
+/** Page heading with distinct role/section eyebrow and one plain line saying what this screen is for. */
+export function PageTitle({ title, sub, right, badge, icon }: { title: string; sub?: string; right?: React.ReactNode; badge?: string; icon?: React.ReactNode }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4 sm:mb-9">
       <div className="min-w-0">
+        {(badge || icon) && (
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-[0.76rem] font-semibold uppercase tracking-wider text-ink-2 ring-1 ring-line">
+            {icon}{badge}
+          </div>
+        )}
         <h1 className="text-[1.85rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[2.25rem]">{title}</h1>
         {sub && <p className="mt-2 max-w-2xl text-[1.02rem] leading-relaxed text-ink-2">{sub}</p>}
       </div>
@@ -34,7 +39,7 @@ export function Stat({ label, value, note, tone = "ink", href }: { label: string
   const dot = tone === "safe" ? "bg-safe" : tone === "risk" ? "bg-risk" : tone === "muted" ? "bg-ink-3" : "bg-ink";
   const body = (
     <>
-      <div className="flex items-center gap-2 text-[0.92rem] font-medium text-ink-2"><span className={`size-2 rounded-full ${dot}`} aria-hidden="true" />{label}</div>
+      <div className="flex items-start gap-2 text-[0.92rem] font-medium leading-snug text-ink-2"><span className={`mt-[0.35em] size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" /><span>{label}</span></div>
       <div className={`amount mt-3 text-[clamp(1.6rem,2.6vw,2.1rem)] ${c}`}>{value}</div>
       {note && <div className="mt-2 text-[0.88rem] leading-snug text-ink-3">{note}</div>}
     </>

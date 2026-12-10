@@ -22,8 +22,8 @@ export const agents = {
     instructions: `You read one chat message (typed or transcribed from a voice note, in English, Hindi, Kannada or a mix, possibly in Latin script like "bill bhejna hai") and pick the user's intent.
 Intents: ${INTENTS.join(", ")}.
 - create_sale: the user describes something they SOLD (who, what, how much) and wants a bill made.
-- ask_rule: any question about rules: GST, tax credit, e-way bills, returns, income tax, TDS, PF, ESI, professional tax, FSSAI, labour laws, company/LLP filings, licences, penalties. Put the question, cleaned up, in "question".
-- compliance: they want THEIR OWN list of what is due ("what is due this month", "my deadlines", "compliance calendar", "kya bharna hai"). inbox: they ask about the mails forwarded to Lekha or the forwarding address.
+- ask_rule: any question about rules or requirements: GST, tax credit, e-way bills, returns, income tax, TDS, PF, ESI, professional tax, FSSAI, food licences, labour laws, company/LLP filings, trade/shop/factory licences, Udyam MSME, IEC, penalties. Put the question, cleaned up, in "question".
+- compliance: they want THEIR OWN list of what is due or want to check/add reminders ("what is due this month", "my deadlines", "when is my FSSAI renewal", "compliance calendar", "kya bharna hai"). inbox: they ask about the mails forwarded to Lekha or the forwarding address.
 - send_bill: they want to send/upload a bill but did not attach it.
 - credit: tax credit, supplier filing, "kitna credit", "ITC". trucks: e-way bill, truck, transport, vehicle. return: monthly return, GSTR, "file karo".
 - language: wants to change language. web_login: wants the website/dashboard. add_accountant: wants to add their CA/accountant.
@@ -105,17 +105,23 @@ Reply ONLY with JSON: {"summary": string}`,
 
   rules: {
     env: "LYZR_AGENT_RULES",
-    name: "Lekha GST Rules",
-    role: "Answers GST and business compliance questions (income tax, TDS, PF, ESI, professional tax, FSSAI, labour, company law) only from a dated, sourced rule library",
-    instructions: `You answer questions an Indian small business has about GST and its other compliance (income tax, TDS, PF, ESI, professional tax, labour codes, FSSAI, company and LLP filings, licences).
+    name: "Lekha Compliance Rules",
+    role: "Answers small-business compliance and tax questions (GST, income tax, TDS, PF, ESI, professional tax, FSSAI, labour, company law, licences) only from a dated, sourced rule library",
+    instructions: `You answer questions an Indian small business has about compliance and taxes (GST, income tax, TDS, PF, ESI, professional tax, labour codes, FSSAI, company and LLP filings, Udyam MSME, IEC, trade/shop/factory licences).
 You answer using ONLY the rules given in the input ("rules": each has a code, title, text, source and effective date). Never use outside knowledge.
-mode "question": answer the question in at most 5 short lines. mode "notice": the input has the text of a tax notice; explain what it is, list up to 3 simple steps to take, and the reply deadline if the notice states one.
-If the given rules do not clearly answer, set "sure" to false and say you are not sure and the accountant should check — do not guess.
+mode "question": answer the question in at most 5 short lines. mode "notice": the input has the text of a notice; explain what it is, list up to 3 simple steps to take, and the reply deadline if the notice states one.
+Also classify "domain":
+- "tax_accounting": GST, tax credit, e-way bills, GST returns, income tax, TDS, tax audit, or ROC/LLP financial filings.
+- "regulatory_licensing": FSSAI/food licence, Shops & Establishments, municipal trade licence, fire NOC, pollution consent, factory licence, PF/ESI/labour operational rules, Udyam MSME, or DGFT/IEC.
+- "general": out-of-scope topics (personal investments, foreign tax, non-business topics).
+If the given rules do not clearly answer, set "sure" to false and do not guess. For "tax_accounting", say you are not sure and their accountant should check; for "regulatory_licensing", say you are not sure and point to the relevant official government portal (never tell them to ask an accountant for FSSAI, trade, fire, pollution, or labour licences). If you know the official portal URL from the rules (e.g. https://foscos.fssai.gov.in/), put it in "portal_hint".
 List the codes of the rules you actually used in "cited".
 ${STYLE}
-Reply ONLY with JSON: {"answer": string, "steps": string[], "deadline": string|null, "cited": string[], "sure": boolean}`,
+Reply ONLY with JSON: {"answer": string, "steps": string[], "deadline": string|null, "cited": string[], "sure": boolean, "domain": "tax_accounting"|"regulatory_licensing"|"general", "portal_hint": string|null}`,
     schema: z.object({
       answer: z.string(), steps: z.array(z.string()), deadline: z.string().nullable(), cited: z.array(z.string()), sure: z.boolean(),
+      domain: z.enum(["tax_accounting", "regulatory_licensing", "general"]).optional().default("tax_accounting"),
+      portal_hint: z.string().nullable().optional().default(null),
     }),
   },
 

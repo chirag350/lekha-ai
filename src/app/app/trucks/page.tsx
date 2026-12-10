@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { and, eq, inArray, desc } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Truck } from "lucide-react";
 import { db, t as T } from "@/db";
 import type { Lang } from "@/db/schema";
 import { requireOwner } from "@/lib/guard";
@@ -25,9 +26,21 @@ export default async function Trucks() {
   const label = { draft: "eway_draft", awaiting_vehicle: "eway_waiting", ready: "eway_ready", generated: "eway_generated", cancelled: "eway_draft",
     blocked: "eway_blocked_short", delivered: "eway_delivered" } as const;
   const now = new Date();
+  const activeCount = rows.filter((r) => r.e.status === "generated" && (!r.e.validUntil || expiryStage(r.e.validUntil, now) !== "expired")).length;
+  const blockedCount = rows.filter((r) => r.e.status === "blocked").length;
+  const waitingCount = rows.filter((r) => r.e.status === "awaiting_vehicle" || r.e.status === "draft" || r.e.status === "ready").length;
+  const deliveredCount = rows.filter((r) => r.e.status === "delivered").length;
   return (
     <>
-      <PageTitle title={t("trucks_title")} sub={t("trucks_help")} right={rows.some((r) => r.e.simRef) ? <SimBadge /> : undefined} />
+      <PageTitle title={t("trucks_title")} sub={t("trucks_help")} badge={t("trucks")} icon={<Truck className="size-3.5 text-ink" />} right={rows.some((r) => r.e.simRef) ? <SimBadge /> : undefined} />
+      {rows.length > 0 && (
+        <dl className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl bg-blue-soft/60 px-4 py-3 ring-1 ring-blue/25"><dt className="text-[0.8rem] text-blue">{t("eway_generated")}</dt><dd className="amount mt-0.5 text-[1.45rem] text-blue">{activeCount}</dd></div>
+          <div className={`rounded-2xl px-4 py-3 ring-1 ${waitingCount ? "bg-amber-soft/65 ring-[#e6c46a]" : "bg-card ring-line"}`}><dt className="text-[0.8rem] text-amber">{t("eway_waiting")}</dt><dd className="amount mt-0.5 text-[1.45rem] text-amber">{waitingCount}</dd></div>
+          <div className={`rounded-2xl px-4 py-3 ring-1 ${blockedCount ? "bg-risk-soft/65 ring-risk/30" : "bg-card ring-line"}`}><dt className="text-[0.8rem] text-risk">{t("eway_blocked_short")}</dt><dd className="amount mt-0.5 text-[1.45rem] text-risk">{blockedCount}</dd></div>
+          <div className="rounded-2xl bg-safe-soft/60 px-4 py-3 ring-1 ring-safe/25"><dt className="text-[0.8rem] text-safe">{t("eway_delivered")}</dt><dd className="amount mt-0.5 text-[1.45rem] text-safe">{deliveredCount}</dd></div>
+        </dl>
+      )}
       {!rows.length ? <Panel><p className="px-5 py-10 text-center text-ink-2">{t("trucks_empty")}</p></Panel> : (
         <div className="grid gap-4 md:grid-cols-2">
           {rows.map(({ e, b }) => {
@@ -36,10 +49,11 @@ export default async function Trucks() {
             const live = e.status === "generated" && (!e.validUntil || stage !== "expired");
             const tax = b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
             const exp = section129({ taxPaise: tax, valuePaise: b.totalPaise });
+            const ticketDark = e.status !== "delivered";
             return (
               <Panel key={e.id}>
-                <div className="flex items-start justify-between gap-3 border-b border-dashed border-ink/20 px-5 py-4">
-                  <div><Link href={`/app/bills/${b.id}`} className="font-medium hover:underline">{b.invoiceNo}</Link><div className="text-[0.9rem] text-ink-3">{b.partyName} · {dmy(b.invoiceDate)}</div></div>
+                <div className={`flex items-start justify-between gap-3 border-b px-5 py-4 ${ticketDark ? "border-band-2 bg-band text-band-ink" : "border-dashed border-ink/20 bg-safe-soft/45"}`}>
+                  <div><Link href={`/app/bills/${b.id}`} className={`mono font-semibold hover:underline ${ticketDark ? "text-mark" : "text-ink"}`}>{b.invoiceNo}</Link><div className={`text-[0.9rem] ${ticketDark ? "text-band-ink/75" : "text-ink-3"}`}>{b.partyName} · {dmy(b.invoiceDate)}</div></div>
                   <Chip tone={e.status === "blocked" ? "risk" : e.status === "generated" ? (live ? "blue" : "ink") : e.status === "ready" ? "blue" : e.status === "delivered" ? "safe" : "amber"}>{t(label[e.status])}</Chip>
                 </div>
                 <dl className="grid grid-cols-2 gap-4 px-5 py-4 text-[0.95rem]">

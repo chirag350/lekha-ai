@@ -1,7 +1,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, BadgeCheck, BookOpenCheck, Calculator, Camera, Check, CheckCheck, Compass, FileSpreadsheet, FileWarning, FlaskConical, Globe, KeyRound, ListChecks, Lock, Mic, Plus, ScanSearch, ScanText, ShieldCheck, Smartphone, Truck, UserCheck, Wifi, WifiOff } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpenCheck, Calculator, Camera, Check, CheckCheck, Compass, FileSpreadsheet, FileWarning, FlaskConical, Globe, KeyRound, ListChecks, Lock, Mail, Mic, Plus, ScanSearch, ScanText, ShieldCheck, Smartphone, Truck, UserCheck, Wifi, WifiOff } from "lucide-react";
 import { Chip, LogoMark, SimBadge, TelegramIcon, WhatsAppIcon, Wordmark } from "@/components/brand";
 import { TryChat } from "./TryChat";
 import { RoleCards } from "@/components/RoleCards";
@@ -51,7 +51,7 @@ export async function TryIt() {
 
 export async function Stack() {
   const t = await getTranslations();
-  const agents = ["Router", "Reader", "Verifier", "Intake", "Credit Guard", "Truck Shield", "Return", "GST Rules", "Notice Triage"];
+  const agents = ["Router", "Reader", "Verifier", "Intake", "Credit Guard", "Truck Shield", "Return", "Compliance Rules", "Notice Triage", "Compliance Inbox"];
   const chip = "rounded-full px-2.5 py-1 text-[0.8rem] font-medium";
   // What we built ourselves, each with the small piece of real screen that proves it.
   const facts: { k: string; Icon: typeof ScanSearch; proof: React.ReactNode }[] = [
@@ -149,8 +149,9 @@ export async function Agents() {
     { k: "guard", Icon: ShieldCheck, ev: t("ev_guard") },
     { k: "shield", Icon: Truck, ev: "> ₹50,000 · 180 km" },
     { k: "return", Icon: FileSpreadsheet, ev: t("ev_return") },
-    { k: "rules", Icon: BookOpenCheck, ev: "CGST s.16(4)" },
+    { k: "rules", Icon: BookOpenCheck, ev: "GST · FSSAI · PF" },
     { k: "notice", Icon: FileWarning, ev: t("ev_notice") },
+    { k: "inbox", Icon: Mail, ev: "hi@lekhaai.xyz" },
   ] as const;
   return (
     <section id="agents" className="band py-24 sm:py-32" aria-labelledby="agents-title">
@@ -167,7 +168,7 @@ export async function Agents() {
 
         <p className="mt-12 inline-flex items-center gap-2 text-[0.95rem] font-medium text-band-ink/80"><ArrowRight className="size-4 text-mark" />{t("path")}</p>
         {/* One bill's trail through the agents, the way the audit log records it. The highlight walks it in order. */}
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {trace.map(({ k, Icon, ev }, i) => (
             // Phones: a compact row (icon left). Wider: a card (icon on top, step number at the right).
             <li key={k} style={{ "--i": i } as React.CSSProperties} className="agent-flow grid grid-cols-[3rem_1fr] items-start gap-x-4 rounded-2xl bg-white/[0.05] p-4 ring-1 ring-white/12 sm:flex sm:flex-col sm:p-5">
@@ -276,14 +277,14 @@ export async function Accountants() {
 export async function Pricing() {
   const t = await getTranslations("pricing");
   const plans = [
-    { k: "owner", price: t("owner_price"), per: "", d: t("owner_d"), hi: false },
-    { k: "plus", price: t("plus_price"), per: t("plus_per"), d: t("plus_d"), hi: true },
-    { k: "acc", price: t("acc_price"), per: t("acc_per"), d: t("acc_d"), hi: false },
+    { k: "owner", price: t("owner_price"), per: "", sub: t("owner_sub"), d: t("owner_d"), items: [t("owner_f1"), t("owner_f2"), t("owner_f3")], cta: t("start"), href: "/try", hi: false },
+    { k: "plus", price: t("plus_price"), per: t("plus_per"), sub: t("plus_sub"), d: t("plus_d"), items: [t("plus_f1"), t("plus_f2"), t("plus_f3")], cta: t("plus_cta"), href: "/demo", hi: true },
+    { k: "acc", price: t("acc_price"), per: t("acc_per"), sub: t("acc_sub"), d: t("acc_d"), items: [t("acc_f1"), t("acc_f2"), t("acc_f3")], cta: t("acc_cta"), href: "/demo?as=accountant", hi: false },
   ];
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32" aria-labelledby="pricing-title">
       <h2 id="pricing-title" className="display text-[clamp(2.4rem,5.4vw,4.2rem)]">{t("title")}</h2>
-      <p className="mt-4 max-w-md text-[1rem] leading-snug text-ink-3">{t("note")}</p>
+      <p className="mt-4 max-w-xl text-[1rem] leading-snug text-ink-3">{t("note")}</p>
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {plans.map((p) => (
           <div key={p.k} className={`flex flex-col rounded-[24px] p-7 sm:p-8 ${p.hi ? "band" : "bg-card ring-1 ring-line"}`}>
@@ -292,7 +293,19 @@ export async function Pricing() {
               <span className={`amount whitespace-nowrap text-[clamp(2.3rem,4vw,2.9rem)] ${p.hi ? "text-mark" : ""}`}>{p.price}</span>
               {p.per && <span className={p.hi ? "text-band-ink/70" : "text-ink-3"}>{p.per}</span>}
             </div>
-            <p className={`mt-4 flex-1 text-[1.05rem] ${p.hi ? "text-band-ink/80" : "text-ink-2"}`}>{p.d}</p>
+            <p className={`mt-1.5 text-[0.88rem] font-medium ${p.hi ? "text-mark/90" : "text-ink-3"}`}>{p.sub}</p>
+            <p className={`mt-4 text-[1rem] ${p.hi ? "text-band-ink/85" : "text-ink-2"}`}>{p.d}</p>
+            <ul className={`mt-5 flex-1 space-y-2.5 border-t pt-5 text-[0.95rem] ${p.hi ? "border-white/15 text-band-ink/90" : "border-line text-ink-2"}`}>
+              {p.items.map((it) => (
+                <li key={it} className="flex items-start gap-2.5">
+                  <Check className={`mt-0.5 size-4 shrink-0 ${p.hi ? "text-mark" : "text-safe"}`} strokeWidth={2.5} />
+                  <span>{it}</span>
+                </li>
+              ))}
+            </ul>
+            <a href={p.href} className={`press mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold ${p.hi ? "bg-mark text-ink hover:bg-mark-soft" : "bg-ground text-ink ring-1 ring-line-strong hover:bg-ground-2"}`}>
+              {p.cta}<ArrowRight className="size-4" />
+            </a>
           </div>
         ))}
       </div>

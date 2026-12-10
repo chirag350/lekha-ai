@@ -7,7 +7,11 @@
  { "id": "c-esi", "question": "Is ESI needed for 12 employees earning ₹18,000 a month?", "expect": ["PF-ESI"] },
  { "id": "c-wages", "question": "Under the new labour code, by which date must salaries be paid?", "expect": ["WAGES-CODE"] },
  { "id": "c-pt", "question": "How much professional tax do I deduct from an employee in Karnataka?", "expect": ["PT-KARNATAKA"] },
- { "id": "c-fssai", "question": "When is the FSSAI annual return D1 due and what is the late fee?", "expect": ["FSSAI-LICENCE"] },
+ { "id": "c-fssai", "question": "When is the FSSAI annual return D1 due and what is the late fee?", "expect": ["FSSAI-LICENCE", "FSSAI-RENEWAL-PENALTY"] },
+ { "id": "c-fssai-tiers", "question": "Do I need FSSAI basic registration or State licence for a bakery with ₹25 lakh turnover?", "expect": ["FSSAI-TIERS", "FSSAI-LICENCE"] },
+ { "id": "c-fssai-penalty", "question": "What is the penalty for running a food business without an FSSAI licence?", "expect": ["FSSAI-RENEWAL-PENALTY", "FSSAI-LICENCE"] },
+ { "id": "c-udyam", "question": "Is Udyam MSME registration free and does it help with 45-day buyer payments?", "expect": ["UDYAM-MSME", "MSME-45-DAYS"] },
+ { "id": "c-trade-noc", "question": "Does a small manufacturing unit need a municipal trade licence and pollution CTO?", "expect": ["TRADE-POLLUTION-FIRE"] },
  { "id": "c-roc", "question": "By when should my private limited company file AOC-4 and MGT-7?", "expect": ["ROC-ANNUAL"] },
  { "id": "c-dir3", "question": "Do directors still have to file DIR-3 KYC every year?", "expect": ["DIR3-KYC"] },
  { "id": "c-msme", "question": "How many days do I get to pay a small supplier registered on Udyam?", "expect": ["MSME-45-DAYS"] }

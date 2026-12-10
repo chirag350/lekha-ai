@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Lekha.ai — Your GST clerk on WhatsApp",
-    "description": "Send any bill on WhatsApp or Telegram. Lekha reads it, protects your tax credit, makes e-way bills and gets your GST return ready for your OK. In English, Hindi and Kannada."
+    "title": "Lekha.ai — Your AI compliance & tax clerk",
+    "description": "Track every business deadline, forward tax or licence mail, send any bill, and keep returns ready — across GST, income tax, TDS, PF/ESI, FSSAI and licences. You approve everything."
   },
   "nav": {
     "how": "How it works",
@@ -20,9 +20,9 @@
     "try": "Try it live"
   },
   "hero": {
-    "title1": "Send a bill.",
-    "title2": "Lekha does the GST.",
-    "sub": "Your GST clerk on WhatsApp and Telegram. Send a photo, PDF or voice note. Lekha reads it, checks it and keeps your return ready.",
+    "title1": "Send a bill or mail.",
+    "title2": "Stay compliant on time.",
+    "sub": "Your compliance & tax clerk on WhatsApp, Telegram and the web. Track every deadline (GST, FSSAI, PF/ESI, TDS, licences), protect tax credit, and stay in manual control.",
     "cta": "Start on Telegram",
     "cta2": "Try a sample bill",
     "telegram": "or use Telegram",
@@ -39,7 +39,7 @@
   },
   "phone": {
     "name": "Lekha",
-    "status": "your GST clerk",
+    "status": "your compliance clerk",
     "photo": "Bill photo",
     "reading": "Reading your bill…",
     "card_title": "Is this right?",
@@ -59,8 +59,8 @@
     "input": "Message"
   },
   "pain": {
-    "title": "What GST paperwork costs a small shop today",
-    "sub": "Bills sit in a bag or a chat until month-end. Mistakes are found too late. Then the notice comes.",
+    "title": "What compliance paperwork costs a small business today",
+    "sub": "Bills sit in a bag and deadlines sit in scattered portals until a penalty or notice arrives.",
     "col_what": "What it costs you",
     "col_amount": "Amount",
     "r1": "Your time on paperwork, every month",
@@ -135,12 +135,12 @@
     "draft_chip": "Draft"
   },
   "ask": {
-    "title": "Ask any GST question",
-    "sub": "Answers come from the rule book, with the section. If Lekha is not sure, it asks your accountant.",
+    "title": "Ask any compliance or tax rule",
+    "sub": "Answers come from dated laws across GST, FSSAI, PF/ESI, TDS, income tax and licences — never guessed.",
     "q": "Till when can I take credit for a bill from May 2025?",
     "a": "Till 30 November 2026. After that, the credit on that bill is lost.",
     "source": "CGST Act, Section 16(4) · from 01-10-2022",
-    "notsure": "Not sure? Lekha says “not sure” and asks your accountant."
+    "notsure": "Unsure on tax? Escalates to your accountant. Licensing like FSSAI? Links straight to the official portal."
   },
   "notice": {
     "title": "Got a notice? Know what to do",
@@ -159,8 +159,8 @@
     "heard": "Lekha heard"
   },
   "try": {
-    "title": "Go on. Throw it a bill",
-    "sub": "The real Lekha, live on this page. Snap a bill, send a voice note, ask anything about GST.",
+    "title": "Go on. Throw it a bill or question",
+    "sub": "The real Lekha, live on this page. Snap a bill, send a voice note, or ask about GST, FSSAI, PF or TDS.",
     "sample1": "Sample purchase bill",
     "sample2": "Sample sale bill",
     "private": "Your chat stays in this browser. Type “delete” to erase it",
@@ -174,7 +174,7 @@
     "slow": "Too many messages. Wait a minute, then try again",
     "start": "Start chatting",
     "open_bill": "Open bill",
-    "stack": "Runs on nine Lyzr agents, with Sarvam for voice",
+    "stack": "Runs on ten Lyzr agents, with Sarvam for voice",
     "intro": "Send me a bill and I will read it, check it and tell you what to do. Try one of the sample bills below, or attach your own photo or PDF.",
     "stage_sending": "Sending",
     "stage_working": "Thinking",
@@ -209,8 +209,8 @@
     "s3d": "Nothing goes out without you"
   },
   "agents": {
-    "title": "Nine AI agents. One yes from you.",
-    "sub": "Built on Lyzr. They read, check and draft. Anything that matters waits for your PIN.",
+    "title": "Ten AI agents. One yes from you.",
+    "sub": "Built on Lyzr. They read bills and tax mail, check deadlines and draft replies. Anything that matters waits for your OK.",
     "router": "Router",
     "routerd": "Understands any language",
     "intake": "Intake",
@@ -221,10 +221,12 @@
     "shieldd": "Gets e-way bills ready",
     "return": "Return",
     "returnd": "Explains your return simply",
-    "rules": "GST Rules",
+    "rules": "Compliance Rules",
     "rulesd": "Answers only with a source",
+    "inbox": "Compliance Inbox",
+    "inboxd": "Reads forwarded tax & licence mail",
     "you": "You approve",
-    "youd": "Supplier messages, accept or reject, e-way bills and returns",
+    "youd": "Supplier messages, accept or reject, e-way bills, reminders and returns",
     "ev_router": "photo · Kannada",
     "ev_return": "GSTR-3B · Nov 2026",
     "ev_guard": "GSTR-2B · filed",
@@ -237,7 +239,7 @@
     "notice": "Notice Triage",
     "noticed": "Drafts notice replies",
     "ev_notice": "DRC-01C · 7 days",
-    "path": "One bill, nine checks, in this order"
+    "path": "One bill or mail, ten specialized checks, human OK at the end"
   },
   "where": {
     "title": "Works where you already are",
@@ -272,21 +274,35 @@
     "cta": "Open accountant console"
   },
   "pricing": {
-    "title": "Simple pricing",
-    "note": "Early pilot pricing. We are testing these prices with real users.",
-    "owner": "Owner",
+    "title": "Simple, transparent pricing",
+    "note": "Start free with full compliance tracking and manual control. Upgrade only when your volume grows.",
+    "owner": "Starter (Owner)",
     "owner_price": "Free",
-    "owner_d": "Send bills, check credit, get your return ready.",
+    "owner_sub": "₹0 forever for micro businesses",
+    "owner_d": "Full compliance calendar, reminders, Compliance Inbox, and monthly GST draft return.",
+    "owner_f1": "Personalized calendar across 8 compliance areas + custom tasks",
+    "owner_f2": "hi@lekhaai.xyz inbox mail triage & licence renewal tracking",
+    "owner_f3": "Bill checks, Credit Guard & PIN-approved GST return draft",
     "plus": "Owner Plus",
-    "plus_price": "₹299–499",
-    "plus_per": "a month",
-    "plus_d": "Voice replies, unlimited bills and priority help.",
-    "acc": "Accountant",
-    "acc_price": "₹99–149",
-    "acc_per": "per client, a month",
-    "acc_d": "Client console, bulk review, referral earnings.",
+    "plus_price": "₹399",
+    "plus_per": "/ month",
+    "plus_sub": "or ₹299/month billed annually",
+    "plus_d": "Built for active shops, factories and food businesses that want voice and automation without giving up control.",
+    "plus_f1": "Unlimited bills, e-way bills & forwarded compliance emails",
+    "plus_f2": "Sarvam AI voice notes & replies in English, हिन्दी and ಕನ್ನಡ",
+    "plus_f3": "Notice Triage drafts, JanAI Café assisted mode & priority alerts",
+    "plus_cta": "Try Plus in demo",
+    "acc": "Accountant Partner",
+    "acc_price": "₹99",
+    "acc_per": "/ client / month",
+    "acc_sub": "₹149/client/month Pro with Scrutiny Pack",
+    "acc_d": "Multi-client compliance & return console, bulk approval, and partner referral earnings.",
+    "acc_f1": "Overdue compliance & credit-risk monitor across all clients",
+    "acc_f2": "Tally Excel registers & Scrutiny-ready working file ZIPs",
+    "acc_f3": "Earn ₹200 per client + 20% of Owner Plus for 12 months",
+    "acc_cta": "Open accountant console",
     "start": "Start free",
-    "pilot": "Pilot pricing"
+    "pilot": "Launch pricing"
   },
   "final": {
     "title": "Your next bill is all it takes",
@@ -402,7 +418,7 @@
     "r_rejected": "Credit not taken",
     "r_cash": "Tax to pay in cash",
     "r_used": "Paid from credit",
-    "r_bills": "{count} bills",
+    "r_bills": "{count, plural, one {# bill} other {# bills}}",
     "approve": "Approve and file",
     "pin": "Your 4-digit PIN",
     "pin_hint": "Set it on WhatsApp or Telegram the first time you approve.",
@@ -548,7 +564,7 @@
     "credit_help": "Tax credit is the GST you paid on purchases. You get it back only when your supplier files.",
     "trucks_help": "E-way bills for goods on the road. Sales above ₹50,000 need one.",
     "ask_side_d": "Ask a question or send a bill",
-    "ask_empty": "Hi! I'm Lekha. Ask me anything about GST, or send a bill.",
+    "ask_empty": "Hi! I'm Lekha. Ask me anything about GST, FSSAI, PF/ESI, TDS or deadlines, or send a bill.",
     "ask_try": "Try asking",
     "ask_s1": "How much tax do I pay this month?",
     "ask_s2": "Which suppliers have not filed?",
@@ -560,7 +576,18 @@
     "fill": "Tap to fill",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
-    "compliance": "Compliance"
+    "compliance": "Compliance",
+    "kind": "Bill type",
+    "cancel": "Cancel",
+    "manual_edit_title": "Manual control · Edit fields",
+    "manual_edit_open": "Edit bill fields manually",
+    "manual_edit_locked": "This period's return is already filed, so bill editing is locked.",
+    "manual_edit_confirm": "Mark bill confirmed after saving",
+    "manual_edit_saved": "Bill updated and re-checked.",
+    "manual_edit_err_filed": "Return for this period is already filed.",
+    "manual_edit_err_gstin": "That GSTIN checksum is invalid.",
+    "manual_edit_err_date": "Enter a valid bill date.",
+    "manual_edit_err_none": "Bill not found."
   },
   "ca": {
     "title": "Your clients",
@@ -917,9 +944,9 @@
   },
   "stack": {
     "title": "What's under the hood",
-    "sub": "Partners give Lekha eyes, ears and a voice. We built the GST brain that keeps it honest.",
-    "lyzr_t": "9 AI agents",
-    "lyzr_d": "Router, Reader, Verifier, Intake, Credit Guard, Truck Shield, Return, GST Rules and Notice Triage. Each does one job.",
+    "sub": "Partners give Lekha eyes, ears and a voice. We built the compliance & GST brain that keeps it honest.",
+    "lyzr_t": "10 AI agents",
+    "lyzr_d": "Router, Reader, Verifier, Intake, Credit Guard, Truck Shield, Return, Compliance Rules, Notice Triage and Compliance Inbox. Each does one job.",
     "sarvam_t": "Hears and speaks Indian languages",
     "sarvam_d": "Saaras v4 turns voice notes into text, even mixed languages. Bulbul v4 reads replies aloud.",
     "wa": "WhatsApp + Telegram",
@@ -940,7 +967,7 @@
     "wa_off": "Built, awaiting Meta",
     "partners": "Our partners",
     "ours": "Built by us",
-    "ours_t": "The GST brain",
+    "ours_t": "The compliance & GST brain",
     "ours_d": "Everything that decides money is our own tested code, not a guess from a model.",
     "v_match": "match",
     "v_wait": "waiting for signal",
@@ -1122,6 +1149,17 @@
     "due_in": "{count, plural, one {in # day} other {in # days}}",
     "if_missed": "If missed:",
     "from_mail": "Lekha added this from a mail you forwarded.",
+    "from_custom": "Custom reminder added by you.",
+    "reminders_on": "Reminders: On",
+    "reminders_off": "Reminders: Paused",
+    "reminders_paused": "Automated compliance reminders paused.",
+    "reminders_resumed": "Automated compliance reminders resumed.",
+    "custom_add": "Add custom reminder",
+    "custom_title": "What needs to be done?",
+    "custom_ph": "e.g. Municipal trade licence renewal",
+    "custom_bad": "Enter a title and valid due date.",
+    "reschedule": "Save date",
+    "deleted": "Deleted.",
     "due_full": "Last date: {date}",
     "open_in_lekha": "Do it in Lekha",
     "see_mail": "See the mail",

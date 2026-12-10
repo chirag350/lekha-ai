@@ -409,7 +409,7 @@ function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number)
               <span className="block"><span className="cover-mark">Vijaya Precision Works</span></span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-[var(--room-ink-2)] sm:text-[1.25rem]">
-              A machine shop in Peenya, twenty bills, and the GST paperwork that comes with them. Then how we built the clerk that carries it, and what it will take to grow.
+              A machine shop in Peenya, twenty bills, and all the compliance and GST paperwork that comes with them. Then how we built the clerk that carries it, and what it will take to grow.
             </p>
             <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
               <button type="button" onClick={() => onPlay(0)} className="press inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-mark px-6 text-[1.05rem] font-semibold text-ink">

@@ -191,9 +191,10 @@ export const LIBRARY: Item[] = [
 
 export const LIB = new Map(LIBRARY.map((i) => [i.code, i]));
 
-/** Licence renewal and mail tasks are not in LIBRARY; they use these codes. */
+/** Licence renewal, mail, and owner-created custom tasks are not in LIBRARY; they use these codes. */
 export const RENEW = (kind: string) => `RENEW_${kind.toUpperCase()}`;
 export const MAIL = "MAIL";
+export const CUSTOM = "CUSTOM";
 
 export type PlanEntry = { item: Item; why: Why; dues: Due[] };
 

@@ -1,12 +1,18 @@
 /**
- * The dated GST rule library. The Rules agent may answer ONLY from these entries.
+ * The dated compliance & GST rule library. The Rules agent may answer ONLY from these entries.
  * Each entry states its legal source and the date from which it applies.
  */
 const TIC = "https://taxinformation.cbic.gov.in/";
 const GSTN = "https://www.gst.gov.in/newsandupdates";
 const EWB = "https://docs.ewaybillgst.gov.in/";
 
+export type RuleDomain = "tax_accounting" | "regulatory_licensing";
 export type RuleSeed = { code: string; title: string; body: string; sourceName: string; sourceUrl: string; effectiveFrom: string; effectiveTo?: string };
+
+const REGULATORY_PREFIXES = ["FSSAI-", "SHOPS-", "TRADE-", "UDYAM-", "PF-", "WAGES-", "IEC-"];
+export function ruleDomain(code: string): RuleDomain {
+  return REGULATORY_PREFIXES.some((p) => code.startsWith(p)) ? "regulatory_licensing" : "tax_accounting";
+}
 
 export const RULES: RuleSeed[] = [
   {
@@ -207,6 +213,26 @@ export const RULES: RuleSeed[] = [
     sourceName: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, Reg 2.1 and 2.1.13", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
   },
   {
+    code: "FSSAI-TIERS", title: "Which FSSAI registration or licence do I need (Basic, State, or Central)?",
+    body: "On FoSCoS (foscos.fssai.gov.in): (1) Basic Registration (Form A) is for petty food businesses with annual turnover up to ₹12 lakh (small shops, hawkers, home kitchens, petty retailers). (2) State Licence (Form B) is for turnover above ₹12 lakh up to ₹20 crore within one State (restaurants, bakeries, mid-size food manufacturers, warehouses, transporters within State limits). (3) Central Licence (Form B) is for turnover above ₹20 crore, or importers/exporters, e-commerce food sellers, or businesses operating in more than one State. Licences are issued for 1 to 5 years.",
+    sourceName: "Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations 2011, Reg 2.1.1–2.1.2 & Schedule 1", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
+  },
+  {
+    code: "FSSAI-RENEWAL-PENALTY", title: "FSSAI renewal, display on bills, and penalties",
+    body: "Apply to renew an FSSAI registration or licence on FoSCoS (foscos.fssai.gov.in) at least 30 days before expiry. Filing renewal within the final 30 days before expiry attracts ₹100 per day late fee for licences. If a licence expires, it becomes inactive and you must apply fresh (or follow FSSAI post-expiry late-renewal rules if applicable). Running a food business without an FSSAI registration or licence is punishable under Section 63 of the FSS Act 2006 with imprisonment up to 6 months and a fine up to ₹5 lakh. The 14-digit FSSAI number must also be printed on invoices, receipts, and displayed at the shop.",
+    sourceName: "Food Safety and Standards Act 2006, Section 63; FSS (Licensing and Registration) Regulations 2011, Reg 2.1.7", sourceUrl: "https://foscos.fssai.gov.in/", effectiveFrom: "2011-08-05",
+  },
+  {
+    code: "UDYAM-MSME", title: "Udyam MSME registration: free, online, and payment protection",
+    body: "Any micro, small, or medium manufacturing or service business can register free online at udyamregistration.gov.in using Aadhaar and PAN—no documents need to be uploaded and there is no government fee. Once registered, your Udyam number gives 45-day buyer payment protection under Section 15 of the MSMED Act (with tax deduction disallowance under Section 43B(h) if buyers pay late), easier priority-sector bank loans, and tender exemptions.",
+    sourceName: "MSMED Act 2006; Ministry of MSME Udyam Registration Notification", sourceUrl: "https://udyamregistration.gov.in/", effectiveFrom: "2020-07-01",
+  },
+  {
+    code: "TRADE-POLLUTION-FIRE", title: "Municipal trade licence, pollution consent, and fire NOC",
+    body: "Shops, restaurants, workshops, and godowns generally require a Municipal Trade Licence from the local city corporation or panchayat (renewed annually). Manufacturing, food-processing, chemical, or dust/smoke-generating units also require Consent to Establish (CTE) and Consent to Operate (CTO) from the State Pollution Control Board, and a Fire NOC where building height, seating, or hazardous stock rules apply. Check your local municipal or State Single Window portal for exact fees and renewal dates.",
+    sourceName: "State Municipal Corporation Acts; Water Act 1974 & Air Act 1981 (SPCB Consent); State Fire Services rules", sourceUrl: "https://www.nsws.gov.in/", effectiveFrom: "2021-09-22",
+  },
+  {
     code: "ROC-ANNUAL", title: "Company annual filings (ROC)",
     body: "A private company holds its annual general meeting within six months of the year end (by 30 September), then files ADT-1 within 15 days of the AGM (auditor appointment), AOC-4 within 30 days (financial statements) and MGT-7 or MGT-7A within 60 days (annual return). DPT-3 is due by 30 June. Late filing costs ₹100 a day extra fee with no upper limit for AOC-4 and MGT-7. An LLP files Form 11 by 30 May and Form 8 by 30 October.",
     sourceName: "Companies Act 2013, Sections 92, 96, 137, 139; Companies (Acceptance of Deposits) Rules, Rule 16A; LLP Rules 2009, Rules 24 and 25", sourceUrl: "https://www.mca.gov.in/", effectiveFrom: "2014-04-01",
@@ -228,7 +254,7 @@ export const RULES: RuleSeed[] = [
   },
   {
     code: "SHOPS-ACT", title: "Shops and Establishments registration",
-    body: "A shop, office, godown or other commercial establishment must register under its State's Shops and Establishments Act, usually within 30 days of opening, and renew or update it as the State requires. In Karnataka this is the Karnataka Shops and Commercial Establishments Act 1961. Working hours, weekly holidays and leave for staff follow this Act. Rates, renewal periods and exemptions differ by State, so ask your accountant for your State's rule.",
+    body: "A shop, office, godown or other commercial establishment must register under its State's Shops and Establishments Act, usually within 30 days of opening, and renew or update it as the State requires. In Karnataka this is the Karnataka Shops and Commercial Establishments Act 1961. Working hours, weekly holidays and leave for staff follow this Act. Check your State Labour Department portal (such as e-Karmika in Karnataka) for exact renewal periods and exemptions.",
     sourceName: "Karnataka Shops and Commercial Establishments Act 1961 (and the Act of each State)", sourceUrl: "https://labour.gov.in/", effectiveFrom: "1961-01-01",
   },
 ];

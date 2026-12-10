@@ -11,12 +11,18 @@ import { DropZone, SendBillButton } from "@/components/app/DropZone";
 import { AskButton } from "@/components/app/AskDrawer";
 import { BillList, dmy } from "@/components/app/BillList";
 import { HomeCompliance } from "@/components/app/HomeCompliance";
+import { counts as complianceCounts } from "@/compliance/tasks";
+import { inboxCounts } from "@/compliance/inbox";
 
 export default async function Home() {
   const { business } = await requireOwner();
   const t = await getTranslations("app");
   const lang = (await getLocale()) as Lang;
-  const d = await homeData(business.id);
+  const [d, cmp, inbox] = await Promise.all([
+    homeData(business.id),
+    business.complianceProfile ? complianceCounts(business.id) : Promise.resolve({ overdue: 0, week: 0, month: 0 }),
+    inboxCounts(business.id),
+  ]);
   const data = d.ret?.data as { gstr3b?: { cashTotal: number }; dueDate?: string } | undefined;
   const month = monthName(d.retPeriod, lang);
   const R = (p: number) => formatINR(p, lang);
@@ -26,7 +32,7 @@ export default async function Home() {
     ...d.toConfirm.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Receipt, name: r.b.partyName ?? "—", no: r.b.invoiceNo ?? "", tag: t(`st_${r.b.status}`), dot: "bg-amber-bright" })),
     ...d.toDecide.map((r) => ({ href: `/app/bills/${r.b.id}`, Icon: Scale, name: r.b.partyName ?? "—", no: r.b.invoiceNo ?? "", tag: `${t("rec")}: ${t(`rec_${r.dec!.recommendation}`)}`, dot: r.dec!.recommendation === "reject" ? "bg-risk" : "bg-amber-bright" })),
   ];
-  const count = bills.length + (returnWaiting ? 1 : 0) + d.eways.length;
+  const count = bills.length + (returnWaiting ? 1 : 0) + d.eways.length + cmp.overdue + cmp.week + inbox.urgent;
 
   return (
     <>
@@ -50,6 +56,26 @@ export default async function Home() {
         <Stat label={t("unchecked")} value={R(d.credit.unchecked)} note={t("unchecked_d")} tone="muted" href="/app/credit" />
         <Stat label={t("cash")} value={R(data?.gstr3b?.cashTotal ?? 0)} note={t("cash_d")} href={`/app/return/${d.retPeriod}`} />
       </dl>
+
+      {/* Quick module radar so owners can see every area at a glance without hunting in menus */}
+      <nav aria-label={t("home")} className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <Link href="/app/compliance" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${cmp.overdue ? "bg-risk-soft/60 text-risk ring-risk/30" : cmp.week ? "bg-amber-soft/70 text-amber ring-[#e6c46a]" : "bg-card text-ink ring-line"}`}>
+          <span className="truncate">{t("compliance")}</span>
+          <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{cmp.overdue + cmp.week}</span>
+        </Link>
+        <Link href="/app/compliance/inbox" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${inbox.urgent ? "bg-amber-soft/70 text-amber ring-[#e6c46a]" : "bg-card text-ink ring-line"}`}>
+          <span className="truncate">Inbox</span>
+          <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{inbox.urgent}</span>
+        </Link>
+        <Link href="/app/bills?f=problems" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${bills.length ? "bg-blue-soft/70 text-blue ring-blue/25" : "bg-card text-ink ring-line"}`}>
+          <span className="truncate">{t("bills")}</span>
+          <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{bills.length}</span>
+        </Link>
+        <Link href="/app/trucks" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${d.eways.length ? "bg-amber-soft/70 text-amber ring-[#e6c46a]" : "bg-card text-ink ring-line"}`}>
+          <span className="truncate">{t("trucks")}</span>
+          <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{d.eways.length}</span>
+        </Link>
+      </nav>
 
       <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div className="min-w-0 space-y-5 lg:col-span-3">
