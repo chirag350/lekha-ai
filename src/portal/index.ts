@@ -3,15 +3,18 @@
  * Lekha cannot reach the real GST portal or NIC e-way bill system in a hackathon, so the only implementation is
  * the SIMULATED mock below. A licensed GSP/ASP connector can replace it by implementing GstPortal.
  *
- * Supplier filing status is NOT part of this interface on purpose: it comes only from a real GSTR-2B upload,
- * a person's mark, or labelled demo data (ADR 0001). The mock never invents it.
+ * The mock fetch only serves supplier records already labelled as demo evidence (ADR 0001).
  */
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { extensionCheck, validUntil, type ExtensionResult } from "@/gst/eway";
 
 import { SIM_BADGE } from "./badge";
 export { SIM_BADGE };
+
+type Gstr2bFetch =
+  | { simulated: true; billIds: string[] }
+  | { simulated: false; statement: unknown };
 
 export interface GstPortal {
   readonly simulated: boolean;
@@ -19,6 +22,7 @@ export interface GstPortal {
   extendEwayBill(i: { generatedAt: Date; validUntil: Date; now: Date; remainingKm: number; odc: boolean }): Promise<ExtensionResult>;
   fileGstr1(i: { businessId: string; period: string }): Promise<{ ref: string; at: Date }>;
   fileGstr3b(i: { businessId: string; period: string }): Promise<{ ref: string; at: Date }>;
+  fetchGstr2b(i: { businessId: string; period: string }): Promise<Gstr2bFetch>;
   recomputeGstr2b(i: { businessId: string; period: string }): Promise<{ ref: string; at: Date }>;
   replyNotice(i: { businessId: string; noticeType: string }): Promise<{ ref: string; at: Date }>;
 }
@@ -53,6 +57,20 @@ export const mockPortal: GstPortal = {
   async extendEwayBill(i) { await maybeFail(); return extensionCheck(i); },
   async fileGstr1() { await maybeFail(); return { ref: ref("GSTR1"), at: new Date() }; },
   async fileGstr3b() { await maybeFail(); return { ref: ref("ARN"), at: new Date() }; },
+  async fetchGstr2b({ businessId, period }) {
+    const samples = await db.select({ billId: t.bills.id })
+      .from(t.bills)
+      .innerJoin(t.businesses, eq(t.businesses.id, t.bills.businessId))
+      .innerJoin(t.creditChecks, eq(t.creditChecks.billId, t.bills.id))
+      .where(and(
+        eq(t.businesses.id, businessId), eq(t.businesses.isDemo, true),
+        eq(t.bills.period, period), eq(t.bills.kind, "purchase"), eq(t.bills.status, "confirmed"),
+        eq(t.bills.source, "demo"), isNotNull(t.bills.partyGstin), isNotNull(t.bills.invoiceNo),
+        eq(t.creditChecks.businessId, businessId), eq(t.creditChecks.source, "demo"),
+        inArray(t.creditChecks.status, ["filed", "not_filed"]),
+      ));
+    return { simulated: true, billIds: samples.map(({ billId }) => billId) };
+  },
   async recomputeGstr2b() { await maybeFail(); return { ref: ref("2B"), at: new Date() }; },
   async replyNotice() { await maybeFail(); return { ref: ref("REPLY"), at: new Date() }; },
 };

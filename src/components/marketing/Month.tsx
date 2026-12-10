@@ -2,14 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { FileText, Play } from "lucide-react";
 import { storyMinutes } from "@/story/runtime";
 
-/** Six real compliance traps across GST, FSSAI, PF/ESI, mail & e-way bills. Each row opens its chapter in story mode. */
+/** The dated demo chapters, followed by an interview with a canteen operator. */
 const ROWS = [
   { k: "r1", d: 6, ch: "hosur" },
-  { k: "r2", d: null, ch: "talked" },
   { k: "r3", d: 15, ch: "faded" },
   { k: "r4", d: 23, ch: "notice" },
   { k: "r5", d: 26, ch: "trucks" },
   { k: "r6", d: 30, ch: "cafe" },
+  { k: "r2", d: null, ch: "talked" },
 ] as const;
 
 export async function Month() {
@@ -31,9 +31,13 @@ export async function Month() {
         <ol className="lg:col-span-7">
           {ROWS.map(({ k, d, ch }) => (
             <li key={k} className="border-t border-white/12 last:border-b">
-              <a href={`/story#${ch}`} aria-label={`${t(k)}. ${t("part")}`}
+              <a href={`/story#${ch}`} aria-label={`${d === null ? `${t("interview")}. ` : ""}${t(k)}. ${t("part")}`}
                 className="group grid grid-cols-[3.25rem_1fr] items-baseline gap-x-4 gap-y-1 py-3.5 transition-colors duration-150 hover:bg-white/[0.04] sm:grid-cols-[3.5rem_1fr_auto] sm:px-3">
-                <span className="amount row-span-2 text-[2.2rem] leading-none text-band-ink">{d !== null && <>{d}<span className="mt-1 block text-[0.75rem] font-medium tracking-normal text-band-ink/50">{t("nov")}</span></>}</span>
+                {d === null ? (
+                  <span className="row-span-2 break-words text-[0.75rem] font-medium text-band-ink/70">{t("interview")}</span>
+                ) : (
+                  <span className="amount row-span-2 text-[2.2rem] leading-none text-band-ink">{d}<span className="mt-1 block text-[0.75rem] font-medium tracking-normal text-band-ink/50">{t("nov")}</span></span>
+                )}
                 <span className="text-[1.1rem] font-medium leading-snug">{t(k)}</span>
                 <span className="amount col-start-2 whitespace-nowrap text-[1.35rem] text-mark sm:col-start-3 sm:row-start-1 sm:text-right">{t(`${k}v`)}</span>
                 <span className="col-start-2 text-[0.98rem] leading-snug text-band-ink/65">{t(`${k}d`)}</span>

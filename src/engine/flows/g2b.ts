@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import { db, t } from "@/db";
 import { toPaise } from "@/gst/money";
 import { normalizeGstin } from "@/gst/gstin";
@@ -6,21 +7,31 @@ import { audit, type Ctx } from "../ctx";
 import { money, monthName } from "../i18n";
 import { creditOf, recommend } from "./credit";
 
-type Inv = { inum: string; dt?: string; val?: number; txval?: number; igst?: number; cgst?: number; sgst?: number; cess?: number };
-type G2B = { data?: { rtnprd?: string; docdata?: { b2b?: { ctin: string; trdnm?: string; inv?: Inv[] }[] } } };
+const amount = z.union([z.number(), z.string()]).nullish();
+const invoice = z.object({
+  inum: z.union([z.string().min(1), z.number()]), dt: z.string().nullish(),
+  txval: amount, igst: amount, cgst: amount, sgst: amount, cess: amount,
+});
+const statement = z.object({
+  data: z.object({
+    rtnprd: z.string().regex(/^(0[1-9]|1[0-2])\d{4}$/),
+    docdata: z.object({
+      b2b: z.array(z.object({ ctin: z.string().min(1), trdnm: z.string().nullish(), inv: z.array(invoice).nullish() })),
+    }),
+  }),
+});
 
 const normInv = (s: string) => s.toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/^0+/, "");
 const isoFromDmy = (s?: string) => (s && /^\d{2}-\d{2}-\d{4}$/.test(s) ? `${s.slice(6)}-${s.slice(3, 5)}-${s.slice(0, 2)}` : null);
 
 /** Parses a real GSTR-2B JSON (as downloaded from the GST portal) and updates every purchase bill's filing status. */
 export async function importGstr2b(businessId: string, actorId: string, json: unknown) {
-  const j = json as G2B;
-  const rtn = j.data?.rtnprd;
-  const b2b = j.data?.docdata?.b2b;
-  if (!rtn || !/^\d{6}$/.test(rtn) || !Array.isArray(b2b)) return null;
+  const parsed = statement.safeParse(json);
+  if (!parsed.success) return null;
+  const { rtnprd: rtn, docdata: { b2b } } = parsed.data.data;
   const period = `${rtn.slice(2)}-${rtn.slice(0, 2)}`;
   const entries = b2b.flatMap((s) => (s.inv ?? []).map((i) => ({
-    supplierGstin: normalizeGstin(s.ctin) ?? s.ctin, supplierName: s.trdnm ?? null, invoiceNo: String(i.inum), invoiceDate: isoFromDmy(i.dt),
+    supplierGstin: normalizeGstin(s.ctin) ?? s.ctin, supplierName: s.trdnm ?? null, invoiceNo: String(i.inum), invoiceDate: isoFromDmy(i.dt ?? undefined),
     taxablePaise: toPaise(i.txval), taxPaise: toPaise(i.igst) + toPaise(i.cgst) + toPaise(i.sgst) + toPaise(i.cess),
   })));
   const [up] = await db.insert(t.gstr2bUploads).values({ businessId, period, entries: entries.length, matched: 0 }).returning();

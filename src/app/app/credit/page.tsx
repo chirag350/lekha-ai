@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronRight, ShieldCheck } from "lucide-react";
 import { requireOwner } from "@/lib/guard";
+import { portal } from "@/portal";
 import { billsFor } from "@/lib/queries";
 import { creditTotals } from "@/engine/flows/credit";
 import { defaultPeriodFor } from "@/engine/flows/returns";
@@ -23,6 +24,12 @@ export default async function Credit() {
   const lang = (await getLocale()) as Lang;
   const period = defaultPeriodFor(business);
   const [tot, rows, vendors] = await Promise.all([creditTotals(business.id, period), billsFor(business.id), vendorScores(business.id)]);
+  // Seeded statements can be older than the current working return.
+  const demoPeriod = business.isDemo
+    ? rows.filter(({ b }) => b.source === "demo" && b.kind === "purchase" && b.status === "confirmed" && b.period)
+      .map(({ b }) => b.period!).sort().at(-1)
+    : undefined;
+  const statementPeriod = demoPeriod ?? period;
   const purchases = rows.filter((r) => r.b.kind === "purchase" && r.b.status === "confirmed" && r.check);
   const order = { not_filed: 0, not_checked: 1, filed: 2 } as const;
   purchases.sort((a, b) => order[a.check!.status] - order[b.check!.status] || b.check!.creditPaise - a.check!.creditPaise);
@@ -81,19 +88,22 @@ export default async function Credit() {
   return (
     <>
       <PageTitle title={t("credit_title", { month: monthName(period, lang) })} sub={t("credit_help")} badge={t("credit")} icon={<ShieldCheck className="size-3.5 text-safe" />} />
-      <div className="rounded-[20px] bg-card p-5 ring-1 ring-line">
-        <dl className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
-          <Stat label={t("safe")} value={R(tot.safe)} note={t("safe_d")} tone="safe" />
-          <Stat label={t("risk")} value={R(tot.risk)} note={t("risk_d")} tone="risk" />
-          <Stat label={t("unchecked")} value={R(tot.unchecked)} note={t("unchecked_d")} tone="muted" />
-        </dl>
-        <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-ground-2" aria-hidden="true">
-          {safePct > 0 && <div className="bg-safe" style={{ width: `${safePct}%` }} />}
-          {riskPct > 0 && <div className="bg-risk" style={{ width: `${riskPct}%` }} />}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+        <Panel title={t("g2b_title")} className="lg:sticky lg:top-6 lg:col-start-3 lg:row-start-2">
+          <Upload2b period={statementPeriod} month={monthName(statementPeriod, lang)} isDemo={business.isDemo && portal.simulated} canFetch={business.isDemo || !portal.simulated} />
+        </Panel>
+        <div className="rounded-[20px] bg-card p-5 ring-1 ring-line lg:col-span-3 lg:row-start-1">
+          <dl className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
+            <Stat label={t("safe")} value={R(tot.safe)} note={t("safe_d")} tone="safe" />
+            <Stat label={t("risk")} value={R(tot.risk)} note={t("risk_d")} tone="risk" />
+            <Stat label={t("unchecked")} value={R(tot.unchecked)} note={t("unchecked_d")} tone="muted" />
+          </dl>
+          <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-ground-2" aria-hidden="true">
+            {safePct > 0 && <div className="bg-safe" style={{ width: `${safePct}%` }} />}
+            {riskPct > 0 && <div className="bg-risk" style={{ width: `${riskPct}%` }} />}
+          </div>
         </div>
-      </div>
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-3 [&>*]:min-w-0">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2 lg:col-start-1 lg:row-start-2">
         <ImsInboxCard items={imsItems} />
         {atRiskPurchases.length > 0 && (
           <section className="min-w-0 overflow-hidden rounded-[20px] bg-[#FFF8F6] ring-1 ring-risk/35">
@@ -153,13 +163,6 @@ export default async function Credit() {
           ) : <p className="px-5 py-6 text-ink-2">{t("suppliers_none")}</p>}
         </Panel>
         </div>
-        <Panel title={t("upload_2b")} className="lg:sticky lg:top-6">
-          <div className="space-y-4 p-5">
-            <p className="text-[0.95rem] text-ink-2">{t("upload_2b_d")}</p>
-            <Upload2b />
-            {business.isDemo && <Chip tone="amber">{t("demo_tag")}</Chip>}
-          </div>
-        </Panel>
       </div>
     </>
   );

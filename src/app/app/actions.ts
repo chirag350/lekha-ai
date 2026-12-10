@@ -1,7 +1,7 @@
 "use server";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
 import { requireOwner } from "@/lib/guard";
 import { Ctx } from "@/engine/ctx";
@@ -11,6 +11,7 @@ import { checkGstin } from "@/gst/gstin";
 import { creditButton, imsAct, markPaid, overrideBlocked } from "@/engine/flows/credit";
 import { ewayButton, setDistance, extendEway } from "@/engine/flows/eway";
 import { importGstr2b } from "@/engine/flows/g2b";
+import { portal } from "@/portal";
 import { buildReturn, fileReturn, rcmAnswer, fileGstr1Only, setFilingFrequency } from "@/engine/flows/returns";
 import { audit } from "@/engine/ctx";
 import { toPaise } from "@/gst/money";
@@ -130,6 +131,34 @@ export async function uploadGstr2b(form: FormData) {
   const r = await importGstr2b(business.id, user.id, json);
   revalidatePath("/app", "layout");
   return r ? { ok: true as const, ...r } : { error: "bad" as const };
+}
+
+export async function fetchGstr2b(period: string) {
+  const { user, business } = await requireOwner();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) return { error: "bad_period" as const };
+  if (portal.simulated && !business.isDemo) return { error: "unavailable" as const };
+
+  const result = await portal.fetchGstr2b({ businessId: business.id, period });
+  if (!result.simulated) {
+    const imported = await importGstr2b(business.id, user.id, result.statement);
+    if (!imported) return { error: "bad" as const };
+    revalidatePath("/app", "layout");
+    return { ok: true as const, simulated: false as const, ...imported };
+  }
+  if (!business.isDemo || !result.billIds.length) return { error: "no_demo_data" as const };
+
+  // Keep demo evidence out of the real statement tables and preserve any manual/imported check.
+  const checks = await db.update(t.creditChecks).set({ checkedAt: new Date(), checkedBy: user.id })
+    .where(and(
+      eq(t.creditChecks.businessId, business.id), eq(t.creditChecks.source, "demo"),
+      inArray(t.creditChecks.billId, result.billIds),
+    )).returning({ status: t.creditChecks.status });
+  if (!checks.length) return { error: "no_demo_data" as const };
+  const matched = checks.filter(({ status }) => status === "filed").length;
+  const missing = checks.filter(({ status }) => status === "not_filed").length;
+  await audit(business.id, user.id, "gstr2b.fetched_simulated", { period, matched, missing }, { verification: "session" });
+  revalidatePath("/app", "layout");
+  return { ok: true as const, simulated: true as const, matched, missing };
 }
 
 const pinOk = (pin: string, stored: string | null) => {
