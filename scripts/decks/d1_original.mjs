@@ -137,7 +137,7 @@ export async function buildDeck1Original() {
     const arrow = await iconImg("LuArrowRight", O.royal);
     const stages = [
       ["1. Ingress", "LuCamera", "Telegram, WhatsApp, Web & IMAP mail; Saaras v4 STT (EN/HI/KN).", "Thermal PDF / Voice", O.ice, O.royal],
-      ["2. Specialist AI", "LuCpu", "10 Zod-typed roles, direct PDF vision bypass & 48 statutory rules.", "Structured JSON", O.lavender, O.purple],
+      ["2. Specialist AI + TS Core", "LuCpu", "7 Lyzr agents (direct PDF vision bypass) + deterministic TypeScript engine.", "Structured JSON", O.lavender, O.purple],
       ["3. Exact Code", "LuCalculator", "Integer-paise math: 3.1a, 4A, 4B(1)/4D & s.17(5) rules.", "Zero LLM Math", O.cream, O.creamText],
       ["4. Manual Gate", "LuShieldCheck", "Inline bill edits, custom tasks, pause toggle & 4-digit PIN.", "Audit Log Append", O.mint, O.mintText],
     ];

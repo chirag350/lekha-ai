@@ -62,7 +62,7 @@ export async function buildDeck5MidnightKeynote() {
     await addWordmark(s, { x: 0.58, y: 0.42, logoSize: 0.48, onDark: true, fontFace: K.headFont, fontSize: 20, textColor: K.white });
     addPill(s, { x: 2.95, y: 0.48, w: 3.55, h: 0.36, text: "SYSTEMS KEYNOTE · WRAPCHIKTECH", fill: K.card, color: K.cyan, fontSize: 10, border: K.border });
 
-    s.addText("[10 ZOD ROLES]  [DIRECT PDF VISION]  [ZERO LLM MATH]", {
+    s.addText("[7 LYZR AGENTS]  [DIRECT PDF VISION]  [ZERO LLM MATH]", {
       x: 0.58, y: 1.12, w: 5.8, h: 0.28, isTextBox: true, margin: 0, fontFace: K.monoFont, fontSize: 10.2, bold: true, color: K.emerald,
     });
     s.addText(
@@ -78,7 +78,7 @@ export async function buildDeck5MidnightKeynote() {
     );
 
     [
-      ["10 Zod Roles", "Regex + PDF vision bypass", K.cyan],
+      ["7 Lyzr Agents", "Router/OCR/Rules/Inbox + TS core", K.cyan],
       ["Dual-Pass OCR", "10.6s p50 / 12.0s p95", K.emerald],
       ["48 Rules + FTS", "768-d vector & FTS fallback", K.amber],
       ["Append-Only DB", "Trigger-locked audit trail", K.coral],
@@ -146,8 +146,8 @@ export async function buildDeck5MidnightKeynote() {
 
     // Zone 2: Bounded AI
     addGlowCard(s, { x: 4.04, y: 1.62, w: 3.85, h: 3.22, topColor: K.cyan });
-    s.addText("ZONE 2 · BOUNDED AI (10 ROLES)", { x: 4.22, y: 1.78, w: 3.5, h: 0.26, isTextBox: true, margin: 0, fontFace: K.monoFont, fontSize: 10.5, bold: true, color: K.cyan });
-    s.addText("• 10 single-shot Zod-typed contracts\n• Direct PDF vision bypass\n• Lyzr Studio + Gemini/OpenAI fallback\n• Structured JSON extraction ONLY", {
+    s.addText("ZONE 2 · BOUNDED AI (7 LYZR AGENTS)", { x: 4.22, y: 1.78, w: 3.5, h: 0.26, isTextBox: true, margin: 0, fontFace: K.monoFont, fontSize: 10.5, bold: true, color: K.cyan });
+    s.addText("• 7 bounded Lyzr AI agents\n• Credit/Trucks/Returns in pure TS\n• Direct PDF vision + Gemini fallback\n• Structured JSON extraction ONLY", {
       x: 4.22, y: 2.16, w: 3.5, h: 2.45, isTextBox: true, margin: 0, wrap: true, fontFace: K.bodyFont, fontSize: 11.4, color: K.white,
     });
 
@@ -294,7 +294,7 @@ export async function buildDeck5MidnightKeynote() {
   // S8 — MULTI-ROLE ISOLATION & KIOSK PIN ATTRIBUTION
   {
     const s = pres.addSlide();
-    addKeynoteChrome(s, { kicker: "07 · ROLE ISOLATION & ATTRIBUTION", title: "CA Practice Console & Assisted Kiosk behind dual-actor audit context", slideNum: 8 });
+    addKeynoteChrome(s, { kicker: "07 · ROLE ISOLATION & ATTRIBUTION", title: "Canteen FSSAI Demo & Assisted Kiosk behind dual-actor audit context", slideNum: 8 });
     s.addNotes("Show how CA workbench and JanAI Kiosk maintain separate UX & HMAC/PIN security boundaries.");
 
     addFramedShot(s, { x: 0.58, y: 1.24, w: 6.0, shotName: "owner_compliance", label: "Annapoorna Canteen & MSME Pack Export", caption: "₹20k FSSAI D-1 protection, 2026 IMS Inbox & 1-click Tally/Excel/JSON CA Pack", dark: true, frameFill: K.card, barFill: "050812", border: K.border, labelColor: K.cyan, fontFace: K.bodyFont });

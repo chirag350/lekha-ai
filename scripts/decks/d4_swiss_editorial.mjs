@@ -114,7 +114,7 @@ export async function buildDeck4Swiss() {
 
     const cols = [
       ["01 · INGESTION", "3 Languages", "Meet Owners Daily", "Drop crumpled photos on Telegram/WhatsApp, speak Saaras v4 voice (EN/HI/KN), or forward official tax & FSSAI mails.", "No manual typing", S.softGray, S.ink],
-      ["02 · INTELLIGENCE", "48 Rules", "Dual-Pass + Code Math", "10 Zod-typed roles extract bills & search 48 dated laws; pure integer-paise code computes 3.1(a)/4A/4B(1) & 180d limits.", "Zero LLM arithmetic", S.obsidian, S.white],
+      ["02 · INTELLIGENCE", "48+ Rules", "7 Agents + Code Math", "7 Lyzr agents extract bills & search dated laws; deterministic TypeScript computes GST/IMS/e-way/returns with zero LLM math.", "Zero LLM arithmetic", S.obsidian, S.white],
       ["03 · CONTROL", "4-Digit PIN", "Owners Decide First", "Ambiguous IDs null cleanly; owners edit any field inline on web, add custom shop tasks & approve returns & sends with PIN 2468.", "Zero auto-filing", S.vermilionSoft, S.ink],
     ];
     cols.forEach(([k, big, h, d, foot, bg, fg], i) => {

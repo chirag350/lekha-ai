@@ -5,9 +5,10 @@ import { createRequire } from "node:module";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { applyTheme } from "./apply_theme.mjs";
 const require = createRequire(import.meta.url);
 export const pptxgen = require("/tmp/deck-tools/node_modules/pptxgenjs");
-export const { applyTheme } = require("/home/chirag/.gemini/config/skills/pptx/scripts/apply_theme.js");
+export { applyTheme };
 const React = require("/tmp/deck-tools/node_modules/react");
 const ReactDOMServer = require("/tmp/deck-tools/node_modules/react-dom/server");
 const sharp = require("/tmp/deck-tools/node_modules/sharp");

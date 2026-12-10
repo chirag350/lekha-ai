@@ -329,11 +329,11 @@ export async function buildDeck2Highlighter() {
   // S9 — ARCHITECTURE & COMPETITIVE TABLE (>= 11pt crisp cells)
   {
     const s = pres.addSlide();
-    addHighlighterChrome(s, { kicker: "ENGINEERING & COMPETITIVE EDGE", title: "10 specialist roles + deterministic code vs. legacy billing tools", dark: true, slideNum: 9 });
+    addHighlighterChrome(s, { kicker: "ENGINEERING & COMPETITIVE EDGE", title: "7 Lyzr AI agents + deterministic TS engine vs. legacy billing tools", dark: true, slideNum: 9 });
     s.addNotes("Technical precision + crisp incumbent comparison.");
 
     [
-      ["10 Single-Shot Zod Roles", "Regex menu shortcuts, direct PDF vision bypass (avoiding text-only extractors) & Gemini/OpenAI fallback."],
+      ["7 Lyzr Agents + Deterministic Core", "Regex menu shortcuts, direct PDF vision bypass, and Credit/E-way/Returns moved into tested TS."],
       ["Hybrid RAG + Strict Citations", "768-dim cosine similarity + sanitized FTS fallback across 48 dated statutes + 33 calendar items."],
       ["Deterministic Integer-Paise Core", "Rule 88A ITC set-off, Table 3.1(a)/4A/4B(1)/4D & audit log triggers never rely on LLM arithmetic."],
     ].forEach(([h, d], i) => {

@@ -40,7 +40,7 @@ function addNavyChrome(slide, { kicker, title, dark = false, slideNum, total = 1
   slide.addText(title, { x: 0.58, y: 0.52, w: 12.17, h: 0.52, isTextBox: true, margin: 0, wrap: true, fontFace: N.headFont, fontSize: 20, bold: true, color: dark ? N.white : N.ink });
 
   slide.addShape("line", { x: 0.58, y: 7.04, w: 12.17, h: 0, line: { color: dark ? N.borderDark : N.border, width: 0.75 } });
-  slide.addText(`Lekha AI · CA Practice & Compliance Infrastructure · ${URL_DISPLAY}`, { x: 0.58, y: 7.09, w: 10.2, h: 0.28, isTextBox: true, margin: 0, fontFace: N.bodyFont, fontSize: 10, color: dark ? N.mutedDark : N.muted });
+  slide.addText(`Lekha AI · Direct MSME Compliance & Statutory Protection · ${URL_DISPLAY}`, { x: 0.58, y: 7.09, w: 10.2, h: 0.28, isTextBox: true, margin: 0, fontFace: N.bodyFont, fontSize: 10, color: dark ? N.mutedDark : N.muted });
   slide.addText(`${slideNum} / ${total}`, { x: 11.45, y: 7.09, w: 1.3, h: 0.28, isTextBox: true, margin: 0, align: "right", fontFace: N.bodyFont, fontSize: 10, bold: true, color: dark ? N.emeraldBright : N.cobalt });
 }
 
@@ -254,7 +254,7 @@ export async function buildDeck3NavyCA() {
     s.addNotes("Show developers & auditors exact code boundaries without leaking internal file paths.");
 
     const pillars = [
-      ["10 Single-Shot Zod Roles", "LuLayers", "Menus hit regex fast-paths; scanned PDFs bypass text-only extractors cleanly; multi-provider fallback protects uptime.", N.cobalt],
+      ["7 Lyzr Agents + Deterministic Core", "LuLayers", "Menus hit regex fast-paths; image bills use dual-pass Lyzr, PDFs bypass text-only extractors, and math runs in TS.", N.cobalt],
       ["Dual-Pass OCR Check", "LuScanLine", "Two passes check high-risk key fields — nulling unclear IDs/dates/totals for owner confirmation & flagging tax mismatches.", N.emerald],
       ["Hybrid RAG + FTS Fallback", "LuSearchCheck", "768-dim cosine similarity + sanitized full-text fallback across 48 statutory rules with top-k citation enforcement.", N.amber],
       ["Fault Recovery & Audit Log", "LuDatabaseZap", "Transactional outbox (WhatsApp/Telegram failover after 3 tries), GSTR-3B outage retry & append-only DB triggers.", N.crimson],
@@ -274,8 +274,8 @@ export async function buildDeck3NavyCA() {
   // S8 — CA ECONOMICS + MARGIN WATERFALL + COMPETITIVE TABLE
   {
     const s = pres.addSlide();
-    addNavyChrome(s, { kicker: "COMMERCIAL SUSTAINABILITY & MOAT", title: "CA referral flywheel & 86.5% direct GM vs. incumbents", slideNum: 8 });
-    s.addNotes("Present honest two-track CA economics + incumbent gaps cleanly.");
+    addNavyChrome(s, { kicker: "COMMERCIAL SUSTAINABILITY & MOAT", title: "Direct-to-MSME Unlimited Pro & 1-click CA Pack vs. incumbents", slideNum: 8 });
+    s.addNotes("Present clean direct-to-MSME pricing + incumbent gaps cleanly.");
 
     const tbl = [
       ["Capability", "Lekha AI", "Tally", "ClearTax", "AI Bots"].map((h, ci) => ({
@@ -306,7 +306,7 @@ export async function buildDeck3NavyCA() {
       bgCard: N.white, borderColor: N.border,
     });
     addRailSheet(s, { x: 7.95, y: 3.92, w: 4.8, h: 1.14, railColor: N.cobalt });
-    s.addText("Two-Track Revenue Model", { x: 8.18, y: 4.02, w: 4.35, h: 0.28, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 12, bold: true, color: N.cobalt });
+    s.addText("Direct MSME Revenue Model", { x: 8.18, y: 4.02, w: 4.35, h: 0.28, isTextBox: true, margin: 0, fontFace: N.headFont, fontSize: 12, bold: true, color: N.cobalt });
     s.addText("Free ₹0/mo (10 bills/mo) or Lekha Pro ₹400/mo (₹350/mo yearly = ₹4,200/yr), strictly unlimited bills.", { x: 8.18, y: 4.34, w: 4.35, h: 0.64, isTextBox: true, margin: 0, wrap: true, fontFace: N.bodyFont, fontSize: 10.5, color: N.ink2 });
 
     addRailSheet(s, { x: 0.58, y: 5.26, w: 12.17, h: 1.54, railColor: N.emerald });
