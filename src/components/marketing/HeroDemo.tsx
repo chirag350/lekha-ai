@@ -104,7 +104,7 @@ export function HeroDemo() {
 
       <div className="relative grid gap-6 p-4 pb-2 sm:p-7 sm:pb-3 md:grid-cols-[minmax(0,1fr)_17.5rem] md:gap-0">
         {/* ---------- The bill ---------- */}
-        <div className="relative flex min-h-[27rem] items-start justify-center pt-5 md:items-center md:justify-start md:pr-2 md:pt-0">
+        <div className="relative hidden min-h-[27rem] items-center justify-start pr-2 md:flex">
           <motion.div
             animate={{ rotate: done ? -1 : -2.5, scale: done ? 0.97 : 1, opacity: done ? 0.55 : 1 }}
             transition={{ type: "spring", duration: 0.7, bounce: 0 }}

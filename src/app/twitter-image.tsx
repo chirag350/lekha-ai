@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Lekha.ai — Your GST clerk on WhatsApp";
+export const alt = "Lekha.ai — Bills, taxes and deadlines";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,12 +19,12 @@ export default function Image() {
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, lineHeight: 1.05, letterSpacing: -3 }}>Your GST clerk</div>
+          <div style={{ display: "flex", fontSize: 92, fontWeight: 700, lineHeight: 1.05, letterSpacing: -3 }}>Bills, taxes</div>
           <div style={{ display: "flex", fontSize: 92, fontWeight: 700, lineHeight: 1.05, letterSpacing: -3 }}>
-            <span style={{ background: "#ffd84a", padding: "0 18px", borderRadius: 12 }}>on WhatsApp.</span>
+            <span style={{ background: "#ffd84a", padding: "0 18px", borderRadius: 12 }}>and deadlines.</span>
           </div>
           <div style={{ display: "flex", fontSize: 34, color: "#3d433f", marginTop: 36 }}>
-            Send a bill. Lekha protects your tax credit.
+            Read bills, track due dates and make sense of notices.
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#636a65" }}>English · हिन्दी · ಕನ್ನಡ</div>

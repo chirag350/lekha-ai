@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Lock } from "lucide-react";
 import { Tile, Tray } from "./Tile";
 
 // Numbers from the labelled demo business (November 2026), computed by the same tested code.
@@ -43,7 +42,7 @@ export function ReturnDemo({ className = "" }: { className?: string }) {
           {active?.bills.map((b, i) => <span key={`${hot}-${b}`} style={{ "--i": Math.min(i, 6) } as React.CSSProperties} className="enter mono rounded-md bg-ground px-1.5 py-0.5 text-[0.76rem] text-ink-2 ring-1 ring-line">{b}</span>)}
         </div>
       </Tray>
-      <span className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-safe px-5 text-[0.95rem] font-medium text-white"><Lock className="size-4" strokeWidth={1.75} />{t("approve")}</span>
+      <p className="mt-3 text-[0.88rem] text-ink-3">{t("export_help")}</p>
     </Tile>
   );
 }

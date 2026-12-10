@@ -4,10 +4,8 @@ import Link from "next/link";
 import { BookOpen, ChevronLeft, ChevronRight, FileText, List, Pause, Play, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { ACTS, CHAPTERS, DEMO_PIN, spoken, type Chapter, type Line } from "@/story/script";
-import type { EvalSnapshot } from "@/evals/snapshot";
 import manifest from "@/story/voice-manifest.json";
 import { GAP, TURN } from "@/story/runtime";
-import { JudgeExpressCard } from "./JudgeExpressCard";
 import { Fit } from "./parts";
 import { SCENES, SHEET } from "./Scenes";
 import "./story.css";
@@ -30,9 +28,8 @@ const TOTAL = CHAPTERS.reduce((s, c) => s + chapterMs(c), 0);
 const HAS_VOICE = CHAPTERS.some((c) => c.lines.some((_, i) => voiceFor(c, i)));
 const dark = (ch: Chapter | undefined) => !ch || ch.act === "before" || ch.act === "next";
 const mins = (ms: number) => `${Math.floor(ms / 60000)} min ${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")} s`;
-const FORM = CHAPTERS.map((c, i) => ({ c, i })).filter(({ c }) => c.form && c.id !== "inside");
 
-export function StoryMode({ links, locale, snap }: { links: { telegram: string | null }; locale: string; snap?: EvalSnapshot | null }) {
+export function StoryMode({ links, locale }: { links: { telegram: string | null }; locale: string }) {
   const [started, setStarted] = useState(false);
   const [ci, setCi] = useState(0);
   const [li, setLi] = useState(0);
@@ -211,7 +208,7 @@ export function StoryMode({ links, locale, snap }: { links: { telegram: string |
 
   const gate = useMemo(() => ({ waiting, done: !!gates[ch.id], submit: passGate }), [waiting, gates, ch.id, passGate]);
 
-  if (!started) return <Cover locale={locale} snap={snap} onPlay={(i) => begin(i, true)} onRead={(i) => { setFollow(false); setPlaying(false); setStarted(true); go(i); }} />;
+  if (!started) return <Cover locale={locale} onPlay={(i) => begin(i, true)} onRead={(i) => { setFollow(false); setPlaying(false); setStarted(true); go(i); }} />;
 
   const isDark = dark(ch);
   return (
@@ -321,7 +318,6 @@ function Words({ ch, li, follow, onLine }: { ch: Chapter; li: number; follow: bo
         ))}
       </div>
       {ch.fine && <p className="mt-6 flex gap-2 text-[0.84rem] leading-relaxed text-[var(--room-ink-3)]"><BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />{ch.fine}</p>}
-      {ch.form && <p className="mt-3 flex gap-2 text-[0.84rem] leading-relaxed text-[var(--room-ink-3)]"><FileText className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} /><span>Form question: <span className="text-[var(--room-ink-2)]">{ch.form}</span></span></p>}
     </article>
   );
 }
@@ -360,12 +356,6 @@ function Chapters({ ci, onClose, onPick }: { ci: number; onClose: () => void; on
           <span className="font-semibold">Chapters</span>
           <button type="button" onClick={onClose} aria-label="Close" className="press grid size-10 place-items-center rounded-full hover:bg-ground"><X className="size-5" /></button>
         </div>
-        <div className="border-b border-line px-5 py-4">
-          <div className="text-[0.85rem] font-medium text-ink-2">For judges: the form answers</div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {FORM.map(({ c, i }) => <button key={c.id} type="button" onClick={() => onPick(i)} className="press rounded-full bg-mark-soft px-3 py-1.5 text-[0.85rem] font-medium hover:bg-mark">{c.title}</button>)}
-          </div>
-        </div>
         {acts.map((a) => (
           <div key={a} className="px-3 py-3">
             <div className="px-2 pb-1 text-[0.8rem] font-medium text-ink-3">{ACTS[a]}</div>
@@ -391,12 +381,11 @@ const NOTE: Record<string, string> = {
   hi: "यह कहानी अभी सिर्फ़ अंग्रेज़ी में है।",
   kn: "ಈ ಕಥೆ ಸದ್ಯಕ್ಕೆ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇದೆ.",
 };
-function Cover({ locale, snap, onPlay, onRead }: { locale: string; snap?: EvalSnapshot | null; onPlay: (i: number) => void; onRead: (i: number) => void }) {
+function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number) => void; onRead: (i: number) => void }) {
   // November 2026 starts on a Sunday. The days that matter are the chapters.
   const days = new Map<string, number>();
   CHAPTERS.forEach((c, i) => { if (c.day) days.set(`${c.day.mon}-${c.day.d}`, i); });
   const cells = Array.from({ length: 35 }, (_, k) => k + 1);
-  const firstHow = CHAPTERS.findIndex((c) => c.act === "how");
   return (
     <div lang="en" data-dark="true" className="story fixed inset-0 overflow-y-auto">
       <div className="mx-auto flex min-h-full max-w-[88rem] flex-col px-4 sm:px-6">
@@ -404,9 +393,6 @@ function Cover({ locale, snap, onPlay, onRead }: { locale: string; snap?: EvalSn
           <Link href="/" className="flex items-center gap-2 font-semibold"><LogoMark size={26} />Lekha.ai</Link>
           <Link href="/" aria-label="Back to the site" className="press grid size-10 place-items-center rounded-full hover:bg-white/10"><X className="size-5" /></Link>
         </header>
-        <div className="mb-4 pt-2">
-          <JudgeExpressCard dark snap={snap} />
-        </div>
         <div className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h1 className="display text-[clamp(2.6rem,5.6vw,4.9rem)] !leading-[1.12]">
@@ -414,7 +400,7 @@ function Cover({ locale, snap, onPlay, onRead }: { locale: string; snap?: EvalSn
               <span className="block"><span className="cover-mark">Vijaya Precision Works</span></span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-[var(--room-ink-2)] sm:text-[1.25rem]">
-              A simulated Peenya machine shop, twenty bills, and every GST, FSSAI, ESI, TDS &amp; 43B(h) deadline that lands in one month — paired with lessons from our field interviews and full architecture breakdown.
+              Follow Vijaya through a month of bills, deadlines and a GST return at her fictional machine shop in Peenya.
             </p>
             <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
               <button type="button" onClick={() => onPlay(0)} className="press inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-mark px-6 text-[1.05rem] font-semibold text-ink">
@@ -423,17 +409,11 @@ function Cover({ locale, snap, onPlay, onRead }: { locale: string; snap?: EvalSn
               <button type="button" onClick={() => onRead(0)} className="press inline-flex min-h-13 items-center justify-center rounded-full px-6 text-[1.05rem] font-medium ring-1 ring-white/25 hover:ring-white/60">Read at my own pace</button>
             </div>
             <p className="mt-4 text-[0.92rem] text-[var(--room-ink-3)]">
-              {mins(TOTAL)}{HAS_VOICE ? ", pre-recorded static Sarvam Bulbul audio (zero live API cost)" : ""}. The story is the first {Math.round(CHAPTERS.slice(0, firstHow).reduce((s, c) => s + chapterMs(c), 0) / 60000)} minutes. Space pauses, arrows move, and 1.25× / 1.5× speed is a tap away.
+              {mins(TOTAL)}
             </p>
             {NOTE[locale] && <p lang={locale} className="mt-2 text-[0.95rem] text-[var(--room-ink-2)]">{NOTE[locale]}</p>}
             <div className="mt-10 border-t border-white/12 pt-5">
-              <div className="text-[0.88rem] text-[var(--room-ink-3)]">For judges, straight to the form answers</div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {FORM.map(({ c, i }) => (
-                  <button key={c.id} type="button" onClick={() => onPlay(i)} className="press rounded-full bg-white/8 px-3.5 py-2 text-[0.9rem] font-medium ring-1 ring-white/15 hover:ring-white/45">{c.title}</button>
-                ))}
-                <a href="/story?read=1" className="press inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.9rem] font-medium text-mark hover:underline"><FileText className="size-4" />All of it on one page</a>
-              </div>
+              <a href="/story?read=1" className="press inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.9rem] font-medium text-mark hover:underline"><FileText className="size-4" />Read on one page</a>
             </div>
           </div>
 

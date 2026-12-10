@@ -107,7 +107,7 @@ export default async function Credit() {
         {pendingConfirmPurchases.length > 0 && (
           <section className="min-w-0 overflow-hidden rounded-[20px] bg-amber-soft/50 ring-1 ring-amber/35">
             <div className="flex min-h-13 items-center justify-between gap-3 border-b border-amber/20 px-5 py-3">
-              <h2 className="text-[1.02rem] font-semibold">Pending confirmation · excluded from Safe ITC</h2>
+              <h2 className="text-[1.02rem] font-semibold">Bills to check before claiming credit</h2>
               <Chip tone="amber">{R(pendingConfirmPaise)}</Chip>
             </div>
             <ul className="divide-y divide-amber/15">
@@ -121,7 +121,7 @@ export default async function Credit() {
                         <span className="block truncate font-medium">{b.partyName ?? "—"}</span>
                         <span className="block text-[0.88rem] text-ink-3"><span className="mono">{b.invoiceNo ?? "—"}</span> · {dmy(b.invoiceDate)}</span>
                         <span className="block text-[0.84rem] font-medium text-amber">
-                          {faded ? "Pending confirmation (faded bill number)" : "Pending owner confirmation"}
+                          {faded ? "Check the faded bill number" : "Waiting for your review"}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">

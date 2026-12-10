@@ -13,7 +13,7 @@ import { channelLinks, whatsappOn } from "@/lib/links";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Try Lekha · Lekha.ai" };
 
-/** The judges' page (the QR on the slide points here): Telegram on their phone, the web chat here, demo businesses, live screen. */
+/** Chat from a phone, try a sample bill, or open a demo business. */
 export default async function TryPage() {
   const t = await getTranslations("judge");
   const links = channelLinks("Hi");
@@ -42,7 +42,7 @@ export default async function TryPage() {
                     <div className="mt-3 flex items-center gap-2">
                       <a href={phone} target="_blank" rel="noreferrer"
                         className={`press inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full px-5 font-semibold text-white ${links.whatsapp ? "bg-wa hover:bg-wa-deep" : "bg-tg hover:bg-tg-deep"}`}>
-                        <PhoneIcon className="size-5" />{t("tg_btn")}
+                        <PhoneIcon className="size-5" />{links.whatsapp ? "WhatsApp" : t("tg_btn")}
                       </a>
                       {!whatsappOn && <WhatsAppWhy />}
                     </div>

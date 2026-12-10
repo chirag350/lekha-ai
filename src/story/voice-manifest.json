@@ -7,39 +7,39 @@
    "t": "Vijaya runs a machine shop in Peenya with twelve staff — two lathes and a milling machine."
   },
   "bag.1": {
-   "src": "/story/voice/a955a59bb0da.mp3",
-   "ms": 13961,
-   "t": "Her invoices go into a plastic bag, while statutory deadlines — TDS, ESI, FSSAI Form D-1, MSME 43B(h), and municipal licences — sit in scattered portals and unread emails."
+   "src": "/story/voice/1299b46539be.mp3",
+   "ms": 6033,
+   "t": "Her bills go into a plastic bag. Due dates are spread across emails and government websites."
   },
   "bag.2": {
-   "src": "/story/voice/1a47f9a5b885.mp3",
-   "ms": 10558,
-   "t": "Missing even one compliance date triggers one hundred rupee a day penalties or a twenty thousand rupee licence shock, while unfiled supplier bills freeze cash credit."
+   "src": "/story/voice/bd8d3e16b403.mp3",
+   "ms": 5640,
+   "t": "A missed deadline can mean a fine. A supplier who files late can hold up her GST credit."
   },
   "bag.3": {
-   "src": "/story/voice/825893de5193.mp3",
-   "ms": 6332,
-   "t": "This month, twenty bills plus forwarded compliance emails go into Lekha — hiding six real traps."
+   "src": "/story/voice/f2ebb3319d5a.mp3",
+   "ms": 3902,
+   "t": "This month, Vijaya sends her bills and government emails to Lekha."
   },
   "send.0": {
-   "src": "/story/voice/080ac73fcf93.mp3",
-   "ms": 6402,
-   "t": "Now she drops each bill photo into chat the day it arrives, and forwards government mail to Lekha's inbox."
+   "src": "/story/voice/e2de781ac2ef.mp3",
+   "ms": 4953,
+   "t": "She sends each bill as it arrives and forwards government emails to Lekha."
   },
   "send.1": {
-   "src": "/story/voice/477d1b62651a.mp3",
-   "ms": 9401,
-   "t": "Dual-pass OCR reads Shakti Steel for one lakh, forty-one thousand, six hundred rupees, while Inbox reads a pollution consent notice automatically."
+   "src": "/story/voice/56960e0fd827.mp3",
+   "ms": 8632,
+   "t": "Lekha reads the ₹1,41,600 bill from Shakti Steel and finds a licence renewal date in a forwarded notice."
   },
   "send.2": {
-   "src": "/story/voice/8433f2b64477.mp3",
-   "ms": 10092,
-   "t": "Shakti Steel Stockists, one lakh forty-one thousand six hundred rupees, saved. Pollution consent ends January second, added to your compliance list."
+   "src": "/story/voice/908b5a737133.mp3",
+   "ms": 9121,
+   "t": "Shakti Steel Stockists, ₹1,41,600. Bill saved. I’ve added the 2 January renewal deadline to your calendar."
   },
   "send.3": {
-   "src": "/story/voice/1ed20dbcb350.mp3",
-   "ms": 6659,
-   "t": "One tap confirms. On the web, she can add custom reminders, shift dates, or pause alerts anytime."
+   "src": "/story/voice/2d0355045913.mp3",
+   "ms": 3253,
+   "t": "Vijaya can edit the bill or change a reminder in her browser."
   },
   "hosur.0": {
    "src": "/story/voice/9ddb339ba43d.mp3",
@@ -47,34 +47,34 @@
    "t": "Castings arrive from Hosur with fifty-four thousand rupees of GST, plus three thousand, eight hundred and twenty-five rupees of tax on the staff Diwali lunch."
   },
   "hosur.1": {
-   "src": "/story/voice/934d9bb642f4.mp3",
-   "ms": 8803,
-   "t": "Credit Guard flags Hosur hasn't filed GSTR-1 yet, and blocks the lunch credit automatically under Section 17(5)."
+   "src": "/story/voice/e847b4c6b61c.mp3",
+   "ms": 5787,
+   "t": "The Hosur bill is missing from her GST records. The staff lunch doesn’t qualify for tax credit."
   },
   "hosur.2": {
-   "src": "/story/voice/312d4ab660d1.mp3",
-   "ms": 7672,
-   "t": "Claiming food or unfiled suppliers triggers notices with interest. Lekha drafts Hosur's reminder instead."
+   "src": "/story/voice/0b59e3c034d9.mp3",
+   "ms": 3891,
+   "t": "Lekha sets both amounts aside and drafts a reminder for Hosur."
   },
   "hosur.3": {
-   "src": "/story/voice/b93e332f48b5.mp3",
-   "ms": 5643,
-   "t": "Vijaya reviews and sends it from her phone. Lekha never messages suppliers without her approval."
+   "src": "/story/voice/7fa0403874c3.mp3",
+   "ms": 2889,
+   "t": "Vijaya checks the reminder and sends it from her phone."
   },
   "faded.0": {
-   "src": "/story/voice/2220e6415136.mp3",
-   "ms": 5631,
-   "t": "A hardware receipt from Sri Ganesh arrives on faded thermal paper — the bill number is gone."
+   "src": "/story/voice/d3fc78028281.mp3",
+   "ms": 4860,
+   "t": "A receipt from Sri Ganesh Hardware is so faded that the bill number is hard to read."
   },
   "faded.1": {
-   "src": "/story/voice/472a751d4dd6.mp3",
-   "ms": 4337,
-   "t": "Lekha runs two readings; when they disagree, it never guesses digits."
+   "src": "/story/voice/14381d1b758f.mp3",
+   "ms": 3957,
+   "t": "Lekha checks it twice and asks Vijaya for the number."
   },
   "faded.2": {
-   "src": "/story/voice/3b61e1c4cf8f.mp3",
-   "ms": 5336,
-   "t": "I can't read the bill number cleanly. Type it, edit it on the web, or send a voice note?"
+   "src": "/story/voice/75a7b1823511.mp3",
+   "ms": 3459,
+   "t": "I can’t read the bill number. Can you type it or send a voice note?"
   },
   "faded.3": {
    "src": "/story/voice/d57758d70cba.mp3",
@@ -82,54 +82,54 @@
    "t": "ಬಿಲ್ ನಂಬರ್ ಎಸ್ ಜಿ ನಾಲ್ಕು ನಾಲ್ಕು ಏಳು ಒಂದು ಅಂತ ಇದೆ."
   },
   "faded.4": {
-   "src": "/story/voice/d17098c598fb.mp3",
-   "ms": 8377,
-   "t": "She answers in Kannada by voice; Sarvam Saaras transcribes SG/4471 cleanly while tax confirmation stays manual."
+   "src": "/story/voice/b771b9aeeed3.mp3",
+   "ms": 3800,
+   "t": "Vijaya replies in Kannada. Lekha fills in the number for her to check."
   },
   "notice.0": {
-   "src": "/story/voice/d58bc6551d9a.mp3",
-   "ms": 12039,
-   "t": "A D R C zero one C notice lands demanding thirty thousand, eight hundred rupees within seven days, locking her next sales return, while a TRACES T D S short payment lands by email."
+   "src": "/story/voice/613d2f9685c4.mp3",
+   "ms": 9440,
+   "t": "A GST notice asks Vijaya to explain ₹30,800 in tax credit within seven days. She also gets a separate email about a TDS payment."
   },
   "notice.1": {
-   "src": "/story/voice/87923dd54301.mp3",
-   "ms": 9715,
-   "t": "Lekha reconciles September books: two thousand rupees reverse charge plus eighteen thousand rupees late supplier filing leave only ten thousand, eight hundred rupees payable."
+   "src": "/story/voice/979a22fdbae0.mp3",
+   "ms": 7285,
+   "t": "Her bills explain ₹20,000 of the difference. That leaves ₹10,800 to pay in this example."
   },
   "notice.2": {
-   "src": "/story/voice/660a057854e8.mp3",
-   "ms": 9774,
-   "t": "Part B is drafted for her review, the TRACES challan deadline goes onto her calendar, and if anything is ambiguous Lekha tells her to consult a qualified CA."
+   "src": "/story/voice/34f79e4d1a95.mp3",
+   "ms": 7154,
+   "t": "Lekha drafts a reply and adds the TDS deadline to her calendar. Vijaya can share the draft with her accountant."
   },
   "trucks.0": {
-   "src": "/story/voice/de676350fb44.mp3",
-   "ms": 8245,
-   "t": "A Pune shipment worth five lakh rupees has an e-way permit expiring tonight. Stopping after cut-off carries a one lakh, eighty thousand rupee fine."
+   "src": "/story/voice/a3a0e899d886.mp3",
+   "ms": 8701,
+   "t": "The e-way bill for a ₹5,00,000 shipment to Pune expires tonight. In this example, the fine could be ₹1,80,000."
   },
   "trucks.1": {
-   "src": "/story/voice/e61ed54190d5.mp3",
-   "ms": 5638,
-   "t": "Truck Shield warns inside the eight-hour extension window; one tap extends the permit."
+   "src": "/story/voice/dba32a20f2c0.mp3",
+   "ms": 2778,
+   "t": "Lekha warns Vijaya in time to extend it."
   },
   "trucks.2": {
-   "src": "/story/voice/1d21ab95b17e.mp3",
-   "ms": 9031,
-   "t": "A second truck carries a 190-day old challan; GST rules block documents older than 180 days, so Lekha halts loading first."
+   "src": "/story/voice/0115e49fd581.mp3",
+   "ms": 8970,
+   "t": "The second truck has a 190-day-old delivery note. Vijaya holds the shipment because the note is too old to use."
   },
   "trucks.3": {
-   "src": "/story/voice/2a6f263aaa7a.mp3",
-   "ms": 3762,
-   "t": "Both dispatches move cleanly, with zero road penalties."
+   "src": "/story/voice/99a1b7ef45a5.mp3",
+   "ms": 2485,
+   "t": "Vijaya can check both shipments before the trucks leave."
   },
   "cafe.0": {
-   "src": "/story/voice/7f2e3c684750.mp3",
-   "ms": 6640,
-   "t": "When Peenya's fiber line snaps, Vijaya visits a JanAI Café where an operator scans pending paperwork."
+   "src": "/story/voice/7480bbe2b97e.mp3",
+   "ms": 6222,
+   "t": "When the internet goes down, Vijaya takes her bills to a JanAI Café. A helper scans them for her."
   },
   "cafe.1": {
-   "src": "/story/voice/c5587a2bffba.mp3",
-   "ms": 3461,
-   "t": "Before touching a single file, spoken consent plays in Kannada."
+   "src": "/story/voice/ea17837593bd.mp3",
+   "ms": 5170,
+   "t": "She hears what the café helper can do in Kannada before she agrees."
   },
   "cafe.2": {
    "src": "/story/voice/2711e19195dc.mp3",
@@ -137,94 +137,54 @@
    "t": "ನಿಮ್ಮ ಪಿನ್ ಇಲ್ಲದೆ ಏನೂ ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ, ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ."
   },
   "cafe.3": {
-   "src": "/story/voice/60c44830e7b6.mp3",
-   "ms": 7837,
-   "t": "Every upload or approval waits for Vijaya's own 4-digit PIN and pings a receipt straight to her phone."
+   "src": "/story/voice/81e0f138fc5f.mp3",
+   "ms": 4837,
+   "t": "Vijaya enters her PIN to approve each upload. She gets a receipt on her phone."
   },
   "return.0": {
-   "src": "/story/voice/6045836cb0ad.mp3",
-   "ms": 22542,
-   "t": "By December eleventh, tested code adds up November across all nine sales, totaling eight lakh thirty-one thousand two hundred rupees taxable: one lakh forty-nine thousand six hundred sixteen rupees tax on sales, fifty-two thousand five hundred twenty-four rupees safe credit, and ninety-seven thousand ninety-two rupees payable, protecting two lakh fifty-seven thousand eight hundred twenty-five rupees overall."
+   "src": "/story/voice/1a658cede8a9.mp3",
+   "ms": 9489,
+   "t": "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay."
   },
   "return.1": {
-   "src": "/story/voice/3d58a9b37fa9.mp3",
-   "ms": 6131,
-   "t": "Nothing files automatically. Approve Vijaya's return right here with Demo PIN two, four, six, eight."
+   "src": "/story/voice/d5ec5c4088ba.mp3",
+   "ms": 4466,
+   "t": "Try approving the sample return with demo PIN 2468."
   },
   "return.2": {
-   "src": "/story/voice/760bac1916d3.mp3",
-   "ms": 10431,
-   "t": "Filed on our simulated portal, with a 1-click Compliance Pack (Tally XML, Excel registers, and GSTR-1 JSON) ready to share with her CA."
-  },
-  "idea.0": {
-   "src": "/story/voice/328cabc4a624.mp3",
-   "ms": 9957,
-   "t": "Instead of month-end chasing, Lekha listens daily on Web, Telegram, voice notes, and forwarded email at hi at lekhaai dot x y z."
-  },
-  "idea.1": {
-   "src": "/story/voice/415e8dc8c3c2.mp3",
-   "ms": 12986,
-   "t": "Seven Lyzr agents handle intent, dual-pass image reading, email parsing, notice triage, and cited rules — while deterministic TypeScript computes every rupee, IMS state, and deadline."
-  },
-  "idea.2": {
-   "src": "/story/voice/26dbeda06cd5.mp3",
-   "ms": 14896,
-   "t": "Tested statutory rules cover GST, twenty twenty-six I M S actions, F S S A I Form D one and annual fees, T D S, E S I, P F, licences, and MSME Section forty-three B h, flagging C A review when rules are uncertain."
-  },
-  "idea.3": {
-   "src": "/story/voice/f9939c2b8659.mp3",
-   "ms": 8489,
-   "t": "Replacing wrapper prose agents with strict templates ended rupee misquoting, while dual-vision checks ask the owner whenever digits disagree."
-  },
-  "idea.4": {
-   "src": "/story/voice/2fa9297f7ab0.mp3",
-   "ms": 8577,
-   "t": "Runs on Next.js 16, Postgres with pgvector, Sarvam voice, OpenRouter vision fallback, and QStash outbox retries."
+   "src": "/story/voice/9bd4f98ecc8b.mp3",
+   "ms": 5226,
+   "t": "The demo shows the return as filed. Vijaya can download the records for her accountant."
   },
   "talked.0": {
-   "src": "/story/voice/66cd731d4d5b.mp3",
-   "ms": 10487,
-   "t": "Field interviews with a campus canteen operator and hostel mess manager exposed why GST-only apps miss real small-business pain, starting with a twenty thousand rupee F S S A I penalty."
+   "src": "/story/voice/54814467692a.mp3",
+   "ms": 6155,
+   "t": "A canteen operator told us about a ₹20,000 fine for missing an annual food licence return."
   },
   "talked.1": {
-   "src": "/story/voice/3081160da1ee.mp3",
-   "ms": 10111,
-   "t": "A campus canteen operator we interviewed skipped an annual FSSAI filing assuming a slow cycle needed nothing — and later paid a twenty-thousand-rupee fine when penalties compounded."
+   "src": "/story/voice/353126fe70f6.mp3",
+   "ms": 7464,
+   "t": "A campus canteen skipped its annual food licence return because it had no sales. The operator later paid a ₹20,000 fine."
   },
   "talked.2": {
-   "src": "/story/voice/d91b47bf8377.mp3",
-   "ms": 10127,
-   "t": "A university hostel mess manager showed us vendor bills, EPF/ESI alerts, and municipal licence mail scattered across paper folders and personal email threads."
+   "src": "/story/voice/09a1e44ba4a4.mp3",
+   "ms": 6072,
+   "t": "A hostel mess manager kept supplier bills on paper and received staff and licence reminders by email."
   },
   "talked.3": {
-   "src": "/story/voice/2b788b7befbf.mp3",
-   "ms": 11178,
-   "t": "Shop owners told us unfiled supplier bills lock up tens of thousands in GST credit silently, and MSME vendor dues slip past forty-five days without warning."
+   "src": "/story/voice/da85fc508ed2.mp3",
+   "ms": 7400,
+   "t": "Owners said late supplier filings held up their tax credit. Payments to small suppliers sometimes went past 45 days."
   },
   "talked.4": {
-   "src": "/story/voice/1c1e855c9deb.mp3",
-   "ms": 9349,
-   "t": "Operators and drivers speak Hindi or Kannada on the move and dislike complex forms, while owners refuse any tool that submits data without explicit approval."
+   "src": "/story/voice/209c95d19d07.mp3",
+   "ms": 6868,
+   "t": "Staff and drivers often speak Hindi or Kannada at work. Owners want to approve what gets sent."
   },
   "business.0": {
-   "src": "/story/voice/4304af8ef12c.mp3",
-   "ms": 8855,
-   "t": "Lekha goes direct to MSME owners: Starter is zero rupees a month for up to ten bills, calendar reminders, and plain-language compliance Q and A."
-  },
-  "business.1": {
-   "src": "/story/voice/2a51578b8b4f.mp3",
-   "ms": 13842,
-   "t": "Lekha Pro is four hundred rupees a month, or three hundred fifty rupees a month billed yearly at four thousand two hundred rupees, for strictly unlimited bills, voice notes, email forwarding, I M S tracking, and one-click C A exports."
-  },
-  "business.2": {
-   "src": "/story/voice/077d7b4c2586.mp3",
-   "ms": 6194,
-   "t": "Built by Team wrapchiktech: Arnav Singh, Chirag Lamba, Aarav Srivastava and Neerav Takkar."
-  },
-  "business.3": {
-   "src": "/story/voice/5106a7e92ea5.mp3",
-   "ms": 7385,
-   "t": "Open Vijaya's machine shop or Annapoorna Canteen in the live demo, or inspect the technical breakdown on /judges."
+   "src": "/story/voice/d6ff8d8d7129.mp3",
+   "ms": 5181,
+   "t": "Open Vijaya’s machine shop or Annapoorna Canteen to try Lekha with sample bills."
   }
  }
 }

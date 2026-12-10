@@ -32,14 +32,6 @@ export async function WhatsAppWhy({ id = "wa-why", trigger = "circle", className
             className="grid size-9 place-items-center rounded-full text-ink-3 hover:bg-ground-2 hover:text-ink"><X className="size-4" /></button>
         </div>
         <p className="mt-2 text-[0.95rem] text-ink-2">{t("lead")}</p>
-        <ol className="mt-3 space-y-2 text-[0.92rem] text-ink-2">
-          {(["r1", "r2", "r3"] as const).map((k, i) => (
-            <li key={k} className="flex gap-2.5">
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[0.72rem] font-semibold text-mark">{i + 1}</span>
-              <span>{t(k)}</span>
-            </li>
-          ))}
-        </ol>
         <p className="mt-3 border-t border-line pt-3 text-[0.92rem] font-medium">{t("end")}</p>
       </div>
     </>

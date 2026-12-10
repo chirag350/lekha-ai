@@ -12,7 +12,6 @@ export async function Header() {
     { href: "#features", label: t("features") },
     { href: "#compliance", label: t("compliance") },
     { href: "#pricing", label: t("pricing") },
-    { href: "/judges", label: t("judges") },
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-ground/80 backdrop-blur-md">

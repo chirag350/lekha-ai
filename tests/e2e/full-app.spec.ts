@@ -20,13 +20,13 @@ async function assertCleanPage(page: Page, path: string, viewportWidth: number) 
 test.describe("Public & Marketing UI (en / hi / kn, desktop & mobile)", () => {
   for (const lang of ["en", "hi", "kn"] as const) {
     for (const [tag, w, h] of [["desktop", 1440, 900], ["mobile", 390, 844]] as const) {
-      test(`landing page (${lang}, ${tag}) renders promise, compliance, pricing with zero errors/overflow`, async ({ browser }) => {
+      test(`landing page (${lang}, ${tag}) renders bill demo, compliance, pricing with zero errors/overflow`, async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
         await ctx.addCookies([{ name: "lang", value: lang, url: process.env.E2E_BASE_URL ?? "http://localhost:3000" }]);
         const page = await ctx.newPage();
         const errors = trackErrors(page);
         await assertCleanPage(page, "/", w);
-        await expect(page.locator("#promise ol > li")).toHaveCount(3);
+        await expect(page.locator("#try ol > li")).toHaveCount(3);
         await expect(page.locator("#pricing")).toBeVisible();
         await expect(page.locator("#compliance")).toBeVisible();
         expect(errors, `errors on / (${lang}, ${tag})`).toEqual([]);
@@ -38,7 +38,7 @@ test.describe("Public & Marketing UI (en / hi / kn, desktop & mobile)", () => {
   test("public routes (/try, /live, /story, /login, /mock-portal, /judges, /evals, /t/demo) load cleanly", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const errors = trackErrors(page);
-    for (const path of ["/try", "/live", "/story", "/login", "/mock-portal", "/judges", "/evals", "/t/demo"]) {
+    for (const path of ["/try", "/live", "/story", "/story?read=1", "/login", "/mock-portal", "/judges", "/evals", "/t/demo"]) {
       await assertCleanPage(page, path, 1440);
     }
 
@@ -68,7 +68,7 @@ test.describe("Owner App, Manual Controls, Canteen Demo & JanAI Café", () => {
 
     // VPW ITC Clarity + 2026 IMS Inbox interactive check
     await page.goto("/app/credit", { waitUntil: "load" });
-    await expect(page.getByText(/Pending confirmation \(faded bill number\)/i)).toBeVisible();
+    await expect(page.getByText(/Check the faded bill number/i)).toBeVisible();
     const pendingBtn = page.getByRole("button", { name: /^Pending$/i }).first();
     await expect(pendingBtn).toBeVisible();
     await pendingBtn.click();

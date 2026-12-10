@@ -4,7 +4,7 @@ import { Pain } from "@/components/marketing/Pain";
 import { Features } from "@/components/marketing/Features";
 import { Month } from "@/components/marketing/Month";
 import { Compliance } from "@/components/marketing/Compliance";
-import { TryIt, Roles, OwnerPromise, PrivacyCard, WhereAndBharat, Pricing, FinalCta, Footer } from "@/components/marketing/Sections";
+import { TryIt, Roles, PrivacyCard, Channels, Pricing, FinalCta, Footer } from "@/components/marketing/Sections";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +14,14 @@ export default function Home() {
       <Header />
       <main id="main">
         <Hero />
-        <Pain />
-        <TryIt />
-        <Month />
-        <Features />
         <Compliance />
+        <Features />
+        <TryIt />
+        <Pain />
+        <Month />
         <Roles />
-        <OwnerPromise />
         <PrivacyCard />
-        <WhereAndBharat />
+        <Channels />
         <Pricing />
         <FinalCta />
       </main>

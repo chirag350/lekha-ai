@@ -10,7 +10,7 @@ export async function Ask({ className = "" }: { className?: string }) {
   const t = await getTranslations("ask");
   return (
     <Tile title={t("title")} sub={t("sub")} className={className}>
-      <Tray className="flex min-h-56 flex-1 flex-col justify-end gap-3 p-4">
+      <Tray className="flex flex-col gap-3 p-4">
         <p className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-band px-4 py-2.5 text-[0.98rem] text-band-ink">{t("q")}</p>
         <div className="flex max-w-[92%] gap-3 rounded-2xl rounded-tl-sm bg-card px-4 py-3 ring-1 ring-line">
           <LogoMark size={26} className="shrink-0" />
@@ -61,7 +61,6 @@ export async function Voice({ className = "" }: { className?: string }) {
   return (
     <Tile title={t("title")} sub={t("sub")} className={className}>
       <VoiceWave label={t("heard")} />
-      <p className="mt-3 text-[0.85rem] text-ink-3">{t("engine")}</p>
     </Tile>
   );
 }
@@ -70,9 +69,9 @@ export async function Voice({ className = "" }: { className?: string }) {
 export async function Approve({ className = "" }: { className?: string }) {
   const t = await getTranslations();
   return (
-    <Tile title={t("hero.promise3")} sub={t("promise.s3d")} className={className}>
+    <Tile title={t("hero.promise3")} sub={t("ret.approval_help")} className={className}>
       <PinDemo label={t("ret.approve")} done={t("app.approved")} />
-      <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Lock className="size-3.5" strokeWidth={1.75} />{t("trust.p3")} · {t("app.pin_demo")}</p>
+      <p className="mt-3 inline-flex items-center gap-2 text-[0.85rem] text-ink-3"><Lock className="size-3.5" strokeWidth={1.75} />{t("app.pin_demo")}</p>
     </Tile>
   );
 }

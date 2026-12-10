@@ -17,23 +17,23 @@ export type Talk = {
 
 export const TALKS: Talk[] = [
   {
-    who: "Campus canteen operator (field interview)",
-    said: "A campus canteen operator we interviewed skipped an annual FSSAI filing assuming a slow cycle needed nothing — and later paid a twenty-thousand-rupee fine when penalties compounded.",
-    changed: "Onboarding checks food/canteen licences immediately and schedules T-30, T-7, and T-1 reminders for Form D-1 and FoSCoS annual fees.",
+    who: "Campus canteen operator",
+    said: "A campus canteen skipped its annual food licence return because it had no sales. The operator later paid a ₹20,000 fine.",
+    changed: "Lekha asks about food licences and sets reminders for returns and fees.",
   },
   {
-    who: "University hostel mess manager (field interview)",
-    said: "A university hostel mess manager showed us vendor bills, EPF/ESI alerts, and municipal licence mail scattered across paper folders and personal email threads.",
-    changed: "Built the hi@lekhaai.xyz forwarding inbox to extract both vendor bills and government mail straight onto one monthly calendar.",
+    who: "Hostel mess manager",
+    said: "A hostel mess manager kept supplier bills on paper and received staff and licence reminders by email.",
+    changed: "Forward bills and notices to one inbox. Due dates go on the calendar.",
   },
   {
-    who: "Small workshop & trading owners (field interviews)",
-    said: "Shop owners told us unfiled supplier bills lock up tens of thousands in GST credit silently, and MSME vendor dues slip past forty-five days without warning.",
-    changed: "Built Credit & IMS Tracking plus 43B(h) supplier cutoff alerts, drafting polite reminders that only go out after the owner taps send.",
+    who: "Workshop and shop owners",
+    said: "Owners said late supplier filings held up their tax credit. Payments to small suppliers sometimes went past 45 days.",
+    changed: "Lekha flags missing bills and supplier payments that are coming due.",
   },
   {
-    who: "Shop floor & delivery staff (field interviews)",
-    said: "Operators and drivers speak Hindi or Kannada on the move and dislike complex forms, while owners refuse any tool that submits data without explicit approval.",
-    changed: "Added Sarvam voice replies, 8-hour e-way checks, inline bill editing, and a 4-digit owner PIN gate for every filing or external message.",
+    who: "Workshop staff and drivers",
+    said: "Staff and drivers often speak Hindi or Kannada at work. Owners want to approve what gets sent.",
+    changed: "Staff can send voice notes. Owners use their PIN to approve filings and reminders.",
   },
 ];

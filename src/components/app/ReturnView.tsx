@@ -108,9 +108,9 @@ export async function ReturnView({ business, period: asked, base }: { business: 
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-ground-2/50 [&::-webkit-details-marker]:hidden">
                       <span>
-                        <span className="block text-[1.02rem]">Pending confirmation (not in Safe ITC)</span>
+                        <span className="block text-[1.02rem]">Credit waiting for bill review</span>
                         <span className="text-[0.85rem] text-amber underline decoration-dotted underline-offset-4">
-                          {pendingBills.some((b) => b.missing.includes("invoiceNo")) ? "Pending confirmation (faded bill number)" : `${pendingBills.length} bill(s) awaiting review`}
+                          {pendingBills.some((b) => b.missing.includes("invoiceNo")) ? "Check the faded bill number" : `${pendingBills.length} bill(s) awaiting review`}
                         </span>
                       </span>
                       <span className="text-right">

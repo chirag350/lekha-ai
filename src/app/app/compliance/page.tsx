@@ -170,8 +170,7 @@ export default async function CompliancePage() {
           {urgentSoon.length > 0 && (
             <section className="min-w-0 overflow-hidden rounded-[20px] bg-[#FFFDF7] ring-1 ring-[#F0C869]">
               <div className="flex min-h-13 items-center justify-between gap-3 border-b border-[#F3DFA6] bg-mark-soft/45 px-5 py-3">
-                <h2 className="text-[1.02rem] font-semibold text-ink">{t("status_count", { count: urgentSoon.length })}</h2>
-                {overdue > 0 ? <Chip tone="risk">{t("overdue_n", { count: overdue })}</Chip> : <Chip tone="amber">{t("week_n", { count: week })}</Chip>}
+                <h2 className="text-[1.02rem] font-semibold text-ink">{t("due_soon_or_overdue")}</h2>
               </div>
               <ul className="divide-y divide-[#F3E9C9]">{urgentSoon.map(row)}</ul>
             </section>
@@ -234,8 +233,8 @@ export default async function CompliancePage() {
           <Panel title={t("licences")}>
             {profile.food !== "none" && (
               <div className="border-b border-risk/20 bg-risk-soft/60 px-5 py-3.5 text-[0.88rem] leading-snug">
-                <p className="font-semibold text-risk">₹20,000 FSSAI fine protection active</p>
-                <p className="mt-1 text-ink-2">T-30/T-7/T-1 alerts track your annual FoSCoS fee (avoiding post-April 2026 automatic deemed suspension) and Form D-1 due 31 May (₹100/day capped at 5× annual fee, even at ₹0 turnover).</p>
+                <p className="font-semibold text-risk">Food licence reminders</p>
+                <p className="mt-1 text-ink-2">Get reminders 30, 7 and 1 day before your licence fee and Form D-1 are due.</p>
               </div>
             )}
             {licences.length > 0 && (

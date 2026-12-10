@@ -1,13 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, FileText, Play } from "lucide-react";
+import { BookOpen, Play } from "lucide-react";
 import { LogoMark } from "@/components/brand";
 import { ACTS, CHAPTERS, type Chapter } from "@/story/script";
 import { Fit } from "./parts";
-import { JudgeExpressCard } from "./JudgeExpressCard";
 import { SCENES, SHEET } from "./Scenes";
-import type { EvalSnapshot } from "@/evals/snapshot";
 import "./story.css";
 
 /** One finished scene, still live: the PIN pad on the return works here too. */
@@ -22,7 +20,7 @@ function Still({ ch, links }: { ch: Chapter; links: { telegram: string | null } 
 }
 
 /** The whole story on one page: everything visible, nothing timed. Also what a screen reader or a no-JS visit gets. */
-export function StoryRead({ links, snap, scorecard }: { links: { telegram: string | null }; snap?: EvalSnapshot | null; scorecard?: React.ReactNode }) {
+export function StoryRead({ links }: { links: { telegram: string | null } }) {
   const opensAct = (i: number) => i === 0 || CHAPTERS[i - 1].act !== CHAPTERS[i].act;
   return (
     <div lang="en" className="min-h-dvh bg-ground">
@@ -33,13 +31,9 @@ export function StoryRead({ links, snap, scorecard }: { links: { telegram: strin
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="pt-8 space-y-6">
-          <JudgeExpressCard snap={snap} />
-          {scorecard && <div className="rounded-2xl border border-line bg-card p-5">{scorecard}</div>}
-        </div>
         <div className="max-w-3xl py-12">
           <h1 className="display text-[clamp(2.4rem,5.4vw,4.4rem)]">A month at <span className="marker">Vijaya Precision Works</span></h1>
-          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">The whole story on one page. Vijaya and her shop are simulated; our field interviews are real; and every rupee below matches the seeded demo business <a href="/demo?as=owner" className="font-medium text-blue underline">Demo: Vijaya Precision Works</a> (PIN 2468).</p>
+          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">Vijaya’s shop is fictional. You can follow along in the <a href="/demo?as=owner" className="font-medium text-blue underline">Vijaya Precision Works demo</a> with PIN 2468.</p>
           <nav aria-label="Chapters" className="mt-8 flex flex-wrap gap-1.5">
             {CHAPTERS.map((c, i) => <a key={c.id} href={`#${c.id}`} className="rounded-full bg-card px-3 py-1.5 text-[0.85rem] font-medium ring-1 ring-line hover:ring-ink-3"><span className="tnum text-ink-3">{i + 1}</span> {c.title}</a>)}
           </nav>
@@ -65,7 +59,6 @@ export function StoryRead({ links, snap, scorecard }: { links: { telegram: strin
                     ) : <p key={j}>{l.text}</p>)}
                   </div>
                   {c.fine && <p className="mt-5 flex gap-2 text-[0.88rem] leading-relaxed text-ink-3"><BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />{c.fine}</p>}
-                  {c.form && <p className="mt-2 flex gap-2 text-[0.88rem] leading-relaxed text-ink-3"><FileText className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />Form question: {c.form}</p>}
                   <a href={`/story#${c.id}`} className="draw mt-5 inline-flex items-center gap-2 text-[0.92rem] font-medium"><Play className="size-3.5" fill="currentColor" />Hear this chapter</a>
                 </div>
                 <div className="lg:col-span-7"><Still ch={c} links={links} /></div>

@@ -39,40 +39,40 @@ export async function EvalScorecard({ compact = false }: { compact?: boolean }) 
 
   const headline = [
     {
-      label: "Field-level OCR accuracy",
+      label: "Bill reading accuracy",
       value: billsRead?.status === "pass" || billsRead?.metrics?.["field accuracy"]
         ? String(billsRead.metrics["field accuracy"])
         : billsRead?.status === "skipped"
-          ? "Pending AI run"
+          ? "Not tested yet"
           : String(billsRead?.metrics?.["field accuracy"] ?? "—"),
       sub: billsRead?.metrics?.["read time p50"]
         ? `p50 ${billsRead.metrics["read time p50"]} · p95 ${billsRead.metrics["read time p95"] ?? "—"}`
-        : "50 synthetic bills + real receipts",
+        : "Sample bills and real receipts",
     },
     {
-      label: "Dual-vision / faded catch",
+      label: "Faded bill details flagged",
       value: billsRead?.metrics?.["faded/blurry catch rate"]
         ? String(billsRead.metrics["faded/blurry catch rate"])
         : billsRead?.metrics?.["dual-vision flags caught"] != null
           ? `${billsRead.metrics["dual-vision flags caught"]} caught`
-          : "0 wrong faded guesses",
+          : "—",
       sub: billsRead?.metrics?.["dual-vision flags caught"] != null
-        ? `${billsRead.metrics["dual-vision flags caught"]} cross-check flags surfaced`
-        : "Never guesses blurry invoice numbers",
+        ? `${billsRead.metrics["dual-vision flags caught"]} details flagged on a second check`
+        : "Faded or blurry bill numbers",
     },
     {
-      label: "Out-of-library trap refusal",
+      label: "Unsupported questions skipped",
       value: rulesAns?.metrics?.["trap refusal"]
         ? String(rulesAns.metrics["trap refusal"])
         : rulesAns?.metrics?.correct
           ? String(rulesAns.metrics.correct)
           : `${rulesRet?.metrics?.["hit@4"] ?? "—"} ret.`,
-      sub: "6/6 traps abstain (sure: false) + suggest CA",
+      sub: "Questions outside Lekha’s rule library",
     },
     {
-      label: "Deterministic core suites",
+      label: "Tax and rules tests",
       value: `${[gauntlet, noticesMath, rulesRet, compRet, billsKey].filter((s) => s?.status === "pass").length}/5 pass`,
-      sub: `Gauntlet ${gauntlet?.metrics?.caught ?? "—"} · Notice math ${noticesMath?.metrics?.correct ?? "—"} · Real photos slot: ${billsReal?.status === "pass" ? billsReal.metrics?.["field accuracy"] : `${billsReal?.metrics?.photos ?? 0} queued`}`,
+      sub: `Demo issues found ${gauntlet?.metrics?.caught ?? "—"} · Notice calculations ${noticesMath?.metrics?.correct ?? "—"} · Receipt photos: ${billsReal?.status === "pass" ? billsReal.metrics?.["field accuracy"] : `${billsReal?.metrics?.photos ?? 0} queued`}`,
     },
   ];
 
@@ -83,9 +83,9 @@ export async function EvalScorecard({ compact = false }: { compact?: boolean }) 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[1.25rem] font-semibold tracking-tight">Measured Eval Scorecard</h2>
+          <h2 className="text-[1.25rem] font-semibold tracking-tight">Latest results</h2>
           <p className="text-[0.88rem] text-ink-2">
-            Recorded from <code className="mono">evals/results/latest.json</code> · Run <span className="mono">{runDate}</span> · {passCount}/{snap.results.length} suites passed
+            <span className="mono">{runDate}</span> · {passCount}/{snap.results.length} test groups passed
           </p>
         </div>
         {compact && (
@@ -131,7 +131,7 @@ export async function EvalScorecard({ compact = false }: { compact?: boolean }) 
               {r.cases.length > 0 && (
                 <details className="px-5 py-3">
                   <summary className="cursor-pointer text-[0.84rem] font-medium text-ink-2 hover:text-ink">
-                    {r.cases.filter((c) => c.ok).length}/{r.cases.length} cases passing — show individual results
+                    {r.cases.filter((c) => c.ok).length}/{r.cases.length} passed · Show results
                   </summary>
                   <ul className="mt-3 divide-y divide-line text-[0.84rem]">
                     {r.cases.map((c) => (

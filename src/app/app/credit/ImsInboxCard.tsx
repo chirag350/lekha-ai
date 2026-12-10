@@ -62,9 +62,9 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
     <section className="min-w-0 overflow-hidden rounded-[20px] bg-card ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ground px-5 py-3.5">
         <div>
-          <h2 className="text-[1.02rem] font-semibold">2026 GST IMS Inbox · Accept, Reject, or Park</h2>
+          <h2 className="text-[1.02rem] font-semibold">Review supplier bills in IMS</h2>
           <p className="text-[0.84rem] text-ink-2">
-            Supplier bills only count in your monthly Safe ITC after IMS Accept. Reject flags mismatches back for GSTR-1A correction; Pending pauses goods still in transit.
+            Accept bills that match, reject bills with errors, or choose Pending if you need more time.
           </p>
         </div>
         <Chip tone="blue">{items.length} bills</Chip>

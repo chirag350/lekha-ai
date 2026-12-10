@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Lekha.ai — Your GST clerk on WhatsApp",
     short_name: "Lekha",
-    description: "Send any bill on WhatsApp or Telegram. Lekha reads it, protects your tax credit and gets your GST return ready for your OK.",
+    description: "Read bills, track business deadlines and review your GST return with Lekha.",
     lang: "en-IN",
     dir: "ltr",
     start_url: "/app?source=pwa",

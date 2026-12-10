@@ -1,9 +1,8 @@
 "use client";
-import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Calculator, Camera, Compass, FileWarning, Globe, Lock, Mic, Radio, ShieldCheck, Store, Truck, Volume2, WifiOff } from "lucide-react";
+import { ArrowRight, Camera, Lock, Mic, Store, Truck, Volume2, WifiOff } from "lucide-react";
 import { Chip, SimBadge, TelegramIcon } from "@/components/brand";
 import { TALKS } from "@/story/research";
-import { DEMO_PIN, TEAM } from "@/story/script";
+import { DEMO_PIN } from "@/story/script";
 import { FromLekha, FromOwner, Law, Lit, Paper, PinPad, Plate, PRow, Replies, Rv, Thread, inr } from "./parts";
 
 export type SceneProps = {
@@ -55,10 +54,10 @@ function Bag({ step }: SceneProps) {
       </div>
       <Rv on={step >= 3} d={200} className="flex items-center gap-3 rounded-[6px] border border-dashed border-mark/70 px-3 py-2 text-[0.82rem]">
         <span className="grid size-5 place-items-center rounded-full bg-mark text-[0.68rem] font-bold text-ink">6</span>
-        <span><span className="font-semibold">DRC-01C + FSSAI + ESI + 43B(h)</span> <span className="text-band-ink/65">· statutory dates buried outside billing apps</span></span>
+        <span><span className="font-semibold">Government notices and due dates</span> <span className="text-band-ink/65">· scattered across emails and websites</span></span>
       </Rv>
-      <Rv on={step >= 2} className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
-        {[["₹20,000", "real FSSAI fine heard in field"], ["₹100/day", "Form D-1 & late fee exposure"], ["₹54,000", "at-risk GST credit frozen"]].map(([v, k], i) => (
+      <Rv on={step >= 0} className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
+        {[["₹20,000", "Fine paid by a canteen"], ["₹100/day", "Example daily late fee"], ["₹54,000", "GST credit on hold"]].map(([v, k], i) => (
           <Rv key={v} on={step >= 2} d={i * 120}>
             <div className="amount text-[1.55rem] text-mark">{v}</div>
             <div className="mt-1 text-[0.78rem] leading-snug text-band-ink/65">{k}</div>
@@ -96,17 +95,17 @@ function Send({ step }: SceneProps) {
         </div>
       </Paper>
       <Thread note="Telegram · web · inbox" className="absolute right-0 top-0 w-[272px]">
-        <Rv on={step >= 0}><FromOwner className="flex items-center gap-2"><Camera className="size-4 text-mark" strokeWidth={1.75} />Photo + mail forwarded</FromOwner></Rv>
+        <Rv on={step >= 0}><FromOwner className="flex items-center gap-2"><Camera className="size-4 text-mark" strokeWidth={1.75} />Bill and email sent</FromOwner></Rv>
         <Rv on={step >= 1}>
           <FromLekha>
             <div className="font-semibold">Shakti Steel · ₹1,41,600</div>
-            <div className="mt-1 text-[0.8rem] text-ink-2">Pollution CTO renewal (2 Jan) pinned from forwarded mail.</div>
+            <div className="mt-1 text-[0.8rem] text-ink-2">Pollution permit renewal due 2 January.</div>
             <Replies items={["Yes, save", "Pause / edit"]} picked={step >= 3 ? 0 : undefined} />
           </FromLekha>
         </Rv>
         <Rv on={step >= 3}><FromOwner>Yes, save</FromOwner></Rv>
         <Rv on={step >= 3} d={350}>
-          <FromLekha>Saved &amp; scheduled. Custom dates and alerts remain under your control.<div className="mt-1.5 flex flex-wrap gap-1.5"><Chip tone="safe">₹21,600 credit safe</Chip><Chip tone="ink">CTO pinned</Chip></div></FromLekha>
+          <FromLekha>Bill saved. Reminder set.<div className="mt-1.5 flex flex-wrap gap-1.5"><Chip tone="safe">₹21,600 credit safe</Chip><Chip tone="ink">Renewal reminder set</Chip></div></FromLekha>
         </Rv>
       </Thread>
     </div>
@@ -130,9 +129,9 @@ function Hosur({ step }: SceneProps) {
         </div>
       </Paper>
       <Rv on={step >= 1} className="absolute left-0 top-[200px] w-[230px] rounded-2xl bg-card p-4 text-[0.84rem] shadow-[var(--shadow)] ring-1 ring-line">
-        <div className="font-semibold">Diwali staff lunch · s.17(5)</div>
+        <div className="font-semibold">Diwali staff lunch</div>
         <div className="mt-1.5 flex items-center justify-between gap-2"><span className="text-ink-2">Annapoorna</span><span className="amount text-[1.05rem] text-risk">₹3,825</span></div>
-        <div className="mt-2"><Chip tone="ink">Food credit blocked</Chip></div>
+        <div className="mt-2"><Chip tone="ink">No tax credit</Chip></div>
       </Rv>
       <Thread title="Credit Guard" note="Lekha" className="absolute right-0 top-[44px] w-[280px]">
         <Rv on={step >= 1}>
@@ -147,7 +146,7 @@ function Hosur({ step }: SceneProps) {
         <Rv on={step >= 2} d={200}>
           <FromLekha className="max-w-full">
             <div className="text-[0.78rem] text-ink-3">Reminder for Hosur Castings</div>
-            <p className="mt-1 text-[0.8rem] leading-snug">Hello Hosur Castings, invoice HC/26/412 (₹3,54,000) is not in our GSTR-2B yet, holding ₹54,000 credit. Please file soon!</p>
+            <p className="mt-1 text-[0.8rem] leading-snug">Hello, could you file invoice HC/26/412? It’s missing from our GSTR-2B. Thank you.</p>
             <Replies items={["Approve & send", "Edit"]} picked={step >= 3 ? 0 : undefined} />
           </FromLekha>
         </Rv>
@@ -183,11 +182,10 @@ function Faded({ step, speaking }: SceneProps) {
         <div className="font-semibold">Two readings</div>
         <div className="mt-2 flex items-center justify-between gap-2"><span className="text-ink-2">Bill number</span><Chip tone="amber">can&apos;t read</Chip></div>
         <div className="mt-1.5 flex items-center justify-between gap-2"><span className="text-ink-2">CGST</span><Chip tone="amber">don&apos;t agree</Chip></div>
-        <div className="mt-2.5 text-[0.76rem] text-ink-3">Nothing is filled in by guessing.</div>
       </Rv>
       <Thread note="Telegram · web" className="absolute right-0 top-0 w-[280px]">
         <Rv on={step >= 2}>
-          <FromLekha>I can&apos;t read the bill number cleanly. Type it, edit it on the web, or send a voice note?<Replies items={["Edit", "Voice note"]} picked={step >= 3 ? 1 : undefined} /></FromLekha>
+          <FromLekha>I can’t read the bill number. Can you type it or send a voice note?<Replies items={["Edit", "Voice note"]} picked={step >= 3 ? 1 : undefined} /></FromLekha>
         </Rv>
         <Rv on={step >= 3}>
           <FromOwner className="flex items-center gap-2.5">
@@ -203,11 +201,11 @@ function Faded({ step, speaking }: SceneProps) {
         <Rv on={step >= 3} d={300}>
           <div className="ml-auto max-w-[88%] text-right text-[0.8rem]">
             <div lang="kn" className="text-ink-2">ಬಿಲ್ ನಂಬರ್ SG 4471 ಅಂತ ಇದೆ.</div>
-            <div className="text-ink-3">“It says bill number SG 4471.” · Sarvam Saaras</div>
+            <div className="text-ink-3">“It says bill number SG 4471.”</div>
           </div>
         </Rv>
         <Rv on={step >= 4}>
-          <FromLekha>Got it: <span className="font-mono font-semibold">SG/4471</span>. Confirm tax manually: CGST ₹864, SGST ₹864.<Replies items={["Correct", "Edit fields"]} /></FromLekha>
+          <FromLekha>Got it: <span className="font-mono font-semibold">SG/4471</span>. Please check the tax: CGST ₹864, SGST ₹864.<Replies items={["Correct", "Edit fields"]} /></FromLekha>
         </Rv>
       </Thread>
     </div>
@@ -229,7 +227,7 @@ function Notice({ step }: SceneProps) {
         </div>
         <div className="flex items-end justify-between gap-4 px-4 py-3">
           <div>
-            <div className="text-[0.8rem] text-ink-2">GSTR-3B vs 2B gap · Sep 2026 + TDS short payment</div>
+            <div className="text-[0.8rem] text-ink-2">GST credit difference · September 2026</div>
             <div className="amount mt-1 text-[2.3rem]">₹30,800</div>
           </div>
           <Rv on={step >= 0} className="text-right">
@@ -239,7 +237,7 @@ function Notice({ step }: SceneProps) {
         </div>
         <Rv on={step >= 0} className="border-t border-line bg-risk-soft/60 px-4 py-2 text-[0.8rem] text-risk">Next GSTR-1 blocked until she replies · <span className="font-mono">Rule 59(6)</span></Rv>
       </div>
-      <Thread title="Notice & Inbox Triage" note="Lekha · September">
+      <Thread title="Notice and email" note="Lekha · September">
         {rows.map((r) => (
           <Rv key={r.no} on={r.on} d={r.d}>
             <div className="flex items-center justify-between gap-3 rounded-xl bg-ground px-3 py-2">
@@ -253,8 +251,8 @@ function Notice({ step }: SceneProps) {
         ))}
         <Rv on={step >= 2} d={300}>
           <div className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 ring-1 ring-line">
-            <div><div className="text-[0.86rem] font-semibold">Part B draft + TRACES deadline pinned</div><div className="text-[0.74rem] text-ink-3">₹20,000 explained · ITNS 281 added to calendar</div></div>
-            <Chip tone="amber">Owner reviews · CA if unsure</Chip>
+            <div><div className="text-[0.86rem] font-semibold">Reply drafted and TDS deadline added</div><div className="text-[0.74rem] text-ink-3">The bills explain ₹20,000</div></div>
+            <Chip tone="amber">Ready to review</Chip>
           </div>
         </Rv>
       </Thread>
@@ -282,7 +280,7 @@ function Trucks({ step }: SceneProps) {
         <span className="font-mono absolute left-[50%] top-[64%] text-[0.72rem] text-ink-3">860 km</span>
       </div>
       <div className="overflow-hidden rounded-2xl bg-card shadow-[var(--shadow)] ring-1 ring-line">
-        <div className="flex items-center justify-between gap-2 border-b border-line bg-ground px-4 py-2"><span className="text-[0.86rem] font-semibold">E-way bill · Truck Shield</span><SimBadge /></div>
+        <div className="flex items-center justify-between gap-2 border-b border-line bg-ground px-4 py-2"><span className="text-[0.86rem] font-semibold">E-way bill</span><SimBadge /></div>
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div>
             <Plate no="KA 51 AC 7788" />
@@ -295,7 +293,7 @@ function Trucks({ step }: SceneProps) {
           {step >= 1 ? <Chip tone="safe">Extended</Chip> : <Chip tone="amber">8-hour window</Chip>}
         </Rv>
         <Rv on={step >= 0} className="flex items-center justify-between gap-2 border-t border-line px-4 py-2 text-[0.84rem]">
-          <span className="text-ink-2">If stopped after that <Law className="ml-1">s.129</Law></span><span className={`amount text-[1.15rem] ${step >= 1 ? "text-ink-3 line-through decoration-2" : "text-risk"}`}>₹1,80,000</span>
+          <span className="text-ink-2">Possible fine after expiry <Law className="ml-1">s.129</Law></span><span className={`amount text-[1.15rem] ${step >= 1 ? "text-ink-3 line-through decoration-2" : "text-risk"}`}>₹1,80,000</span>
         </Rv>
       </div>
       <Rv on={step >= 2} className="rounded-2xl bg-card px-4 py-3 shadow-[var(--shadow-sm)] ring-1 ring-line">
@@ -303,7 +301,7 @@ function Trucks({ step }: SceneProps) {
           <div className="min-w-0"><div className="text-[0.86rem] font-semibold">Delivery challan <span className="font-mono font-normal">VPW/DC/014</span></div><div className="text-[0.76rem] text-ink-3">Gear blanks to Hosur Heat Treaters · dated 190 days ago</div></div>
           <Chip tone="risk">No e-way bill</Chip>
         </div>
-        <div className="mt-1.5 text-[0.76rem] text-ink-2">Documents over 180 days old are refused (from 1 Jan 2025). Told before loading.</div>
+        <div className="mt-1.5 text-[0.76rem] text-ink-2">This document is too old to use for an e-way bill.</div>
       </Rv>
     </div>
   );
@@ -360,9 +358,8 @@ function Cafe({ step, speaking }: SceneProps) {
 function Return({ step, gate }: SceneProps) {
   const rows = [
     { k: "Tax on her sales", sub: "9 sale bills · ₹8,31,200 taxable", v: 149616, on: step >= 0 },
-    { k: "Credit she can use", sub: "7 eligible bills (excl. ₹3,825 s.17(5))", v: 52524, on: step >= 0, d: 120 },
-    { k: "Waiting for suppliers", sub: "HC/26/412 ₹54,000 · SG/4471 ₹1,728", v: 55728, on: step >= 0, tone: "text-amber" },
-    { k: "Protected overall", sub: "ITC + s.129 fine + DRC-01C + s.17(5)", v: 257825, on: step >= 0, d: 150, tone: "text-safe" },
+    { k: "Credit she can use", sub: "7 eligible bills", v: 52524, on: step >= 0, d: 120 },
+    { k: "Credit on hold", sub: "HC/26/412 ₹54,000 · SG/4471 ₹1,728", v: 55728, on: step >= 0, tone: "text-amber" },
   ];
   const filed = gate.done;
   return (
@@ -394,43 +391,9 @@ function Return({ step, gate }: SceneProps) {
           <PinPad active={!filed} done={filed} pin={DEMO_PIN} onDone={gate.submit} />
         </div>
         <Rv on={filed} className="mt-3 space-y-2">
-          <Chip tone="safe">Filed · Compliance Pack ready</Chip>
+          <Chip tone="safe">Filed in demo</Chip>
           <SimBadge className="!whitespace-normal !text-[0.6rem]" />
         </Rv>
-      </Rv>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- 9. 7 Lyzr agents & deterministic engine */
-const AGENTS = [
-  { k: "Router & Intake", Icon: Compass, ev: "EN / HI / KN voice + text", s: 0 },
-  { k: "Reader & Verifier", Icon: Camera, ev: "dual-pass image OCR · asks if unsure", s: 1 },
-  { k: "Credit & Truck Shield", Icon: ShieldCheck, ev: "deterministic TS · IMS · 180d checks", s: 1 },
-  { k: "Compliance Rules", Icon: BookOpenCheck, ev: "cited GST, FSSAI, TDS, ESI, 43B(h)", s: 2 },
-  { k: "Inbox & Notice Triage", Icon: FileWarning, ev: "vendor PDFs + TRACES, FSSAI mail", s: 2 },
-  { k: "Returns & Exports", Icon: Truck, ev: "exact rupee math · Tally/Excel/JSON", s: 2 },
-] as const;
-function Idea({ step }: SceneProps) {
-  return (
-    <div className="absolute inset-0 flex flex-col gap-2">
-      <div className="flex items-center justify-between text-[0.8rem] text-ink-3"><span>7 Lyzr agents + deterministic TypeScript engine</span><span className="font-mono">Next.js 16 · Postgres</span></div>
-      {AGENTS.map(({ k, Icon, ev, s }, i) => (
-        <Rv key={k} on={step >= 0} d={i * 40}>
-          <div className={`grid grid-cols-[1.8rem_9.2rem_1fr] items-center gap-3 rounded-xl px-3 py-2 transition-colors duration-500 ${step >= s && step < s + 2 ? "bg-mark" : step >= s ? "bg-card ring-1 ring-line" : "bg-card/60 ring-1 ring-line"}`}>
-            <span className="grid size-7 place-items-center rounded-full bg-card ring-1 ring-line"><Icon className="size-3.5" strokeWidth={1.75} /></span>
-            <span className="text-[0.88rem] font-semibold">{k}</span>
-            <span className="font-mono truncate text-right text-[0.72rem] text-ink-2">{ev}</span>
-          </div>
-        </Rv>
-      ))}
-      <Rv on={step >= 2} className="mt-1 rounded-xl border border-line bg-card px-3.5 py-2.5 text-[0.8rem]">
-        <div className="font-semibold text-safe">Grounded Rules + Qualified CA Fallback</div>
-        <div className="mt-0.5 text-ink-2">FSSAI D-1, FoSCoS annual fees, 43B(h) &amp; GST rules cite law directly; out-of-library questions refuse cleanly and suggest checking with a CA.</div>
-      </Rv>
-      <Rv on={step >= 3} className="rounded-xl bg-band px-3.5 py-2.5 text-band-ink">
-        <div className="flex items-center gap-2 text-[0.84rem] font-semibold"><Calculator className="size-4 text-mark" />Pure TypeScript Tax Math + Inline Manual Edit</div>
-        <div className="mt-0.5 font-mono text-[0.7rem] text-band-ink/65">Zero LLM arithmetic · pgvector RAG · QStash retries · ASP/GSP roadmap</div>
       </Rv>
     </div>
   );
@@ -458,37 +421,13 @@ function Talked({ step }: SceneProps) {
 
 /* ---------------------------------------------------------------- 11. Pricing, growth & Team */
 function Business({ step, links }: SceneProps) {
-  const tiles = [
-    { k: "Free Plan", v: "₹0/mo", sub: "Up to 10 bills/mo · compliance calendar, basic reminders & Q&A", on: step >= 0, hi: false },
-    { k: "Lekha Pro", v: "₹400/mo", sub: "Unlimited bills · ₹350/mo billed yearly (₹4,200/yr) · voice, hi@lekhaai.xyz & exports", on: step >= 0, hi: true },
-  ];
   const cta = "press flex min-h-11 items-center gap-2.5 rounded-2xl px-4 text-[0.88rem] font-medium";
   return (
     <div className="absolute inset-0 flex flex-col gap-3 text-ink">
-      <div className="grid grid-cols-2 gap-2.5">
-        {tiles.map((t) => (
-          <Rv key={t.k} on={t.on}>
-            <div className={`h-full rounded-2xl p-3.5 transition-colors duration-500 ${t.hi ? "bg-mark" : "bg-card"}`}>
-              <div className="text-[0.78rem] font-medium text-ink-2">{t.k}</div>
-              <div className="amount mt-1 text-[1.45rem]">{t.v}</div>
-              <div className="mt-1 text-[0.72rem] leading-snug text-ink-2">{t.sub}</div>
-            </div>
-          </Rv>
-        ))}
-      </div>
-      <Rv on={step >= 2} className="rounded-2xl bg-card p-4">
-        <div className="text-[0.78rem] font-semibold uppercase tracking-wide text-ink-3">Team wrapchiktech · PS 3.1</div>
-        <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-[0.98rem] font-semibold">
-          {TEAM.map((n) => <span key={n}>{n}</span>)}
-        </div>
-        <p className="mt-2 text-[0.78rem] text-ink-2">Direct-to-MSME focus across GST (with 2026 IMS), FSSAI, ESI/PF, TDS &amp; MSME 43B(h), plus 1-click CA Compliance Pack exports.</p>
-      </Rv>
-      <Rv on={step >= 2} className="mt-auto grid grid-cols-2 gap-2 text-band-ink">
-        <a href="/demo?as=owner" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Vijaya Machine Shop<ArrowRight className="ml-auto size-4" /></a>
+      <Rv on={step >= 0} className="mt-auto grid grid-cols-2 gap-2 text-band-ink">
+        <a href="/demo?as=owner" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Vijaya’s machine shop<ArrowRight className="ml-auto size-4" /></a>
         <a href="/demo?as=canteen" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><Store className="size-4 text-mark" strokeWidth={1.75} />Annapoorna Canteen<ArrowRight className="ml-auto size-4" /></a>
-        {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send Lekha a bill</a>}
-        <Link href="/judges" className={`${cta} bg-white/10 ring-1 ring-white/20 hover:ring-white/50 ${links.telegram ? "" : "col-span-2"}`}><Globe className="size-4" strokeWidth={1.75} />For Judges &amp; Architecture</Link>
-        <a href="/evals" className={`${cta} col-span-2 bg-white/10 ring-1 ring-white/20 hover:ring-white/50`}><Radio className="size-4 text-mark" strokeWidth={1.75} />View Live Eval Scorecard</a>
+        {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send a bill on Telegram</a>}
       </Rv>
     </div>
   );
@@ -496,6 +435,6 @@ function Business({ step, links }: SceneProps) {
 
 export const SCENES: Record<string, (p: SceneProps) => React.ReactNode> = {
   bag: Bag, send: Send, hosur: Hosur, faded: Faded, notice: Notice, trucks: Trucks, cafe: Cafe,
-  return: Return, idea: Idea, talked: Talked, business: Business,
+  return: Return, talked: Talked, business: Business,
 };
 
