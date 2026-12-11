@@ -25,10 +25,10 @@ The WhatsApp code stays in the repo (`src/channels/whatsapp.ts`) behind `WHATSAP
 ## Build list
 
 1. `WHATSAPP_ENABLED` flag in `env.ts`; one helper (`whatsappOn`, `waStart`) in `src/lib/links.ts`; every `wa.me` bot link goes through it. Webhook ignores messages while off; `deliver` never picks WhatsApp while off. Telegram onboarding stops asking to link a WhatsApp number while off.
-2. `WhatsAppWhy` (`src/components/WhatsAppNote.tsx`): a green WhatsApp circle with a "soon" dot beside the Telegram button, opening a small "Lekha on WhatsApp is built and ready" popover. Also opened from the stack chip, the final call to action, `/try` and login.
-3. Landing: all WhatsApp copy stays ("Your GST clerk on WhatsApp and Telegram"). Telegram is the button that works today; WhatsApp shows "Waiting on Meta" in the hero, stack card, channel list and final call to action. Final QR points to Telegram.
+2. `WhatsAppWhy` (`src/components/WhatsAppNote.tsx`): a green WhatsApp circle with a "soon" dot beside the Telegram button, opening a small "Lekha on WhatsApp is built and ready" popover. Also opened from the stack chip, the final call to action, `/try`, `/judges`, and `/login`.
+3. Landing: Telegram is the primary channel button that works today (`Start on Telegram`); WhatsApp shows "Built, waiting on Meta" / "Coming soon" in the hero, channel list, and final call to action. Final QR points to Telegram.
 4. Login: "Log in with Telegram" copy (the code flow already works on Telegram).
-5. `/try`: one page for judges — Telegram QR + button, web chat, demo businesses, WhatsApp note, link to `/live`.
+5. `/try`: one page for judges — Telegram QR + button, web chat, the three demo businesses (`RoleCards`: *Vijaya Precision Works*, *Annapoorna Canteen & Mess*, *JanAI Café*), WhatsApp note, link to `/live`.
 6. `/live` + `/api/live`: the last 30 incoming messages from all channels (kind, channel, language, reply time, masked person), and today's totals. Polls every 3 s. No message text is shown.
 
 Customer-side links (`wa.me/?text=` to forward a reminder to a supplier from the owner's own WhatsApp) stay: they don't use a bot.

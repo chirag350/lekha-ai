@@ -1,33 +1,36 @@
 ---
 name: Lekha.ai
-description: Your GST clerk on WhatsApp — money first, in plain words, in English, हिन्दी and ಕನ್ನಡ.
+description: Bills, taxes and deadlines — money first, in plain words, in English, हिन्दी and ಕನ್ನಡ.
 colors:
   counter-grey: "#f7f6f2"
   counter-grey-deep: "#eceae3"
   standee-white: "#ffffff"
   ink: "#111512"
-  ink-2: "#3d4466"
-  ink-3: "#5c6380"
+  ink-2: "#3d433f"
+  ink-3: "#636a65"
   band: "#111512"
   band-deep: "#0a0d0b"
   band-2: "#2b322d"
   band-ink: "#f7f6f2"
   mark: "#ffd84a"
   mark-soft: "#fff3c2"
-  safe: "#0a7342"
-  safe-soft: "#dcf1e5"
-  risk: "#c2321c"
-  risk-soft: "#fbe4df"
-  amber: "#9a5b00"
+  mark-deep: "#8a6a00"
+  safe: "#0a7a46"
+  safe-soft: "#ddf3e6"
+  risk: "#c4361d"
+  risk-soft: "#fbe5df"
+  amber: "#8f5600"
   amber-bright: "#f2a900"
   amber-soft: "#fcedc9"
-  blue: "#2147c2"
-  blue-soft: "#e3e9fb"
-  sim: "#4a5170"
-  line: "#d9ddd3"
-  line-strong: "#c3c8bc"
+  blue: "#2350d8"
+  blue-soft: "#e5ebfc"
+  sim: "#4d5450"
+  line: "#e2e0d8"
+  line-strong: "#cbc8bd"
   whatsapp: "#128c4a"
   whatsapp-deep: "#0d6b47"
+  telegram: "#1f8ac4"
+  telegram-deep: "#17709f"
 typography:
   display:
     fontFamily: "Geist, Noto Sans Devanagari, Noto Sans Kannada, system-ui, sans-serif"
@@ -124,7 +127,7 @@ components:
 
 **Creative North Star: "Highlighter on a bill"** (replaced "The Counter Standee" on 2026-12-03)
 
-A real bill on the counter, marked up with a yellow highlighter: the yellow shows what Lekha read and what matters. Near-black ink carries structure (buttons, official card headers, dark landing sections); warm white is the ground. Lekha still speaks money first: one big rupee amount, one plain state, said in the owner's language. The landing page sells (Persuade). The owner app, the accountant console, JanAI and the driver link are working tools (Operate). Both use the same tokens and differ only in how loud they are.
+A real bill on the counter, marked up with a yellow highlighter: the yellow shows what Lekha read and what matters. Near-black ink carries structure (buttons, official card headers, dark landing sections); warm white is the ground. Lekha still speaks money first: one big rupee amount, one plain state, said in the owner's language. The landing page sells (Persuade). The owner app, JanAI Café, the driver link, `/judges`, and `/evals` are working tools (Operate). Both use the same tokens and differ only in how loud they are.
 
 The system is light-only and flat. The use scene is a shop counter in daylight, on a cheap Android phone, and a judge's laptop. Structure comes from white cards on counter-grey, and the deep ink band marks what is official. Each colour has exactly one job. Rubber stamps, ledger paper, tilted state graphics and "thump" animations were the old look, and the redesign rejects them.
 
@@ -137,24 +140,25 @@ The system is light-only and flat. The use scene is a shop counter in daylight, 
 
 ## Colors
 
-Restrained on Operate surfaces and committed on the landing page, where full-bleed band sections (problem, agents, final call) own whole screens.
+Restrained on Operate surfaces and committed on the landing page, where full-bleed band sections (A month at Vijaya's shop, the privacy card, final call, footer) and the marker-yellow Try-it band own whole screens.
 
 ### Primary
-- **Ink Band** (`#111512`): primary buttons, active nav, the user's own chat messages, dark landing sections (hero demo stage, agents, final call). Hover uses `#2b322d`.
-- **Marker** (`#ffd84a`, soft `#fff3c2`): the highlighter. Fields Lekha read, the hero headline stroke, the result amount, the selected return line. Background only, always with ink text; never text colour on white.
+- **Ink Band** (`#111512`): primary buttons, active nav, the user's own chat messages, dark landing sections (`Month`, `PrivacyCard`, `FinalCta`, `Footer`). Hover uses `#2b322d`.
+- **Marker** (`#ffd84a`, soft `#fff3c2`, deep `#8a6a00`): the highlighter. Fields Lekha read, the hero headline stroke, the Try-it band, the result amount, the selected return line. Background only, always with ink text; never text colour on white.
 
 ### Neutral
-- **Counter Grey** (`#eff1ec`): the page ground everywhere. `#e3e7df` is the second neutral for quiet fills and skeletons.
+- **Counter Grey** (`#f7f6f2`): the page ground everywhere. `#eceae3` (`--ground-2`) is the second neutral for quiet fills and skeletons.
 - **Standee White** (`#ffffff`): cards and panels.
-- **Ink** (`#121a3d` / `#3d4466` / `#5c6380`): text from primary down to tertiary. Tertiary passes AA on both grounds.
-- **Line** (`#d9ddd3` / `#c3c8bc`): dividers, and borders on ghost controls.
+- **Ink** (`#111512` / `#3d433f` / `#636a65`): text from primary down to tertiary. Tertiary passes AA on both grounds.
+- **Line** (`#e2e0d8` / `#cbc8bd`): dividers, and borders on ghost controls.
 
 ### State (one job each)
-- **Safe** `#0a7342` on `#dcf1e5`: safe, filed, approve and file, money earned.
-- **Risk** `#c2321c` on `#fbe4df`: at risk, not filed, rupees lost. On band backgrounds, risk amounts lighten to `#ff8a73`.
-- **Amber** `#9a5b00` text, `#f2a900` dots, on `#fcedc9`: needs you, reading, waiting, demo data.
-- **Blue** `#2147c2` on `#e3e9fb`: links, focus ring, draft, sale bills, the selected row.
-- **Sim** `#4a5170`: only the dashed "SIMULATED MOCK GST PORTAL" badge.
+- **Safe** `#0a7a46` on `#ddf3e6`: safe, filed, approve and file, money earned.
+- **Risk** `#c4361d` on `#fbe5df`: at risk, not filed, rupees lost. On band backgrounds, risk amounts lighten to `#ff8a73`.
+- **Amber** `#8f5600` text, `#f2a900` dots, on `#fcedc9`: needs you, reading, waiting, demo data.
+- **Blue** `#2350d8` on `#e5ebfc`: links, focus ring, draft, sale bills, the selected row.
+- **Sim** `#4d5450`: only the dashed "SIMULATED MOCK GST PORTAL" badge.
+- **Channels**: WhatsApp (`#128c4a` / `#0d6b47`) and Telegram (`#1f8ac4` / `#17709f`).
 
 **The One Job Rule.** Green never decorates, red never warns about anything but money or a deadline, and amber always means a person is needed.
 
@@ -164,7 +168,7 @@ Restrained on Operate surfaces and committed on the landing page, where full-ble
 
 - **Display** (600, -0.035em, 1.02): landing headings only. Under hi/kn the line height opens to 1.3 and tracking returns to 0.
 - **Headline** (500, -0.02em): page titles in the app (1.75–2rem fixed) and section subheads.
-- **Amount** (600, -0.03em, tabular): every rupee figure. Indian grouping (₹1,13,280) in every language, including React Bits CountUp, which was changed to lakh grouping.
+- **Amount** (600, -0.03em, tabular): every rupee figure. Indian grouping (₹1,13,280) in every language.
 - **Body** (17px / 1.55, 1.7 for hi/kn): prose at a 65ch measure or less.
 - **Label** (13px, 500, ink-3): field labels and column heads. Sentence case, never tracked caps.
 - **Mono**: bill numbers, GSTINs, vehicle numbers, simulated refs.
@@ -189,15 +193,17 @@ Cards 14px, the standee and landing product cards 16px, buttons and inputs 12px.
 
 - **Hero demo** (`src/components/marketing/HeroDemo.tsx`): a dark stage with a sample tax invoice and a WhatsApp phone on one clock. Steps Send · Read · Check · Safe on a clickable rail with pause; fields light up in marker as the beam passes; checks tick; the credit counts up. Pauses off screen; under reduced motion each step shows its finished state.
 - **App frame** (`src/components/app/Shell.tsx`): sidebar with the business card, a "Send a bill" button, large labelled nav, an Ask Lekha card and a labelled Log out. Phones: a bottom bar of four places with Ask Lekha raised in the middle (no floating button); Trucks is reached from Home.
-- **Owner home** (`src/app/app/page.tsx`): one status sentence ("3 things need your OK"), money `Stat` cards that each say what the number means, the return as a marker-yellow card with its due date, then bills to check with explicit Open buttons.
+- **Owner home** (`src/app/app/page.tsx`): one status sentence ("3 things need your OK"), money `Stat` cards, a 4-item module radar (`Compliance`, `Inbox`, `Bills`, `Trucks`), the return as a marker-yellow card with its due date and Compliance Pack ZIP download, then bills to check with explicit Open buttons.
+- **2026 IMS Inbox & GSTR-2B fetch** (`src/app/app/credit/ImsInboxCard.tsx`, `Upload2b.tsx`): interactive Accept / Reject / Pending pills on confirmed purchase bills plus GSTR-2B JSON upload and demo/portal fetch.
+- **gst.gov.in filing guide** (`src/components/app/PortalGuide.tsx`): step-by-step GSTR-1 and GSTR-3B portal instructions on the Return page with copyable box amounts.
 - **Page titles** (`PageTitle`): every page has one plain line under its title saying what the page is for. Owners may have basic computer skills only.
 - **Ask Lekha** (`AskDrawer.tsx` + `Chat` variant "panel"): one header, an opening message from Lekha with tap-to-ask questions, ink user bubbles, soft grey Lekha bubbles, one pill-shaped message box with attach, mic and send.
 - **Sidebar** folds to icons (`SidebarFrame.tsx`, remembered in localStorage); every label inside hides through the `sb` group's `data-collapsed`.
-- **Guided tours** (`src/components/Tour.tsx`, driver.js): one per surface (owner home, accountant clients, JanAI home, JanAI visit), anchored on `data-tour` attributes, skipping anything not on screen. They start once on demo data and replay from the "Tour" button. Styles live in `src/components/tour.css`.
+- **Guided tours** (`src/components/Tour.tsx`, driver.js): one per surface (`owner` on `/app`, `janai` on `/janai`, `janai-visit` on `/janai/*`), anchored on `data-tour` attributes, skipping anything not on screen. They start once on demo data and replay from the "Tour" button. Styles live in `src/components/tour.css`.
 - **Demo PINs** are never a secret on demo data: `DemoPin` shows "Demo PIN 2468 · Tap to fill" next to every PIN prompt.
 - **JanAI Café**: owner card and a vertical three-step stepper (Consent, Visit, Help) on the left, the current step on the right; consent has language tabs, opening in the page language on demo data and marking the owner's language.
-- **Story mode** (`/story`, `src/components/story/`): one room lit two ways, the band for "before" and "next", warm daylight for the month and the build. The narrated text sits left and the sentence being spoken gets the marker stroke (`.say`); the scene on the right changes on the same line, drawn on a fixed 520 × 560 sheet and scaled to fit. Progress is a timeline of chapters filled in marker. Under reduced motion scenes switch states without moving. The landing teaser is `Month.tsx`: the six problems as a ledger on the band, each row opening its chapter.
-- **Demo entry** (`src/components/RoleCards.tsx`): shop owner, accountant and JanAI Café demo cards, on the login page and the landing page. `/demo` links are plain `<a>` so they are never prefetched (prefetching would start a demo session).
+- **Story mode** (`/story`, `src/components/story/`): 10 chapters lit two ways — the band for "before" and "next", warm daylight for the month and interviews. The narrated text sits left and the sentence being spoken gets the marker stroke (`.say`); the scene on the right changes on the same line, drawn on a fixed 520 × 560 sheet and scaled to fit. Progress is a timeline of chapters filled in marker. Under reduced motion scenes switch states without moving. The landing teaser is `Month.tsx`: six dated/interview highlights as a ledger on the band, each row opening its chapter.
+- **Demo entry** (`src/components/RoleCards.tsx`): *Vijaya Precision Works* (`owner`), *Annapoorna Canteen & Mess* (`canteen`), and *JanAI Café* (`janai`) demo cards, on the login page, `/try`, and the landing page. `/demo` links are plain `<a>` so they are never prefetched (prefetching would start a demo session).
 - **Feature tiles** (`Tile` / `Tray` in `src/components/marketing/Tile.tsx`): title, one line, then the real screen in a tray, laid out as a 6-column bento.
 - **Chip** (`Chip` in `src/components/brand.tsx`): `safe | risk | amber | ink | blue`. Safe shows a tick; the rest show a dot. Always a word, never colour alone.
 - **SimBadge**: a dashed sim-coloured outline in mono, with the exact words "SIMULATED MOCK GST PORTAL" in every language.

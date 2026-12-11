@@ -13,8 +13,8 @@ A small Indian enterprise (sole proprietor, partnership, LLP, or company — wit
 _Avoid_: Account, client (except from the **Accountant**'s point of view)
 
 **Accountant**:
-A person who looks after many **Businesses**, reviews **Notices** and **Tax & Accounting** questions, and can approve **Returns**.
-_Avoid_: CA (in copy), bookkeeper
+An external qualified CA or tax advisor who helps a **Business** review **Notices**, **Compliance Packs** (Tally XML, Excel registers, GSTR-1 JSON, source bills, audit log), and complex **Tax & Accounting** questions. (The separate in-app accountant console was retired in favour of direct MSME self-service and 1-click CA exports.)
+_Avoid_: Bookkeeper
 
 **Operator**:
 A trained local helper at a **JanAI Café** who assists an **Owner** with uploads and paperwork without ever holding the **Owner**'s approval power.
@@ -57,8 +57,11 @@ A GREEN, AMBER, or RED record of how reliably a **Supplier** files, built solely
 The digital permit that must travel with goods on a **Sale Bill** above the legal value limit.
 
 **Return**:
-The monthly or quarterly (QRMP) GST filing for a **Business**, drafted as GSTR-1 and GSTR-3B. Every number in it points back to its **Bills**.
+The monthly or quarterly (QRMP) GST filing for a **Business**, drafted as GSTR-1 and GSTR-3B with a step-by-step `gst.gov.in` filing guide and 1-click **Compliance Pack** ZIP export. Every number in it points back to its **Bills**.
 _Avoid_: Filing (as a noun), report
+
+**Compliance Pack**:
+The 1-click ZIP downloaded from the **Owner**'s Return or Home screen (`tally_vouchers.xml`, Excel registers, sales/purchases CSVs, GSTR-1 JSON, source bills, 2026 IMS decisions and credit-note reversals, s.17(5) flags/overrides, dated rule citations, Notice drafts, and `audit_log`).
 
 **Notice**:
 A tax or regulatory demand or mismatch intimation (such as DRC-01B, DRC-01C, or ASMT-10) whose reply is drafted from the **Business**'s own books for the **Accountant** to sign.
@@ -89,20 +92,10 @@ The step where a person must say yes (including with a 4-digit PIN for **Returns
 What Lekha.ai does when a rule question cannot be answered from verified sources: **Tax & Accounting** questions go to the linked **Accountant**, while **Licensing & Regulatory** questions (such as FSSAI, Trade, Labour, or IEC) point directly to the official regulator portal and never to an **Accountant**.
 
 **JanAI Café**:
-An assisted service desk where an **Operator** helps an **Owner** in person, gated by spoken local-language consent and a separate Café PIN verified on every action.
+An assisted service desk where an **Operator** helps an **Owner** in person, gated by spoken local-language consent and a Café PIN verified on every action (unified Demo PIN `2468` in demos).
 
 **Filing Status**:
-Whether a **Supplier** has filed the return that covers a **Purchase Bill**: filed, not filed, or not checked yet. It is never guessed; it comes only from a GSTR-2B upload, a person marking it, or labelled demo data.
+Whether a **Supplier** has filed the return that covers a **Purchase Bill**: filed, not filed, or not checked yet. It is never guessed; it comes only from a GSTR-2B upload, a portal/demo fetch of labelled demo records, a person marking it, or labelled demo data.
 
 **Demo Business**:
-A clearly labelled sample **Business** with sample **Bills** and **Compliance Tasks**, kept apart from real data and used only for walkthroughs.
-
-## Growth
-
-**Referral**:
-The link between an **Accountant** and a **Business** that joined through that **Accountant**'s personal link.
-_Avoid_: Invite, affiliate
-
-**Commission**:
-Money an **Accountant** earns from a **Referral**: a one-time amount when the **Business** approves its first **Return**, plus a share of its paid plan for twelve months.
-_Avoid_: Bonus, reward, payout (a payout is when a **Commission** is paid)
+A clearly labelled sample **Business** with sample **Bills** and **Compliance Tasks**, kept apart from real data and used only for walkthroughs (*Vijaya Precision Works*, *Manjunath Hardware*, *Annapoorna Canteen & Mess*).
