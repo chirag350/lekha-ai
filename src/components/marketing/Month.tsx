@@ -2,14 +2,14 @@ import { getTranslations } from "next-intl/server";
 import { FileText, Play } from "lucide-react";
 import { storyMinutes } from "@/story/runtime";
 
-/** The dated demo chapters, followed by an interview with a canteen operator. */
+/** Our field research first, followed by the dated demo chapters. */
 const ROWS = [
+  { k: "r2", d: null, ch: "talked" },
   { k: "r1", d: 6, ch: "hosur" },
   { k: "r3", d: 15, ch: "faded" },
   { k: "r4", d: 23, ch: "notice" },
   { k: "r5", d: 26, ch: "trucks" },
   { k: "r6", d: 30, ch: "cafe" },
-  { k: "r2", d: null, ch: "talked" },
 ] as const;
 
 export async function Month() {

@@ -400,7 +400,7 @@ function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number)
               <span className="block"><span className="cover-mark">Vijaya Precision Works</span></span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-[var(--room-ink-2)] sm:text-[1.25rem]">
-              Follow Vijaya through a month of bills, deadlines and a GST return at her fictional machine shop in Peenya.
+              Start with what real business owners told us, then follow Vijaya through a month of bills, deadlines and a GST return at her fictional machine shop in Peenya.
             </p>
             <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
               <button type="button" onClick={() => onPlay(0)} className="press inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-mark px-6 text-[1.05rem] font-semibold text-ink">

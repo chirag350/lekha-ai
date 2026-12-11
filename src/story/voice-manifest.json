@@ -1,189 +1,189 @@
 {
  "model": "bulbul:v4-flash",
  "lines": {
+  "talked.0": {
+   "src": "/story/voice/30aae46f385d.mp3",
+   "ms": 8258,
+   "t": "Before writing code, we interviewed small food brands, a campus canteen, a hostel mess, workshop owners, and drivers."
+  },
+  "talked.1": {
+   "src": "/story/voice/85582e93d774.mp3",
+   "ms": 11827,
+   "t": "A small, unlaunched packaged food brand and relabeller skipped its annual food licence return because it had not started selling yet, and paid a ₹20,000 fine."
+  },
+  "talked.2": {
+   "src": "/story/voice/f9c8ca0addc5.mp3",
+   "ms": 10662,
+   "t": "A campus canteen and a hostel mess told us their biggest headache was dealing with compliance notices and keeping track of paper bills handed to them physically by suppliers."
+  },
+  "talked.3": {
+   "src": "/story/voice/7ec06a71d478.mp3",
+   "ms": 10301,
+   "t": "Workshop and shop owners said late supplier filings held up their tax credit, and payments to small suppliers sometimes slipped past 45 days."
+  },
+  "talked.4": {
+   "src": "/story/voice/fc0758ff25dd.mp3",
+   "ms": 8298,
+   "t": "Staff and drivers often speak Hindi or Kannada at work, while owners want final approval over anything sent or filed."
+  },
   "bag.0": {
-   "src": "/story/voice/d39b41211168.mp3",
-   "ms": 5553,
-   "t": "Vijaya runs a machine shop in Peenya with twelve staff — two lathes and a milling machine."
+   "src": "/story/voice/ebad5d37e39a.mp3",
+   "ms": 11556,
+   "t": "To show how Lekha handles all of this in one month, meet Vijaya — she runs a machine shop in Peenya with twelve staff, two lathes, and a milling machine."
   },
   "bag.1": {
-   "src": "/story/voice/1299b46539be.mp3",
-   "ms": 6033,
+   "src": "/story/voice/c0969a66d668.mp3",
+   "ms": 6137,
    "t": "Her bills go into a plastic bag. Due dates are spread across emails and government websites."
   },
   "bag.2": {
-   "src": "/story/voice/bd8d3e16b403.mp3",
-   "ms": 5640,
+   "src": "/story/voice/dc5e1686441e.mp3",
+   "ms": 6490,
    "t": "A missed deadline can mean a fine. A supplier who files late can hold up her GST credit."
   },
   "bag.3": {
-   "src": "/story/voice/f2ebb3319d5a.mp3",
-   "ms": 3902,
+   "src": "/story/voice/c5d5f7d0ecec.mp3",
+   "ms": 4574,
    "t": "This month, Vijaya sends her bills and government emails to Lekha."
   },
   "send.0": {
-   "src": "/story/voice/e2de781ac2ef.mp3",
-   "ms": 4953,
+   "src": "/story/voice/10c91326d34c.mp3",
+   "ms": 5363,
    "t": "She sends each bill as it arrives and forwards government emails to Lekha."
   },
   "send.1": {
-   "src": "/story/voice/56960e0fd827.mp3",
-   "ms": 8632,
+   "src": "/story/voice/667a95c6e601.mp3",
+   "ms": 8420,
    "t": "Lekha reads the ₹1,41,600 bill from Shakti Steel and finds a licence renewal date in a forwarded notice."
   },
   "send.2": {
    "src": "/story/voice/908b5a737133.mp3",
-   "ms": 9121,
+   "ms": 9586,
    "t": "Shakti Steel Stockists, ₹1,41,600. Bill saved. I’ve added the 2 January renewal deadline to your calendar."
   },
   "send.3": {
-   "src": "/story/voice/2d0355045913.mp3",
-   "ms": 3253,
+   "src": "/story/voice/1d41dd6a9c6b.mp3",
+   "ms": 3783,
    "t": "Vijaya can edit the bill or change a reminder in her browser."
   },
   "hosur.0": {
-   "src": "/story/voice/9ddb339ba43d.mp3",
-   "ms": 8809,
+   "src": "/story/voice/4e54362f0ca1.mp3",
+   "ms": 10998,
    "t": "Castings arrive from Hosur with fifty-four thousand rupees of GST, plus three thousand, eight hundred and twenty-five rupees of tax on the staff Diwali lunch."
   },
   "hosur.1": {
-   "src": "/story/voice/e847b4c6b61c.mp3",
-   "ms": 5787,
+   "src": "/story/voice/cd6bb58e7657.mp3",
+   "ms": 6241,
    "t": "The Hosur bill is missing from her GST records. The staff lunch doesn’t qualify for tax credit."
   },
   "hosur.2": {
-   "src": "/story/voice/0b59e3c034d9.mp3",
-   "ms": 3891,
+   "src": "/story/voice/3dfd5f892659.mp3",
+   "ms": 4797,
    "t": "Lekha sets both amounts aside and drafts a reminder for Hosur."
   },
   "hosur.3": {
-   "src": "/story/voice/7fa0403874c3.mp3",
-   "ms": 2889,
+   "src": "/story/voice/c35190413aa5.mp3",
+   "ms": 3345,
    "t": "Vijaya checks the reminder and sends it from her phone."
   },
   "faded.0": {
-   "src": "/story/voice/d3fc78028281.mp3",
-   "ms": 4860,
+   "src": "/story/voice/d6cdd4b0d75b.mp3",
+   "ms": 5516,
    "t": "A receipt from Sri Ganesh Hardware is so faded that the bill number is hard to read."
   },
   "faded.1": {
-   "src": "/story/voice/14381d1b758f.mp3",
-   "ms": 3957,
+   "src": "/story/voice/a805f6229237.mp3",
+   "ms": 3925,
    "t": "Lekha checks it twice and asks Vijaya for the number."
   },
   "faded.2": {
    "src": "/story/voice/75a7b1823511.mp3",
-   "ms": 3459,
+   "ms": 4528,
    "t": "I can’t read the bill number. Can you type it or send a voice note?"
   },
   "faded.3": {
    "src": "/story/voice/d57758d70cba.mp3",
-   "ms": 3664,
+   "ms": 3329,
    "t": "ಬಿಲ್ ನಂಬರ್ ಎಸ್ ಜಿ ನಾಲ್ಕು ನಾಲ್ಕು ಏಳು ಒಂದು ಅಂತ ಇದೆ."
   },
   "faded.4": {
-   "src": "/story/voice/b771b9aeeed3.mp3",
-   "ms": 3800,
+   "src": "/story/voice/4092b3641afd.mp3",
+   "ms": 4649,
    "t": "Vijaya replies in Kannada. Lekha fills in the number for her to check."
   },
   "notice.0": {
-   "src": "/story/voice/613d2f9685c4.mp3",
-   "ms": 9440,
+   "src": "/story/voice/e3c48d1cbc75.mp3",
+   "ms": 10626,
    "t": "A GST notice asks Vijaya to explain ₹30,800 in tax credit within seven days. She also gets a separate email about a TDS payment."
   },
   "notice.1": {
-   "src": "/story/voice/979a22fdbae0.mp3",
-   "ms": 7285,
+   "src": "/story/voice/c48be2196bd0.mp3",
+   "ms": 8790,
    "t": "Her bills explain ₹20,000 of the difference. That leaves ₹10,800 to pay in this example."
   },
   "notice.2": {
-   "src": "/story/voice/34f79e4d1a95.mp3",
-   "ms": 7154,
+   "src": "/story/voice/d5e54d5bb0eb.mp3",
+   "ms": 8200,
    "t": "Lekha drafts a reply and adds the TDS deadline to her calendar. Vijaya can share the draft with her accountant."
   },
   "trucks.0": {
-   "src": "/story/voice/a3a0e899d886.mp3",
-   "ms": 8701,
+   "src": "/story/voice/9c0068dd5d88.mp3",
+   "ms": 10150,
    "t": "The e-way bill for a ₹5,00,000 shipment to Pune expires tonight. In this example, the fine could be ₹1,80,000."
   },
   "trucks.1": {
-   "src": "/story/voice/dba32a20f2c0.mp3",
-   "ms": 2778,
+   "src": "/story/voice/de13cbbd4872.mp3",
+   "ms": 3071,
    "t": "Lekha warns Vijaya in time to extend it."
   },
   "trucks.2": {
-   "src": "/story/voice/0115e49fd581.mp3",
-   "ms": 8970,
+   "src": "/story/voice/99fdae7d97b8.mp3",
+   "ms": 9915,
    "t": "The second truck has a 190-day-old delivery note. Vijaya holds the shipment because the note is too old to use."
   },
   "trucks.3": {
-   "src": "/story/voice/99a1b7ef45a5.mp3",
-   "ms": 2485,
+   "src": "/story/voice/3f3943325890.mp3",
+   "ms": 3554,
    "t": "Vijaya can check both shipments before the trucks leave."
   },
   "cafe.0": {
-   "src": "/story/voice/7480bbe2b97e.mp3",
-   "ms": 6222,
+   "src": "/story/voice/bd10e12d06c4.mp3",
+   "ms": 6446,
    "t": "When the internet goes down, Vijaya takes her bills to a JanAI Café. A helper scans them for her."
   },
   "cafe.1": {
-   "src": "/story/voice/ea17837593bd.mp3",
-   "ms": 5170,
+   "src": "/story/voice/997766fca13d.mp3",
+   "ms": 4153,
    "t": "She hears what the café helper can do in Kannada before she agrees."
   },
   "cafe.2": {
    "src": "/story/voice/2711e19195dc.mp3",
-   "ms": 5233,
+   "ms": 4872,
    "t": "ನಿಮ್ಮ ಪಿನ್ ಇಲ್ಲದೆ ಏನೂ ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ, ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ."
   },
   "cafe.3": {
-   "src": "/story/voice/81e0f138fc5f.mp3",
-   "ms": 4837,
+   "src": "/story/voice/80476660f408.mp3",
+   "ms": 5728,
    "t": "Vijaya enters her PIN to approve each upload. She gets a receipt on her phone."
   },
   "return.0": {
-   "src": "/story/voice/1a658cede8a9.mp3",
-   "ms": 9489,
+   "src": "/story/voice/efb4299b7754.mp3",
+   "ms": 9985,
    "t": "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay."
   },
   "return.1": {
-   "src": "/story/voice/d5ec5c4088ba.mp3",
-   "ms": 4466,
+   "src": "/story/voice/9d18076c3401.mp3",
+   "ms": 5130,
    "t": "Try approving the sample return with demo PIN 2468."
   },
   "return.2": {
-   "src": "/story/voice/9bd4f98ecc8b.mp3",
-   "ms": 5226,
+   "src": "/story/voice/2d482a8a23ad.mp3",
+   "ms": 5731,
    "t": "The demo shows the return as filed. Vijaya can download the records for her accountant."
   },
-  "talked.0": {
-   "src": "/story/voice/54814467692a.mp3",
-   "ms": 6155,
-   "t": "A canteen operator told us about a ₹20,000 fine for missing an annual food licence return."
-  },
-  "talked.1": {
-   "src": "/story/voice/353126fe70f6.mp3",
-   "ms": 7464,
-   "t": "A campus canteen skipped its annual food licence return because it had no sales. The operator later paid a ₹20,000 fine."
-  },
-  "talked.2": {
-   "src": "/story/voice/09a1e44ba4a4.mp3",
-   "ms": 6072,
-   "t": "A hostel mess manager kept supplier bills on paper and received staff and licence reminders by email."
-  },
-  "talked.3": {
-   "src": "/story/voice/da85fc508ed2.mp3",
-   "ms": 7400,
-   "t": "Owners said late supplier filings held up their tax credit. Payments to small suppliers sometimes went past 45 days."
-  },
-  "talked.4": {
-   "src": "/story/voice/209c95d19d07.mp3",
-   "ms": 6868,
-   "t": "Staff and drivers often speak Hindi or Kannada at work. Owners want to approve what gets sent."
-  },
   "business.0": {
-   "src": "/story/voice/d6ff8d8d7129.mp3",
-   "ms": 5181,
+   "src": "/story/voice/ff6131a431b8.mp3",
+   "ms": 6275,
    "t": "Open Vijaya’s machine shop or Annapoorna Canteen to try Lekha with sample bills."
   }
  }

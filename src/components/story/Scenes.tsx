@@ -57,7 +57,7 @@ function Bag({ step }: SceneProps) {
         <span><span className="font-semibold">Government notices and due dates</span> <span className="text-band-ink/65">· scattered across emails and websites</span></span>
       </Rv>
       <Rv on={step >= 0} className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-4">
-        {[["₹20,000", "Fine paid by a canteen"], ["₹100/day", "Example daily late fee"], ["₹54,000", "GST credit on hold"]].map(([v, k], i) => (
+        {[["₹20,000", "Fine paid by a food brand"], ["₹100/day", "Example daily late fee"], ["₹54,000", "GST credit on hold"]].map(([v, k], i) => (
           <Rv key={v} on={step >= 2} d={i * 120}>
             <div className="amount text-[1.55rem] text-mark">{v}</div>
             <div className="mt-1 text-[0.78rem] leading-snug text-band-ink/65">{k}</div>
@@ -399,13 +399,13 @@ function Return({ step, gate }: SceneProps) {
   );
 }
 
-/* ---------------------------------------------------------------- 10. Real MSME owners we heard */
+/* ---------------------------------------------------------------- 1. Real MSME owners we heard */
 function Talked({ step }: SceneProps) {
   return (
     <div className="absolute inset-0 flex flex-col gap-2.5 overflow-y-auto pr-1">
       {TALKS.map((t, i) => (
         <Rv key={t.who} on={step >= i}>
-          <div className={`rounded-2xl bg-card p-3.5 ring-1 transition-shadow duration-500 ${step === i + 1 || (step === 0 && i === 0) ? "shadow-[0_0_0_2.5px_var(--mark)] ring-transparent" : "ring-line"}`}>
+          <div className={`rounded-2xl bg-card p-3.5 ring-1 transition-shadow duration-500 ${step === i + 1 ? "shadow-[0_0_0_2.5px_var(--mark)] ring-transparent" : "ring-line"}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[0.9rem] font-semibold">{t.who}</span>
               {i === 0 && <Chip tone="risk">₹20,000 FSSAI fine</Chip>}

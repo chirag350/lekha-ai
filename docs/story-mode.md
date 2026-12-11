@@ -4,7 +4,7 @@ Decided 2026-12-04. Judges get the whole case for Lekha (the problem, the produc
 
 ## The idea
 
-One month at a small machine shop in Peenya, told the way it really goes: twenty bills, six of them with a problem nobody has seen yet. Each problem is a real GST rule or compliance deadline with a real penalty, and each one is caught by a part of Lekha that exists today. Then the story shares real field interviews with canteen operators, hostel mess managers, workshop owners, and staff/drivers, and invites the viewer into the live demo businesses.
+One month at a small machine shop in Peenya, preceded by real field interviews that shaped the product. First, the story shares what we heard on the ground from an unlaunched packaged food brand (₹20,000 FSSAI fine), a campus canteen and hostel mess (physical paper supplier bills and compliance notices), workshop owners (43B(h) & missing credit), and drivers/staff (Hindi/Kannada voice and PIN control). Then it walks through twenty bills at Vijaya's fictional machine shop—six of them with a real GST rule or compliance deadline problem caught by Lekha—and invites the viewer into the live demo businesses.
 
 - **Vijaya and her shop are made up and say so on the cover.** The rules, deadlines and penalties are real, and every rupee comes from the labelled demo business *Demo: Vijaya Precision Works* (`pnpm gauntlet`, 6/6). The return month is November 2026, so the story uses the demo's own calendar.
 - **The highlighter reads along.** The narrated text sits on the left; the sentence being spoken gets the marker stroke, exactly like the brand's "highlighter on a bill". Click any sentence to hear it again. The scene on the right (real bills, Lekha's cards, the e-way bill, the notice, the return) changes on the same sentence.
@@ -16,15 +16,15 @@ One month at a small machine shop in Peenya, told the way it really goes: twenty
 
 | # | Act | Chapter | Covers |
 |---|---|---|---|
-| 1 | Before | Bills in a bag | The problem (plastic bag bills, fines, delayed supplier credit) |
-| 2 | November | Sun 1 Nov: The first bill | Bill reading (Shakti Steel ₹1,41,600) + forwarded notice renewal deadline (2 Jan) |
-| 3 | November | Fri 6 Nov: Missing supplier bill | Credit Guard (Hosur ₹54,000 + Diwali lunch ₹3,825 s.17(5)(b)(i)) & supplier reminder |
-| 4 | November | Sun 15 Nov: A faded receipt | Never guess; Kannada voice note (`SG 4471`) |
-| 5 | November | Mon 23 Nov: A GST notice and a tax email | Notice Triage (DRC-01C ₹30,800 → ₹20,000 explained, ₹10,800 DRC-03) + TDS email |
-| 6 | November | Thu 26 Nov: An e-way bill is about to expire | Truck Shield (₹5,00,000 shipment / ₹1,80,000 fine + 190-day delivery note) |
-| 7 | November | Mon 30 Nov: Help at JanAI Café | Assisted mode (Kannada spoken consent + Owner PIN + receipt) |
-| 8 | November | Fri 11 Dec: Vijaya reviews her GST return | Return (₹52,524 ITC, ₹97,092 payable), PIN `2468` gate & downloads |
-| 9 | What owners told us | Canteens, shops and drivers | Real field interviews (`src/story/research.ts`, ₹20,000 FSSAI fine, 43B(h), voice/PIN) |
+| 1 | What owners told us | What we heard on the ground | Real field interviews (`src/story/research.ts`: ₹20,000 FSSAI fine on an unlaunched packaged food brand, canteen & mess paper bills + notices, 43B(h), voice/PIN) |
+| 2 | Before | Bills in a bag | The problem (plastic bag bills, fines, delayed supplier credit) |
+| 3 | November | Sun 1 Nov: The first bill | Bill reading (Shakti Steel ₹1,41,600) + forwarded notice renewal deadline (2 Jan) |
+| 4 | November | Fri 6 Nov: Missing supplier bill | Credit Guard (Hosur ₹54,000 + Diwali lunch ₹3,825 s.17(5)(b)(i)) & supplier reminder |
+| 5 | November | Sun 15 Nov: A faded receipt | Never guess; Kannada voice note (`SG 4471`) |
+| 6 | November | Mon 23 Nov: A GST notice and a tax email | Notice Triage (DRC-01C ₹30,800 → ₹20,000 explained, ₹10,800 DRC-03) + TDS email |
+| 7 | November | Thu 26 Nov: An e-way bill is about to expire | Truck Shield (₹5,00,000 shipment / ₹1,80,000 fine + 190-day delivery note) |
+| 8 | November | Mon 30 Nov: Help at JanAI Café | Assisted mode (Kannada spoken consent + Owner PIN + receipt) |
+| 9 | November | Fri 11 Dec: Vijaya reviews her GST return | Return (₹52,524 ITC, ₹97,092 payable), PIN `2468` gate & downloads |
 | 10 | What's next | Try a demo business | Direct links to Vijaya Precision Works & Annapoorna Canteen |
 
 ## Where it lives
@@ -54,7 +54,7 @@ Plain everyday English, short sentences, concrete things (lathes, coolant, therm
 
 ## Narration
 
-`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash` with `enable_preprocessing: true` and pre-synthesis number/code normalization) and trims/evens loudness via ffmpeg. The cast lives in `CAST` in `src/story/script.ts`: narrator `dev_en_conversational` at pace 1.14, Lekha `aparna_en_companion` at pace 1.12, Vijaya `chaitra_kn_conversation` at pace 1.1, and the café consent `suchitra_kn_narration` at pace 1.1. Total: ~3.6 minutes (215 s) of static speech MP3s (~4 min with pauses).
+`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash` with `enable_preprocessing: true` and pre-synthesis number/code normalization) and trims/evens loudness via ffmpeg. The cast lives in `CAST` in `src/story/script.ts`: narrator `shubh_en_audiobook` at pace 1.06, Lekha `aparna_en_companion` at pace 1.12, Vijaya `chaitra_kn_conversation` at pace 1.1, and the café consent `suchitra_kn_narration` at pace 1.1. Total: ~3.6 minutes (215 s) of static speech MP3s (~4 min with pauses).
 
 ## Before the finale
 

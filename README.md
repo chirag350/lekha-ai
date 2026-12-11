@@ -53,7 +53,7 @@ Keys: `LLM_BASE_URL` + `LLM_API_KEY` + `LLM_MODEL` (OpenAI-compatible, e.g. Open
 For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http://localhost:3000`) and set `APP_URL` to that URL.
 
 ## Judge walkthrough (2 minutes)
-0. **Story mode** (`/story`, or the button in the header): a 10-chapter narrated walk (~4 min) through one month at a made-up machine shop, the six problems Lekha catches, field interviews with canteen/mess/workshop owners, and demo entry. Voiced with Sarvam Bulbul static MP3s; the highlighter reads along. `/story?read=1` is the same on one page. Details: `docs/story-mode.md`.
+0. **Story mode** (`/story`, or the button in the header): a 10-chapter narrated walk (~4 min) starting with field interviews (an unlaunched packaged food brand, a campus canteen and hostel mess, workshop owners, and drivers), followed by one month at a made-up machine shop, the six problems Lekha catches, and demo entry. Voiced with Sarvam Bulbul static MP3s; the highlighter reads along. `/story?read=1` is the same on one page. Details: `docs/story-mode.md`.
 1. Open `/` and tap **ಕನ್ನ** or **हिं**: the whole page and the live chat change language.
 2. **Try it right here**: send a sample bill; Lekha reads it, asks what it can't see, checks it.
 3. Open **See the demo** (`/demo`): *Demo: Manjunath Hardware*, 20 sample bills with 6 planted mistakes (IGST on a same-state bill, a duplicate, a bill for another GSTIN, totals that don't add up, a 12% rate after GST 2.0, a big sale with no e-way bill).

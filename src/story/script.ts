@@ -36,16 +36,16 @@ export type Chapter = {
 
 /** Sarvam Bulbul voices for each part (bulbul:v4-flash). Changing one re-records its lines. */
 export const CAST: Record<Voice, { speaker: string; lang: "en-IN" | "kn-IN"; pace?: number }> = {
-  narrator: { speaker: "dev_en_conversational", lang: "en-IN", pace: 1.14 },
+  narrator: { speaker: "shubh_en_audiobook", lang: "en-IN", pace: 1.06 },
   lekha: { speaker: "aparna_en_companion", lang: "en-IN", pace: 1.12 },
   vijaya: { speaker: "chaitra_kn_conversation", lang: "kn-IN", pace: 1.1 },
   lekha_kn: { speaker: "suchitra_kn_narration", lang: "kn-IN", pace: 1.1 },
 };
 
 export const ACTS: Record<Act, string> = {
+  build: "What owners told us",
   before: "Before",
   month: "November",
-  build: "What owners told us",
   next: "What's next",
 };
 
@@ -53,14 +53,23 @@ export const DEMO_PIN = "2468";
 
 export const CHAPTERS: Chapter[] = [
   {
+    id: "talked", act: "build", title: "What we heard on the ground",
+    draft: RESEARCH_IS_DRAFT,
+    lines: [
+      { text: "Before writing code, we interviewed small food brands, a campus canteen, a hostel mess, workshop owners, and drivers." },
+      ...TALKS.map((t) => ({ text: t.said })),
+    ],
+    fine: "Real interviews with business owners, canteen and mess managers, and staff.",
+  },
+  {
     id: "bag", act: "before", title: "Bills in a bag",
     lines: [
-      { text: "Vijaya runs a machine shop in Peenya with twelve staff — two lathes and a milling machine." },
+      { text: "To show how Lekha handles all of this in one month, meet Vijaya — she runs a machine shop in Peenya with twelve staff, two lathes, and a milling machine." },
       { text: "Her bills go into a plastic bag. Due dates are spread across emails and government websites." },
       { text: "A missed deadline can mean a fine. A supplier who files late can hold up her GST credit." },
       { text: "This month, Vijaya sends her bills and government emails to Lekha." },
     ],
-    fine: "Vijaya’s shop is fictional. The canteen fine comes from an interview with a canteen operator.",
+    fine: "Vijaya’s shop is fictional. The ₹20,000 fine comes from an interview with a small packaged food brand.",
   },
   {
     id: "send", act: "month", title: "The first bill", day: { d: 1, dow: "Sun", mon: "Nov" },
@@ -129,15 +138,6 @@ export const CHAPTERS: Chapter[] = [
       { text: "The demo shows the return as filed. Vijaya can download the records for her accountant." },
     ],
     fine: "This is a practice filing. Nothing is sent to the government.",
-  },
-  {
-    id: "talked", act: "build", title: "Canteens, shops and drivers",
-    draft: RESEARCH_IS_DRAFT,
-    lines: [
-      { text: "A canteen operator told us about a ₹20,000 fine for missing an annual food licence return." },
-      ...TALKS.map((t) => ({ text: t.said })),
-    ],
-    fine: "These are interviews with business owners and staff.",
   },
   {
     id: "business", act: "next", title: "Try a demo business",

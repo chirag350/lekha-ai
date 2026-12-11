@@ -17,23 +17,23 @@ export type Talk = {
 
 export const TALKS: Talk[] = [
   {
-    who: "Campus canteen operator",
-    said: "A campus canteen skipped its annual food licence return because it had no sales. The operator later paid a ₹20,000 fine.",
-    changed: "Lekha asks about food licences and sets reminders for returns and fees.",
+    who: "Small packaged food brand",
+    said: "A small, unlaunched packaged food brand and relabeller skipped its annual food licence return because it had not started selling yet, and paid a ₹20,000 fine.",
+    changed: "Lekha tracks food licences and reminds owners about annual returns and fees, even before sales begin.",
   },
   {
-    who: "Hostel mess manager",
-    said: "A hostel mess manager kept supplier bills on paper and received staff and licence reminders by email.",
-    changed: "Forward bills and notices to one inbox. Due dates go on the calendar.",
+    who: "Campus canteen and hostel mess",
+    said: "A campus canteen and a hostel mess told us their biggest headache was dealing with compliance notices and keeping track of paper bills handed to them physically by suppliers.",
+    changed: "Snap paper bills or forward notices to one inbox; due dates and reply steps go straight to the calendar.",
   },
   {
     who: "Workshop and shop owners",
-    said: "Owners said late supplier filings held up their tax credit. Payments to small suppliers sometimes went past 45 days.",
-    changed: "Lekha flags missing bills and supplier payments that are coming due.",
+    said: "Workshop and shop owners said late supplier filings held up their tax credit, and payments to small suppliers sometimes slipped past 45 days.",
+    changed: "Lekha flags missing supplier filings and 45-day payment deadlines before tax credit is lost.",
   },
   {
     who: "Workshop staff and drivers",
-    said: "Staff and drivers often speak Hindi or Kannada at work. Owners want to approve what gets sent.",
-    changed: "Staff can send voice notes. Owners use their PIN to approve filings and reminders.",
+    said: "Staff and drivers often speak Hindi or Kannada at work, while owners want final approval over anything sent or filed.",
+    changed: "Staff send voice notes in their own language; owners use their PIN to approve filings and reminders.",
   },
 ];

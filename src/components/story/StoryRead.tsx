@@ -33,7 +33,7 @@ export function StoryRead({ links }: { links: { telegram: string | null } }) {
       <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
         <div className="max-w-3xl py-12">
           <h1 className="display text-[clamp(2.4rem,5.4vw,4.4rem)]">A month at <span className="marker">Vijaya Precision Works</span></h1>
-          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">Vijaya’s shop is fictional. You can follow along in the <a href="/demo?as=owner" className="font-medium text-blue underline">Vijaya Precision Works demo</a> with PIN 2468.</p>
+          <p className="mt-5 text-[1.15rem] leading-relaxed text-ink-2">Start with our real field interviews, then follow along in the <a href="/demo?as=owner" className="font-medium text-blue underline">Vijaya Precision Works demo</a> (fictional shop, PIN 2468).</p>
           <nav aria-label="Chapters" className="mt-8 flex flex-wrap gap-1.5">
             {CHAPTERS.map((c, i) => <a key={c.id} href={`#${c.id}`} className="rounded-full bg-card px-3 py-1.5 text-[0.85rem] font-medium ring-1 ring-line hover:ring-ink-3"><span className="tnum text-ink-3">{i + 1}</span> {c.title}</a>)}
           </nav>
