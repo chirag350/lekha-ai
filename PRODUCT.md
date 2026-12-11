@@ -47,7 +47,6 @@ Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses
 
 ## Evidence on Hand
 
-- Pitch decks: 5 PDF-style decks in `presentations/` built via `node scripts/decks/build-all-5.mjs` (plus decks in `docs/`).
 - Labelled Demo Businesses: *Vijaya Precision Works* (20 bills + 6-mistake gauntlet, `scripts/seed-gauntlet.ts`), *Manjunath Hardware* (20 sample bills + 6 classic mistakes, `scripts/seed.ts`), and *Annapoorna Canteen & Mess* (FSSAI Form D-1 & annual FoSCoS fee, 12-staff ESI, Section 43B(h), `scripts/seed.ts`); sample bills at `public/samples/`.
 - Measured eval results (`evals/results/latest.json`, `2026-12-10`, published on `/evals` and `/judges`): 50-bill `bills.read` 100% field accuracy, p50 5.9 s / p95 12.1 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50. (`bills.real` optional slot in `evals/real_photos/` currently has 0 photos.)
 - No customers, testimonials, logos of partners or press exist. Never fabricate them.
