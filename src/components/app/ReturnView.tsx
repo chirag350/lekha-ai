@@ -108,20 +108,20 @@ export async function ReturnView({ business, period: asked, base }: { business: 
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 px-5 py-4 hover:bg-ground-2/50 [&::-webkit-details-marker]:hidden">
                       <span>
-                        <span className="block text-[1.02rem]">Credit waiting for bill review</span>
+                        <span className="block text-[1.02rem]">{t("credit_waiting_review")}</span>
                         <span className="text-[0.85rem] text-amber underline decoration-dotted underline-offset-4">
-                          {pendingBills.some((b) => b.missing.includes("invoiceNo")) ? "Check the faded bill number" : `${pendingBills.length} bill(s) awaiting review`}
+                          {pendingBills.some((b) => b.missing.includes("invoiceNo")) ? t("check_faded_no") : t("bills_awaiting_review", { count: pendingBills.length })}
                         </span>
                       </span>
                       <span className="text-right">
                         <span className="amount block text-[1.45rem] text-amber">{R(pendingGstPaise)}</span>
-                        <span className="text-[0.82rem] text-ink-3">excluded</span>
+                        <span className="text-[0.82rem] text-ink-3">{t("excluded")}</span>
                       </span>
                     </summary>
                     <div className="flex flex-wrap gap-2 bg-amber-soft/40 px-5 py-3">
                       {pendingBills.map((b) => (
                         <Link key={b.id} href={`/app/bills/${b.id}`} className="rounded-md bg-card px-2 py-1 text-[0.85rem] font-medium ring-1 ring-line-strong hover:ring-ink-3">
-                          {b.partyName ?? "?"} ({b.invoiceNo ?? "faded"}) · <span className="tnum">{R(b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise)}</span>
+                          {b.partyName ?? "?"} ({b.invoiceNo ?? t("faded_short")}) · <span className="tnum">{R(b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise)}</span>
                         </Link>
                       ))}
                     </div>

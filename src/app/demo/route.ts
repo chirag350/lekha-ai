@@ -1,4 +1,4 @@
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, like, lte } from "drizzle-orm";
 import { db, t } from "@/db";
 import { createSession } from "@/lib/session";
 import { seedDemo } from "@/db/demo-seed";
@@ -12,6 +12,14 @@ import { CANTEEN_NAME, HARDWARE_NAME, JANAI_OPERATOR_NAME } from "@/db/demo-name
  * - ?as=janai: JanAI Café operator on Vijaya Precision Works
  * - default (/demo): Manjunath Hardware (hardware & trading store)
  */
+/** Keep the demo's live 8-hour consignment window fresh if it expired between sessions. */
+async function keepGauntletFresh(businessId: string) {
+  const now = new Date();
+  await db.update(t.ewayBills)
+    .set({ validUntil: new Date(now.getTime() + 5 * 3600_000) })
+    .where(and(eq(t.ewayBills.businessId, businessId), eq(t.ewayBills.status, "generated"), lte(t.ewayBills.validUntil, now)));
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const as = url.searchParams.get("as");
@@ -22,12 +30,14 @@ export async function GET(req: Request) {
   }
   if (as === "janai") {
     const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
+    await keepGauntletFresh(g!.id);
     const op = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
     await createSession(op!.id);
     return go(`/janai/${g!.id}`);
   }
   if (as === "owner") {
     const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
+    await keepGauntletFresh(g!.id);
     await createSession(g!.ownerId!);
     return go(`/app`);
   }

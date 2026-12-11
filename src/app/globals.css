@@ -195,12 +195,6 @@ html, body { overflow-x: clip; }
 @keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgb(196 54 29 / 0.6); } 100% { box-shadow: 0 0 0 8px rgb(196 54 29 / 0); } }
 .live-dot { animation: live-dot 1.4s ease-out infinite; }
 
-/* Ten agents: a highlight walks through them in order, like one bill or compliance task moving through the line. */
-@keyframes agent-on { 0%, 12% { background-color: rgb(255 216 74 / 0.14); box-shadow: inset 0 0 0 1.5px var(--mark); } 20%, 100% { background-color: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); } }
-@keyframes agent-icon { 0%, 12% { background-color: var(--mark); color: var(--ink); } 20%, 100% { background-color: rgb(255 255 255 / 0.1); color: var(--mark); } }
-.agent-flow { animation: agent-on 6.5s linear infinite; animation-delay: calc(var(--i) * 0.65s); }
-.agent-flow .agent-ic { animation: agent-icon 6.5s linear infinite; animation-delay: calc(var(--i) * 0.65s); }
-
 /* Voice tile: the transcript lines arrive one language at a time. */
 @keyframes caret { 50% { opacity: 0; } }
 .caret { animation: caret 1s steps(1) infinite; }
@@ -209,7 +203,6 @@ html, body { overflow-x: clip; }
   html { scroll-behavior: auto; }
   .js [data-reveal]:not([data-in]) .rv, .js [data-reveal]:not([data-in]) .rv-tick { opacity: 1; transform: none; }
   .bangs > g, .bob, .wave-hand, .live-dot, .caret { animation: none; }
-  .agent-flow, .agent-flow .agent-ic { animation: none; }
   .dots > span, .scan, .halo, .ink-in, .live-new { animation: none; }
   .shimmer { animation: none; color: var(--ink-2); background: none; }
   .press:hover:not(:disabled), .press:active:not(:disabled), .lift:hover { transform: none; }

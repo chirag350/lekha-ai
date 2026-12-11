@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { currentPeriod } from "@/gst/period";
+import { expiryStage } from "@/gst/eway";
 import { creditTotals } from "@/engine/flows/credit";
 import { buildReturn, defaultPeriodFor } from "@/engine/flows/returns";
 
@@ -20,12 +21,17 @@ export async function homeData(businessId: string) {
   const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
   const period = currentPeriod();
   const retPeriod = defaultPeriodFor(biz);
-  const [credit, ret, rows, eways] = await Promise.all([
+  const [credit, ret, rows, allEways] = await Promise.all([
     creditTotals(businessId, retPeriod),
     buildReturn(businessId, retPeriod),
     billsFor(businessId, { limit: 200 }),
-    db.query.ewayBills.findMany({ where: and(eq(t.ewayBills.businessId, businessId), inArray(t.ewayBills.status, ["draft", "awaiting_vehicle", "ready"])) }),
+    db.query.ewayBills.findMany({ where: eq(t.ewayBills.businessId, businessId) }),
   ]);
+  const now = new Date();
+  const eways = allEways.filter((e) =>
+    e.status === "draft" || e.status === "awaiting_vehicle" || e.status === "ready" || e.status === "blocked"
+    || (e.status === "generated" && !!e.validUntil && expiryStage(e.validUntil, now) !== "ok")
+  );
   const toConfirm = rows.filter((r) => r.b.status === "needs_confirm" || r.b.status === "needs_info");
   const toDecide = rows.filter((r) => r.b.status === "confirmed" && r.dec && !r.dec.decision && r.dec.recommendation !== "accept");
   return { period, retPeriod, credit, ret, recent: rows.slice(0, 6), toConfirm, toDecide, eways };

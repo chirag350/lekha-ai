@@ -541,7 +541,33 @@
     "g2b_step_period": "Choose the financial year, quarter and month. Select Search.",
     "g2b_step_generate": "On the GSTR-2B tile, choose Download, then Generate JSON File to Download. Save the file when it’s ready.",
     "g2b_step_file": "Come back here and upload the .json file. If the portal gives you a ZIP, open it and extract the JSON file first.",
-    "g2b_official_guide": "GST portal guide with screenshots"
+    "g2b_official_guide": "GST portal guide with screenshots",
+    "inbox": "Inbox",
+    "blocked_excluded": "Blocked under CGST s.17(5) — excluded from Safe ITC",
+    "bills_check_credit": "Bills to check before claiming credit",
+    "check_faded_no": "Check the faded bill number",
+    "waiting_review": "Waiting for your review",
+    "faded_no_short": "Faded bill no.",
+    "credit_waiting_review": "Credit waiting for bill review",
+    "bills_awaiting_review": "{count, plural, one {# bill awaiting review} other {# bills awaiting review}}",
+    "excluded": "excluded",
+    "faded_short": "faded",
+    "ims_title_card": "Review supplier bills in IMS",
+    "ims_sub_card": "Accept bills that match, reject bills with errors, or choose Pending if you need more time.",
+    "ims_bills_count": "{count, plural, one {# bill} other {# bills}}",
+    "ims_lbl_ACCEPTED": "Accepted (in Safe ITC)",
+    "ims_lbl_ACCEPTED_unfiled": "Accepted · awaiting supplier",
+    "ims_lbl_DEEMED_ACCEPTED": "Auto-accepted",
+    "ims_lbl_REJECTED": "Rejected (GSTR-1A sent back)",
+    "ims_lbl_PENDING": "Pending (goods in transit)",
+    "ims_lbl_PENDING_ACTION": "Needs your IMS tap",
+    "ims_not_in_gstr1": "Supplier not in GSTR-1 yet",
+    "ims_btn_accept": "Accept",
+    "ims_btn_reject": "Reject",
+    "ims_btn_pending": "Pending",
+    "ims_toast_accept": "{invoiceNo}: Accepted in 2026 IMS",
+    "ims_toast_reject": "{invoiceNo}: Rejected — mismatch flagged for supplier GSTR-1A",
+    "ims_toast_pending": "{invoiceNo}: Marked Pending (kept out of this month's ITC)"
   },
   "ca": {
     "title": "Your clients",
@@ -1189,7 +1215,9 @@
     "ca_no_profile": "Compliance not set up",
     "gmail_code_title": "Gmail forwarding code: {code}",
     "gmail_code_what": "Gmail wants to check that you allow forwarding to Lekha. Enter this code in Gmail → Settings → Forwarding and POP/IMAP, or open the confirmation link in the mail text below.",
-    "due_soon_or_overdue": "Due soon or overdue"
+    "due_soon_or_overdue": "Due soon or overdue",
+    "food_lic_reminders": "Food licence reminders",
+    "food_lic_reminders_d": "Get reminders 30, 7 and 1 day before your licence fee and Form D-1 are due."
   },
   "cmp_lib": {
     "GST_GSTR1": {

@@ -3,6 +3,8 @@ import { ArrowRight, CheckCircle2, Cpu, Database, FileSpreadsheet, Lock, ShieldC
 import { Chip, SimBadge, Wordmark } from "@/components/brand";
 import { EvalScorecard } from "@/components/EvalScorecard";
 import { WhatsAppWhy } from "@/components/WhatsAppNote";
+import { LIBRARY } from "@/compliance/library";
+import { RULES } from "@/gst/rules-data";
 
 export const dynamic = "force-dynamic";
 
@@ -13,57 +15,64 @@ export const metadata = {
 
 const LYZR_AGENTS = [
   {
-    name: "1. Router (`router`)",
+    name: "1. Router",
+    id: "router",
     role: "Find the right task",
     detail: "Reads messages in English, Hindi and Kannada and sends them to the right tool.",
   },
   {
-    name: "2. Reader (`reader`)",
+    name: "2. Reader",
+    id: "reader",
     role: "Read bill images",
-    detail: "Reads details from bill photos. A separate reader handles PDFs.",
+    detail: "Reads details from bill photos. PDFs go straight to the vision model so scanned pages never read blank.",
   },
   {
-    name: "3. Verifier (`verifier`)",
+    name: "3. Verifier",
+    id: "verifier",
     role: "Check the bill again",
-    detail: "Checks the bill number, GSTIN, date and totals again. Asks the owner to check any differences.",
+    detail: "Independently checks the bill number, GSTIN, date and totals. Asks the owner to confirm any mismatch.",
   },
   {
-    name: "4. Intake (`intake`)",
+    name: "4. Intake",
+    id: "intake",
     role: "Create a sale bill from text",
-    detail: "Turns a message about a sale into a draft invoice.",
+    detail: "Turns a typed or spoken sale description into structured invoice fields without guessing.",
   },
   {
-    name: "5. Compliance Rules (`rules`)",
+    name: "5. Compliance Rules",
+    id: "rules",
     role: "Answer questions from rules",
-    detail: "Looks up rules on GST, food licences, staff payments and other business deadlines. Shows the source when it can answer.",
+    detail: `Searches ${RULES.length} dated statutory rules across GST, income tax, TDS, PF/ESI, FSSAI and licences. Cites sources or says "not sure".`,
   },
   {
-    name: "6. Notice Triage (`noticeTriage`)",
+    name: "6. Notice Triage",
+    id: "noticeTriage",
     role: "Explain notices",
-    detail: "Summarises supported tax notices and drafts replies for review. Suggests asking an accountant when the answer is unclear.",
+    detail: "Summarises DRC-01B, DRC-01C and ASMT-10 notices using code-computed gaps and drafts a reply for review.",
   },
   {
-    name: "7. Inbox (`inbox`)",
+    name: "7. Compliance Inbox",
+    id: "inbox",
     role: "Read email and attachments",
-    detail: "Finds deadlines in forwarded notices and sends attached bills for checking.",
+    detail: "Finds deadlines in forwarded notices, closes tasks when proof arrives, and sends attached vendor bills for checking.",
   },
 ] as const;
 
 const DETERMINISTIC_MODULES = [
   {
-    was: "Tax credit",
-    now: "`src/gst/credit` + `src/gst/blocked.ts` + `src/gst/ims.ts` + `bot.*.json`",
-    why: "Checks which bills qualify for credit and includes supplier bill decisions from IMS.",
+    was: "Tax credit & IMS",
+    now: "ims.ts · blocked.ts · vendor.ts · payment.ts",
+    why: "Computes eligible ITC, s.17(5) blocks, Rule 37 180-day reversals, 2026 IMS states and supplier filing scores in integer paise.",
   },
   {
     was: "E-way bills",
-    now: "`src/gst/eway.ts` + `src/gst/penalty.ts` + bilingual driver links",
-    why: "Checks bill value, document age and expiry dates.",
+    now: "eway.ts · penalty.ts · bilingual driver links",
+    why: "Enforces the 180-day document age limit, Rule 138(10) validity, 8-hour extension window and s.129 exposure.",
   },
   {
-    was: "GST returns",
-    now: "`src/gst/returns.ts` + `bot.*.json` templates",
-    why: "Adds up sales and tax credit to calculate what you owe.",
+    was: "GST returns & calendar",
+    now: `returns.ts · qrmp.ts · ${LIBRARY.length} statutory items`,
+    why: "Builds GSTR-1 and GSTR-3B (s.49 / Rule 88A set-off) and schedules recurring tax, payroll and licence due dates.",
   },
 ] as const;
 
@@ -128,9 +137,12 @@ export default async function JudgesPage() {
               </h3>
               <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
                 {LYZR_AGENTS.map((a) => (
-                  <div key={a.name} className="p-4">
+                  <div key={a.id} className="p-4">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="font-semibold">{a.name}</span>
+                      <span className="font-semibold">
+                        {a.name}{" "}
+                        <code className="mono ml-1 rounded bg-ground px-1.5 py-0.5 text-[0.76rem] font-normal text-ink-3">{a.id}</code>
+                      </span>
                       <span className="rounded-full bg-blue-soft px-2.5 py-0.5 text-[0.75rem] font-medium text-blue">{a.role}</span>
                     </div>
                     <p className="mt-1 text-[0.88rem] leading-relaxed text-ink-2">{a.detail}</p>

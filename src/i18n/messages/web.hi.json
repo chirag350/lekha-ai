@@ -541,7 +541,33 @@
     "g2b_step_period": "वित्त वर्ष, तिमाही और महीना चुनें। Search दबाएँ।",
     "g2b_step_generate": "GSTR-2B टाइल पर Download चुनें, फिर Generate JSON File to Download दबाएँ। फ़ाइल तैयार होने पर उसे सेव करें।",
     "g2b_step_file": "यहाँ लौटकर .json फ़ाइल अपलोड करें। अगर पोर्टल ने ZIP दी है, तो पहले उसमें से JSON फ़ाइल निकालें।",
-    "g2b_official_guide": "स्क्रीनशॉट के साथ GST पोर्टल गाइड"
+    "g2b_official_guide": "स्क्रीनशॉट के साथ GST पोर्टल गाइड",
+    "inbox": "इनबॉक्स",
+    "blocked_excluded": "धारा 17(5) के तहत रोका गया — सेफ़ क्रेडिट से बाहर",
+    "bills_check_credit": "क्रेडिट लेने से पहले ये बिल जाँचें",
+    "check_faded_no": "धुँधला बिल नंबर जाँचें",
+    "waiting_review": "आपकी जाँच का इंतज़ार",
+    "faded_no_short": "धुँधला बिल नं.",
+    "credit_waiting_review": "बिल जाँच पर रुका क्रेडिट",
+    "bills_awaiting_review": "{count} बिल जाँच बाकी",
+    "excluded": "बाहर रखा",
+    "faded_short": "धुँधला",
+    "ims_title_card": "IMS में सप्लायर बिल जाँचें",
+    "ims_sub_card": "सही बिल स्वीकार करें, ग़लत बिल अस्वीकार करें, या और समय चाहिए तो पेंडिंग चुनें।",
+    "ims_bills_count": "{count} बिल",
+    "ims_lbl_ACCEPTED": "स्वीकार (सेफ़ क्रेडिट में)",
+    "ims_lbl_ACCEPTED_unfiled": "स्वीकार · सप्लायर की फ़ाइलिंग बाकी",
+    "ims_lbl_DEEMED_ACCEPTED": "अपने-आप स्वीकार",
+    "ims_lbl_REJECTED": "अस्वीकार (GSTR-1A भेजा गया)",
+    "ims_lbl_PENDING": "पेंडिंग (माल रास्ते में)",
+    "ims_lbl_PENDING_ACTION": "IMS पर आपका फ़ैसला बाकी",
+    "ims_not_in_gstr1": "सप्लायर ने अभी GSTR-1 नहीं भरा",
+    "ims_btn_accept": "स्वीकार",
+    "ims_btn_reject": "अस्वीकार",
+    "ims_btn_pending": "पेंडिंग",
+    "ims_toast_accept": "{invoiceNo}: 2026 IMS में स्वीकार किया गया",
+    "ims_toast_reject": "{invoiceNo}: अस्वीकार — सप्लायर के GSTR-1A के लिए भेजा गया",
+    "ims_toast_pending": "{invoiceNo}: पेंडिंग रखा गया (इस महीने के क्रेडिट से बाहर)"
   },
   "ca": {
     "title": "आपके क्लाइंट",
@@ -1189,7 +1215,9 @@
     "ca_no_profile": "अनुपालन सेट नहीं",
     "gmail_code_title": "Gmail फ़ॉरवर्डिंग कोड: {code}",
     "gmail_code_what": "Gmail जाँचना चाहता है कि आप लेखा को मेल फ़ॉरवर्ड करने की इजाज़त देते हैं। यह कोड Gmail → Settings → Forwarding and POP/IMAP में डालें, या नीचे मेल के टेक्स्ट में दिया कन्फ़र्मेशन लिंक खोलें।",
-    "due_soon_or_overdue": "पास की और छूटी हुई तारीखें"
+    "due_soon_or_overdue": "पास की और छूटी हुई तारीखें",
+    "food_lic_reminders": "फ़ूड लाइसेंस रिमाइंडर",
+    "food_lic_reminders_d": "लाइसेंस फ़ीस और Form D-1 की तारीख़ से 30, 7 और 1 दिन पहले याद दिलाया जाएगा।"
   },
   "cmp_lib": {
     "GST_GSTR1": {

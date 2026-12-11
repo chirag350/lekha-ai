@@ -25,7 +25,7 @@ const schema = z.object({
   LLM_JSON_MODE: z.enum(["json_schema", "json_object", "none"]).default("json_schema"),
   LLM_TIMEOUT_MS: z.coerce.number().default(25000),
   GEMINI_API_KEY: opt,
-  /** Agents (router, intake clean-up, Credit Guard, returns, rules, notices) when Lyzr is not used. */
+  /** Fallback model for the 7 agents (router, intake, rules, noticeTriage, inbox, reader, verifier) when Lyzr is not used. */
   GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
   /** Reading bills/notices from photos and PDFs, and the second cross-check pass. Defaults to GEMINI_MODEL. */
   GEMINI_VISION_MODEL: opt,

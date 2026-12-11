@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X } from "lucide-react";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
@@ -7,6 +8,7 @@ const DISMISS = "lekha-install-dismissed";
 
 /** Registers the service worker and offers "Install app" when the browser says Lekha is installable. */
 export function PwaClient() {
+  const pathname = usePathname();
   const [evt, setEvt] = useState<InstallEvent | null>(null);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function PwaClient() {
     return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
   }, []);
 
-  if (!evt) return null;
+  if (!evt || pathname !== "/") return null;
   const close = () => { try { localStorage.setItem(DISMISS, "1"); } catch {} setEvt(null); };
   return (
     <div role="dialog" aria-label="Install Lekha" className="fixed inset-x-3 bottom-24 z-40 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-band p-3 pl-4 text-band-ink shadow-lg md:inset-x-auto md:right-5 md:bottom-5 md:mx-0">

@@ -72,10 +72,10 @@ export default async function Credit() {
           <span className="block text-[0.88rem] text-ink-3"><span className="mono">{b.invoiceNo}</span> · {dmy(b.invoiceDate)}</span>
           {b.blockedCreditPaise > 0 && !b.blockedOverrideReason && (
             <span className="mt-1 inline-block text-[0.82rem] font-medium text-risk">
-              Blocked under CGST s.17(5) — excluded from Safe ITC
+              {t("blocked_excluded")}
             </span>
           )}
-          {dec && <span className="block text-[0.85rem] text-ink-2">{t("rec")}: <b className="font-medium text-ink">{t(`rec_${dec.decision ?? dec.recommendation}`)}</b>{!dec.decision && dec.recommendation === "reject" && why(b, dec.reasonCode) ? <span className="text-ink-3"> — {why(b, dec.reasonCode)}</span> : null}</span>}
+          {dec && <span className="block text-[0.85rem] text-ink-2">{t(dec.decision ? "decided" : "rec")}: <b className="font-medium text-ink">{t(`rec_${dec.decision ?? dec.recommendation}`)}</b>{!dec.decision && dec.recommendation === "reject" && why(b, dec.reasonCode) ? <span className="text-ink-3"> — {why(b, dec.reasonCode)}</span> : null}</span>}
         </span>
         <span className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
           <span className={`amount text-right text-[1.05rem] sm:order-2 sm:w-24 ${check!.status === "not_filed" ? "text-risk" : ""}`}>{R(check!.creditPaise)}</span>
@@ -117,7 +117,7 @@ export default async function Credit() {
         {pendingConfirmPurchases.length > 0 && (
           <section className="min-w-0 overflow-hidden rounded-[20px] bg-amber-soft/50 ring-1 ring-amber/35">
             <div className="flex min-h-13 items-center justify-between gap-3 border-b border-amber/20 px-5 py-3">
-              <h2 className="text-[1.02rem] font-semibold">Bills to check before claiming credit</h2>
+              <h2 className="text-[1.02rem] font-semibold">{t("bills_check_credit")}</h2>
               <Chip tone="amber">{R(pendingConfirmPaise)}</Chip>
             </div>
             <ul className="divide-y divide-amber/15">
@@ -131,12 +131,12 @@ export default async function Credit() {
                         <span className="block truncate font-medium">{b.partyName ?? "—"}</span>
                         <span className="block text-[0.88rem] text-ink-3"><span className="mono">{b.invoiceNo ?? "—"}</span> · {dmy(b.invoiceDate)}</span>
                         <span className="block text-[0.84rem] font-medium text-amber">
-                          {faded ? "Check the faded bill number" : "Waiting for your review"}
+                          {t(faded ? "check_faded_no" : "waiting_review")}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                         <span className="amount text-right text-[1.05rem] text-amber sm:order-2 sm:w-24">{R(gst)}</span>
-                        <span className="sm:order-1"><Chip tone="amber">{faded ? "Faded bill no." : t(`st_${b.status}`)}</Chip></span>
+                        <span className="sm:order-1"><Chip tone="amber">{faded ? t("faded_no_short") : t(`st_${b.status}`)}</Chip></span>
                       </span>
                       <ChevronRight className="size-4 text-ink-3" />
                     </Link>

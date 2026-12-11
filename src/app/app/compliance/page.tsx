@@ -233,8 +233,8 @@ export default async function CompliancePage() {
           <Panel title={t("licences")}>
             {profile.food !== "none" && (
               <div className="border-b border-risk/20 bg-risk-soft/60 px-5 py-3.5 text-[0.88rem] leading-snug">
-                <p className="font-semibold text-risk">Food licence reminders</p>
-                <p className="mt-1 text-ink-2">Get reminders 30, 7 and 1 day before your licence fee and Form D-1 are due.</p>
+                <p className="font-semibold text-risk">{t("food_lic_reminders")}</p>
+                <p className="mt-1 text-ink-2">{t("food_lic_reminders_d")}</p>
               </div>
             )}
             {licences.length > 0 && (

@@ -10,9 +10,9 @@ function trackErrors(page: Page) {
 }
 
 async function assertCleanPage(page: Page, path: string, viewportWidth: number) {
-  const res = await page.goto(path, { waitUntil: "load" });
+  const res = await page.goto(path, { waitUntil: "networkidle" });
   expect(res?.status(), `status for ${path}`).toBeLessThan(400);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(200);
   const sw = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(sw, `horizontal overflow on ${path} at ${viewportWidth}px`).toBeLessThanOrEqual(viewportWidth);
 }
@@ -66,20 +66,18 @@ test.describe("Owner App, Manual Controls, Canteen Demo & JanAI Café", () => {
       await assertCleanPage(page, path, 1440);
     }
 
-    // VPW ITC Clarity + 2026 IMS Inbox interactive check
-    await page.goto("/app/credit", { waitUntil: "load" });
+    // VPW ITC Clarity + 2026 IMS Inbox interactive check (operate on filed pending bill PTI/931, then restore)
+    await page.goto("/app/credit", { waitUntil: "networkidle" });
     await expect(page.getByText(/Check the faded bill number/i)).toBeVisible();
-    const pendingBtn = page.getByRole("button", { name: /^Pending$/i }).first();
-    await expect(pendingBtn).toBeVisible();
-    await pendingBtn.click();
+    const ptiRow = page.locator("li", { hasText: "PTI/931" }).first();
+    await expect(ptiRow).toBeVisible();
+    await ptiRow.getByRole("button", { name: /^Pending$/i }).click();
     await expect(page.getByText(/Marked Pending/i)).toBeVisible({ timeout: 10_000 });
-    // Restore to Accept so seeded state stays clean
-    const acceptBtn = page.getByRole("button", { name: /^Accept$/i }).first();
-    await acceptBtn.click();
+    await ptiRow.getByRole("button", { name: /^Accept$/i }).click();
     await expect(page.getByText(/Accepted in 2026 IMS/i)).toBeVisible({ timeout: 10_000 });
 
     // Compliance Pack ZIP download check from /app/return/2026-11
-    await page.goto("/app/return/2026-11", { waitUntil: "load" });
+    await page.goto("/app/return/2026-11", { waitUntil: "networkidle" });
     const packHref = await page.locator('a[href$="/scrutiny-pack.zip"], a[href$="/compliance-pack.zip"]').first().getAttribute("href");
     expect(packHref).toBeTruthy();
     const zipRes = await page.request.get(packHref!);
@@ -87,7 +85,7 @@ test.describe("Owner App, Manual Controls, Canteen Demo & JanAI Café", () => {
     expect((await zipRes.body()).length).toBeGreaterThan(200);
 
     // Manual Control: Custom Compliance Task + Reminder Toggle
-    await page.goto("/app/compliance", { waitUntil: "load" });
+    await page.goto("/app/compliance", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Add custom reminder/i }).click();
     await page.locator('input[name="title"]').fill("E2E Shop Trade Licence Check");
     await page.locator('input[name="dueDate"]').fill("2026-12-25");
@@ -97,19 +95,27 @@ test.describe("Owner App, Manual Controls, Canteen Demo & JanAI Café", () => {
     await customItem.click();
     await page.getByRole("button", { name: /^Remove$/i }).first().click();
 
-    // Pause & Resume Reminders
-    const pauseBtn = page.getByRole("button", { name: /Reminders: On/i });
-    await pauseBtn.click();
-    await expect(page.getByRole("button", { name: /Reminders: Paused/i })).toBeVisible({ timeout: 10_000 });
-    await page.getByRole("button", { name: /Reminders: Paused/i }).click();
-    await expect(page.getByRole("button", { name: /Reminders: On/i })).toBeVisible({ timeout: 10_000 });
+    // Pause & Resume Reminders (resilient to starting state, restores original state)
+    const onBtn = page.getByRole("button", { name: /Reminders: On/i });
+    const offBtn = page.getByRole("button", { name: /Reminders: Paused/i });
+    if (await onBtn.isVisible().catch(() => false)) {
+      await onBtn.click();
+      await expect(offBtn).toBeVisible({ timeout: 15_000 });
+      await offBtn.click();
+      await expect(onBtn).toBeVisible({ timeout: 15_000 });
+    } else {
+      await offBtn.click();
+      await expect(onBtn).toBeVisible({ timeout: 15_000 });
+      await onBtn.click();
+      await expect(offBtn).toBeVisible({ timeout: 15_000 });
+    }
 
     // Manual Control: Bill inline manual edit panel opens
     await page.goto("/app/bills", { waitUntil: "load" });
     const firstBill = page.locator('a[href^="/app/bills/"]').first();
     await firstBill.click();
     await page.waitForLoadState("load");
-    const editBtn = page.getByRole("button", { name: /Edit bill fields manually/i });
+    const editBtn = page.getByRole("button", { name: /^Edit bill$/i });
     if (await editBtn.isVisible()) {
       await editBtn.click();
       await expect(page.locator('input[name="invoiceNo"]')).toBeVisible();

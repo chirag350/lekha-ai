@@ -1,5 +1,6 @@
 "use client";
 import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Clock, X } from "lucide-react";
 import { Chip } from "@/components/brand";
@@ -25,19 +26,12 @@ const TONE: Record<ImsItem["imsStatus"], "safe" | "risk" | "amber" | "ink" | "bl
   PENDING_ACTION: "ink",
 };
 
-const LABEL: Record<ImsItem["imsStatus"], string> = {
-  ACCEPTED: "Accepted (in Safe ITC)",
-  DEEMED_ACCEPTED: "Auto-accepted",
-  REJECTED: "Rejected (GSTR-1A sent back)",
-  PENDING: "Pending (goods in transit)",
-  PENDING_ACTION: "Needs your IMS tap",
-};
-
 /**
  * Interactive 2026 GST Invoice Management System (IMS) Inbox.
  * Purchase ITC only flows into GSTR-2B Safe Credit when accepted + supplier-filed.
  */
 export function ImsInboxCard({ items }: { items: ImsItem[] }) {
+  const t = useTranslations("app");
   const [pending, start] = useTransition();
   if (!items.length) return null;
 
@@ -50,10 +44,10 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
       }
       toast.success(
         action === "accept"
-          ? `${item.invoiceNo}: Accepted in 2026 IMS`
+          ? t("ims_toast_accept", { invoiceNo: item.invoiceNo })
           : action === "reject"
-            ? `${item.invoiceNo}: Rejected — mismatch flagged for supplier GSTR-1A`
-            : `${item.invoiceNo}: Marked Pending (kept out of this month's ITC)`,
+            ? t("ims_toast_reject", { invoiceNo: item.invoiceNo })
+            : t("ims_toast_pending", { invoiceNo: item.invoiceNo }),
       );
     });
   };
@@ -62,29 +56,31 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
     <section className="min-w-0 overflow-hidden rounded-[20px] bg-card ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-ground px-5 py-3.5">
         <div>
-          <h2 className="text-[1.02rem] font-semibold">Review supplier bills in IMS</h2>
-          <p className="text-[0.84rem] text-ink-2">
-            Accept bills that match, reject bills with errors, or choose Pending if you need more time.
-          </p>
+          <h2 className="text-[1.02rem] font-semibold">{t("ims_title_card")}</h2>
+          <p className="text-[0.84rem] text-ink-2">{t("ims_sub_card")}</p>
         </div>
-        <Chip tone="blue">{items.length} bills</Chip>
+        <Chip tone="blue">{t("ims_bills_count", { count: items.length })}</Chip>
       </div>
       <ul className="divide-y divide-line">
         {items.map((item) => {
           const isAcc = item.decision === "accept" || item.imsStatus === "ACCEPTED";
           const isRej = item.decision === "reject" || item.imsStatus === "REJECTED";
           const isPend = item.decision === "wait" || item.imsStatus === "PENDING";
+          const chipTone = item.imsStatus === "ACCEPTED" && item.filingStatus === "not_filed" ? "amber" : TONE[item.imsStatus];
+          const chipLabel = item.imsStatus === "ACCEPTED" && item.filingStatus === "not_filed"
+            ? t("ims_lbl_ACCEPTED_unfiled")
+            : t(`ims_lbl_${item.imsStatus}`);
           return (
             <li key={item.id} className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-medium">{item.partyName}</span>
-                  <Chip tone={TONE[item.imsStatus]}>{LABEL[item.imsStatus]}</Chip>
+                  <Chip tone={chipTone}>{chipLabel}</Chip>
                 </div>
                 <div className="mt-0.5 text-[0.84rem] text-ink-3">
                   <span className="mono">{item.invoiceNo}</span> · {item.invoiceDate} · GST{" "}
                   <b className="font-semibold text-ink">{item.taxLabel}</b>
-                  {item.filingStatus === "not_filed" ? " · Supplier not in GSTR-1 yet" : ""}
+                  {item.filingStatus === "not_filed" ? ` · ${t("ims_not_in_gstr1")}` : ""}
                 </div>
               </div>
               <div className="flex shrink-0 flex-wrap gap-1.5">
@@ -96,7 +92,7 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
                     isAcc ? "bg-safe text-white" : "bg-ground text-ink ring-1 ring-line hover:bg-safe-soft"
                   }`}
                 >
-                  <Check className="size-3.5" />Accept
+                  <Check className="size-3.5" />{t("ims_btn_accept")}
                 </button>
                 <button
                   type="button"
@@ -106,7 +102,7 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
                     isRej ? "bg-risk text-white" : "bg-ground text-ink ring-1 ring-line hover:bg-risk-soft"
                   }`}
                 >
-                  <X className="size-3.5" />Reject
+                  <X className="size-3.5" />{t("ims_btn_reject")}
                 </button>
                 <button
                   type="button"
@@ -116,7 +112,7 @@ export function ImsInboxCard({ items }: { items: ImsItem[] }) {
                     isPend ? "bg-amber text-white" : "bg-ground text-ink ring-1 ring-line hover:bg-amber-soft"
                   }`}
                 >
-                  <Clock className="size-3.5" />Pending
+                  <Clock className="size-3.5" />{t("ims_btn_pending")}
                 </button>
               </div>
             </li>

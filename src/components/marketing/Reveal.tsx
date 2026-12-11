@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 
 /** Sets data-in on itself the first time it is on screen, so CSS (.rv, .rv-tick) can play the steps inside once. */
-export function Reveal({ children, className = "", as: Tag = "div", threshold = 0.35 }: { children: React.ReactNode; className?: string; as?: "div" | "ol" | "ul" | "section"; threshold?: number }) {
+export function Reveal({ children, className = "", as: Tag = "div", threshold = 0.1 }: { children: React.ReactNode; className?: string; as?: "div" | "ol" | "ul" | "section"; threshold?: number }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;

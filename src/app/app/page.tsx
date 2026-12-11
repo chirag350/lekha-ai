@@ -64,7 +64,7 @@ export default async function Home() {
           <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{cmp.overdue + cmp.week}</span>
         </Link>
         <Link href="/app/compliance/inbox" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${inbox.urgent ? "bg-amber-soft/70 text-amber ring-[#e6c46a]" : "bg-card text-ink ring-line"}`}>
-          <span className="truncate">Inbox</span>
+          <span className="truncate">{t("inbox")}</span>
           <span className="tnum shrink-0 rounded-full bg-card/90 px-2 py-0.5 text-[0.78rem] font-semibold ring-1 ring-black/5">{inbox.urgent}</span>
         </Link>
         <Link href="/app/bills?f=problems" className={`lift flex items-center justify-between gap-2 rounded-2xl px-4 py-3 text-[0.92rem] font-medium ring-1 ${bills.length ? "bg-blue-soft/70 text-blue ring-blue/25" : "bg-card text-ink ring-line"}`}>

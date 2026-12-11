@@ -13,24 +13,23 @@ Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
 | Truck Shield | all | Sales > ₹50,000 → e-way bill draft, driver adds the vehicle number on a one-field link, Rule 138(10) validity, expiry alert. Generation is **simulated** and labelled. |
 | Monthly return | all | GSTR-3B + GSTR-1 built by tested code (s.49 / Rule 88A set-off), every number links to its bills, PDF + portal-format GSTR-1 JSON, approve with a 4-digit PIN. Filing is **simulated**. |
 | Make a sale bill | all | "Sold 40 bags cement to Ravi for ₹62,000 plus GST" (typed or spoken) → GST tax invoice PDF. |
-| Ask GST questions | all | Lyzr **GST Rules** agent answers only from a dated, sourced rule library (44 rules: GST plus income tax, TDS, PF/ESI, labour codes, professional tax, FSSAI, company law, MSME, IEC), or says "not sure". |
-| **Compliance** | web + WhatsApp/Telegram | Six questions → the business's own list of what to file, pay and renew beyond GST (income tax, TDS, PF, ESI, Karnataka PT, FSSAI D1, ROC/LLP, IEC, licences), each with its legal source and penalty. Reminders a week before, the day before and when overdue. Returns filed in Lekha close their tasks. Details: `docs/compliance.md`. |
-| **Compliance inbox** | `hi@lekhaai.xyz` | Owners forward (or auto-forward) tax mail. The Lyzr **Inbox** agent says what it is, what to do and by when, adds the date to the list, closes a task when a mail proves it was done, and records licences. Non-compliance mail is deleted after reading; OTPs are never kept. |
-| Notice help | all + CA console | DRC-01B / DRC-01C / ASMT-10 → **Notice Triage** agent: 7-day (or 30-day) countdown, Rule 59(6) warning, lawful explanations found in the books vs DRC-03 amount, Part B / ASMT-11 draft the accountant signs. Other notices: what it is, 3 steps, deadline, with sources. |
+| Ask GST questions | all | Lyzr **Compliance Rules** agent answers only from a dated, sourced rule library (49 rules: GST plus income tax, TDS, PF/ESI, labour codes, professional tax, FSSAI, company law, MSME, IEC), or says "not sure". |
+| **Compliance** | web + WhatsApp/Telegram | Six questions → the business's own list of 33 statutory obligations to file, pay and renew beyond GST (income tax, TDS, PF, ESI, Karnataka PT, FSSAI D1, ROC/LLP, IEC, licences), each with its legal source and penalty. Reminders a week before, the day before and when overdue. Returns filed in Lekha close their tasks. Details: `docs/compliance.md`. |
+| **Compliance inbox** | `hi@lekhaai.xyz` | Owners forward (or auto-forward) tax mail. The Lyzr **Compliance Inbox** agent says what it is, what to do and by when, adds the date to the list, closes a task when a mail proves it was done, and records licences. Non-compliance mail is deleted after reading; OTPs are never kept. |
+| Notice help | all | DRC-01B / DRC-01C / ASMT-10 → **Notice Triage** agent: 7-day (or 30-day) countdown, Rule 59(6) warning, lawful explanations found in the books vs DRC-03 amount, Part B / ASMT-11 draft to review with an accountant. Other notices: what it is, 3 steps, deadline, with sources. |
 | Voice | WhatsApp, Telegram, web | Sarvam speech-to-text (saaras:v4) in, Bulbul voice replies out. |
-| Accountants | WhatsApp + console | Client list, bulk approve (owner gets 24 h to stop), referral link + QR, **commission ledger**: ₹200 on a referred business's first approved return + 20% of its Plus plan for 12 months. Payouts simulated. |
 | Your data | all | Plain consent, `delete` erases everything, `export` sends a ZIP. |
 
 ## Architecture
 ```
 WhatsApp (Meta Cloud API) ─┐
-Telegram (grammY Api)  ────┼─► webhooks ─► queue (QStash, or in-process `after`) ─► engine ─► Lyzr agents (LLM fallback)
+Telegram (grammY Api)  ────┼─► webhooks ─► queue (QStash, or in-process `after`) ─► engine ─► 7 Lyzr agents (LLM fallback)
 Web chat + dashboard  ─────┘                                                        │
                                 Postgres (Drizzle, pgvector) · Supabase Storage · outbox + retries · audit log
 ```
 - `src/engine/` — one conversation engine for every channel (`flows/*`: onboarding, bills, credit, eway, returns, ask, g2b, sale, account).
 - `src/channels/` — WhatsApp / Telegram adapters (buttons, lists, links, documents, voice).
-- `src/agents/` — seven Lyzr agents defined once in `defs.ts` (Router, Intake, Credit Guard, Truck Shield, Return, GST Rules, Notice Triage); `pnpm lyzr:setup` creates them in Lyzr Studio. If an agent isn't configured or Lyzr fails, the same instructions run on an OpenAI-compatible LLM (`LLM_BASE_URL`, e.g. OpenRouter) or Gemini (`src/agents/llm.ts`).
+- `src/agents/` — 7 Lyzr agents defined once in `defs.ts` (`router`, `intake`, `rules`, `noticeTriage`, `inbox`, `reader`, `verifier`); `pnpm lyzr:setup` creates/syncs them in Lyzr Studio. Credit Guard, Truck Shield, and Returns run in deterministic TypeScript (`src/gst/`). If an agent isn't configured or Lyzr fails, the same instructions run on an OpenAI-compatible LLM (`LLM_BASE_URL`, e.g. OpenRouter) or Gemini (`src/agents/llm.ts`).
 - `src/gst/` — pure, tested tax logic (`pnpm test`): IMS, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight.
 - `src/portal/` — the one swappable connector to the (simulated) GST portal; everything from it carries the **SIMULATED MOCK GST PORTAL** badge.
 - Decisions: `GLOSSARY.md`, `docs/adr/`, `DESIGN.md`, `PRODUCT.md`.
@@ -58,33 +57,33 @@ For local webhooks, expose the dev server (e.g. `cloudflared tunnel --url http:/
 1. Open `/` and tap **ಕನ್ನ** or **हिं**: the whole page and the live phone change language.
 2. **Try it right here**: send a sample bill; Lekha reads it, asks what it can't see, checks it.
 3. Open **See the demo** (`/demo`): *Demo: Manjunath Hardware*, 20 sample bills with 6 planted mistakes (IGST on a same-state bill, a duplicate, a bill for another GSTIN, totals that don't add up, a 12% rate after GST 2.0, a big sale with no e-way bill).
-4. **Return** → approve with demo PIN `1234` → simulated reference. **Trucks** → copy the driver's link, open it on a phone.
-5. `/demo?as=accountant` → clients, approve, **Earnings** (commission ledger).
+4. **Return** → approve with demo PIN `2468` → simulated reference. **Trucks** → copy the driver's link, open it on a phone.
+5. `/demo?as=canteen` → *Annapoorna Canteen & Mess* (FSSAI Form D-1 & 12-staff ESI compliance calendar).
 6. `/mock-portal` shows everything the government side did, all marked SIMULATED.
 7. **Compliance** (second tab): Manjunath Hardware's dated list beyond GST, a TDS deadline that came from a forwarded TRACES mail, ESI closed by an ESIC mail, the Shops registration renewal. **Inbox** shows the mails as Lekha read them (one skipped promo mail keeps only its subject).
 
 ## The 6-mistake gauntlet (live pitch)
 Run `pnpm gauntlet` right before the pitch. It resets **only** *Demo: Vijaya Precision Works* (a Peenya machine shop, 20 bills) and prints `6/6 planted mistakes caught`. Dates are relative to the moment you run it.
-1. `/demo?as=gauntlet` → **Ask Lekha**: a faded bill (Sri Ganesh Hardware) — the invoice number couldn't be read and a second check disagreed on CGST/SGST, so Lekha **asks** instead of guessing.
+1. `/demo?as=owner` → **Ask Lekha**: a faded bill (Sri Ganesh Hardware) — the invoice number couldn't be read and a second check disagreed on CGST/SGST, so Lekha **asks** instead of guessing.
 2. **Tax credit**: Hosur Castings hasn't filed — **₹54,000 credit at risk**; the reminder (English + Kannada) waits for the owner's OK.
 3. Annapoorna Caterers' staff lunch — **blocked credit, CGST Act s.17(5)(b)(i)**, kept out of the return unless an exception is claimed with a reason.
 4. **Trucks**: a job-work delivery challan dated **190 days** ago — **e-way bill refused** (180-day rule, 1 Jan 2025).
 5. **Trucks**: a live consignment to Pune with **₹90,000 IGST** inside the **8-hour extension window** — **₹1,80,000 s.129 exposure**; the scheduler also sends the alert.
-6. `/demo?as=accountant` → **Notices**: a **DRC-01C** for an earlier month — ₹30,800 in the notice, ₹20,000 explained from the books (reverse charge + a timing difference), **₹10,800 via DRC-03**, 7-day clock and Rule 59(6) warning, Part B draft to sign.
+6. **Ask Lekha / Notices**: a **DRC-01C** for an earlier month — ₹30,800 in the notice, ₹20,000 explained from the books (reverse charge + a timing difference), **₹10,800 via DRC-03**, 7-day clock and Rule 59(6) warning, Part B draft ready for CA review.
 
-**JanAI Café (assisted mode, one click):** open `/demo?as=janai` — the demo café operator, helping the gauntlet owner. Demo **owner café PIN: `2468`** (the return PIN on the owner's own app stays `1234`).
+**JanAI Café (assisted mode, one click):** open `/demo?as=janai` — the demo café operator, helping the gauntlet owner. Demo **owner PIN: `2468`** (unified across owner demo and JanAI Café).
 1. Consent screen in the owner's language (Kannada), **Listen** reads it aloud with Sarvam Bulbul (text only if `SARVAM_API_KEY` is not set) → owner agrees with their PIN.
 2. **Owner enters PIN to start** the visit (valid 12 hours for capturing bills) → **Photo / PDF / Voice** — offline captures wait on the phone and sync when the network is back.
 3. Fill the faded bill's number → **save with PIN**; **Approve and send** the supplier reminder (lands on the owner's phone to forward); **Approve and file** the return — each needs the owner's PIN again. Five wrong PINs lock the business for 15 minutes.
 4. The owner gets a receipt on their own WhatsApp/Telegram for every step (demo owner: in their Ask Lekha chat). Every row in `audit_log` names the operator (`janai_operator`), the owner (`on_behalf_of`), `owner_pin` and the time it was verified.
 
-**Failure recovery:** on `/mock-portal` (signed in as a demo user) press **Fail next portal call**, approve a return with PIN `1234` — Lekha says the portal didn't answer and keeps the approval — then press **Run scheduler now** (or wait ≤5 minutes): it's filed and the owner is told. Same from the terminal: `pnpm portal:fail` (`pnpm portal:fail 0` to clear). Set `DEMO_CONTROLS=on` to show the controls without a demo session.
+**Failure recovery:** on `/mock-portal` (signed in as a demo user) press **Fail next portal call**, approve a return with PIN `2468` — Lekha says the portal didn't answer and keeps the approval — then press **Run scheduler now** (or wait ≤5 minutes): it's filed and the owner is told. Same from the terminal: `pnpm portal:fail` (`pnpm portal:fail 0` to clear). Set `DEMO_CONTROLS=on` to show the controls without a demo session.
 
-## Tier 2: QRMP, supplier trust, CA exports, evals
+## Tier 2: QRMP, supplier trust, Compliance Pack, evals
 - **QRMP:** set *Monthly / Quarterly (QRMP)* on the Return page, in WhatsApp (menu → More) or at JanAI onboarding. Quarterly filers get one return per quarter (GSTR-1 by the 13th, GSTR-3B by the 22nd/24th by State), PMT-06 and optional IFF reminders in months 1–2, and quarterly GSTR-2B / IMS deemed acceptance.
 - **Supplier trust:** GREEN / AMBER / RED from GSTR-2B evidence only (on time, late, missing); *Insufficient data* under 3 bills. Labelled as demo data on demo businesses. Shown on the Credit Guard card, the bill page and Tax credit → Suppliers.
-- **CA exports** (return page): *Excel registers (Tally layout)* and, for accountants, the *Scrutiny-ready working file* (ZIP: registers + CSV, source bills, IMS decisions and credit-note reversals, s.17(5) flags and overrides, dated rule citations, notice drafts, audit log, return JSON with SIMULATED refs).
-- **Evals:** `pnpm eval:offline` (no keys: gauntlet 6/6, notice clocks/reconciliation 10/10, rule retrieval, 50-bill answer key) · `pnpm eval` (adds 50-bill read time & field accuracy, 30 rule questions incl. 6 out-of-scope traps, 10 notice drafts — runs when `LLM_BASE_URL` or `GEMINI_API_KEY` is set, otherwise SKIPPED) · `pnpm eval:promptfoo` + `pnpm eval:view` (same AI suites in Promptfoo, needs the dev server) · results on `/ca/evals`. The 50 bills are synthetic SAMPLE documents generated from a fixed seed; add real shop photos for a field benchmark. Targets stay targets until a keyed run is recorded.
+- **Compliance Pack exports** (return page): *Excel registers (Tally layout)* and the *Compliance Pack* (ZIP: Tally XML, Excel registers + CSV, source bills, IMS decisions and credit-note reversals, s.17(5) flags and overrides, dated rule citations, notice drafts, audit log, return JSON with SIMULATED refs).
+- **Evals:** `pnpm eval:offline` (no keys: gauntlet 6/6, notice clocks/reconciliation 10/10, rule retrieval, 50-bill answer key) · `pnpm eval` (adds 50-bill read time & field accuracy, 30 rule questions incl. 6 out-of-scope traps, 10 notice drafts — runs when `LLM_BASE_URL` or `GEMINI_API_KEY` is set, otherwise SKIPPED) · `pnpm eval:promptfoo` + `pnpm eval:view` (same AI suites in Promptfoo, needs the dev server) · results on `/evals` and `/judges`. The 50 bills are synthetic SAMPLE documents generated from a fixed seed; add real shop photos for a field benchmark. Targets stay targets until a keyed run is recorded.
 
 ## Honesty rules (see `docs/adr/0001-no-invented-data.md`)
 Real bills are processed for real. A supplier's filing status comes only from a GSTR-2B upload, a person's mark, or the labelled demo data — otherwise it says "not checked yet". E-way bill numbers and filing receipts come from the mock portal and are labelled SIMULATED everywhere.

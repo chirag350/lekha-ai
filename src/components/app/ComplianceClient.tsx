@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -149,13 +149,16 @@ export function RemoveButton({ id, kind, label }: { id: string; kind: "licence" 
 export function ReminderToggle({ paused }: { paused: boolean }) {
   const t = useTranslations("cmp");
   const [pending, start] = useTransition();
+  const [optPaused, setOptPaused] = useOptimistic(paused, (_cur: boolean, next: boolean) => next);
   return (
     <button type="button" disabled={pending} onClick={() => start(async () => {
-      await toggleReminders(!paused);
-      toast.success(t(paused ? "reminders_resumed" : "reminders_paused"));
-    })} className={`${paused ? btn.ghost : btn.safe} min-h-10 shrink-0 px-4 text-[0.9rem]`}>
-      {paused ? <BellOff className="size-4" /> : <Bell className="size-4" />}
-      {t(paused ? "reminders_off" : "reminders_on")}
+      const next = !optPaused;
+      setOptPaused(next);
+      await toggleReminders(next);
+      toast.success(t(next ? "reminders_paused" : "reminders_resumed"));
+    })} className={`${optPaused ? btn.ghost : btn.safe} min-h-10 shrink-0 px-4 text-[0.9rem]`}>
+      {optPaused ? <BellOff className="size-4" /> : <Bell className="size-4" />}
+      {t(optPaused ? "reminders_off" : "reminders_on")}
     </button>
   );
 }

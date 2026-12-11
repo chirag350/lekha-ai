@@ -80,7 +80,7 @@ export async function toggleReminders(paused: boolean) {
   const { user, business } = await requireOwner();
   await db.update(t.businesses).set({ remindersPaused: paused }).where(eq(t.businesses.id, business.id));
   await audit(business.id, user.id, paused ? "compliance.reminders_paused" : "compliance.reminders_resumed", {}, { verification: "session" });
-  refresh();
+  revalidatePath("/app/compliance");
 }
 
 export async function addLicence(form: FormData) {

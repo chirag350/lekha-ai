@@ -541,7 +541,33 @@
     "g2b_step_period": "ಹಣಕಾಸು ವರ್ಷ, ತ್ರೈಮಾಸಿಕ ಮತ್ತು ತಿಂಗಳು ಆಯ್ಕೆಮಾಡಿ. Search ಒತ್ತಿರಿ.",
     "g2b_step_generate": "GSTR-2B ಟೈಲ್‌ನಲ್ಲಿ Download ಆಯ್ಕೆಮಾಡಿ. ನಂತರ Generate JSON File to Download ಒತ್ತಿರಿ. ಸಿದ್ಧವಾದ ಮೇಲೆ ಫೈಲ್ ಉಳಿಸಿ.",
     "g2b_step_file": "ಇಲ್ಲಿಗೆ ಮರಳಿ .json ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಪೋರ್ಟಲ್ ZIP ಕೊಟ್ಟರೆ ಮೊದಲು ಅದರಿಂದ JSON ಫೈಲ್ ಹೊರತೆಗೆಯಿರಿ.",
-    "g2b_official_guide": "ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳೊಂದಿಗೆ GST ಪೋರ್ಟಲ್ ಮಾರ್ಗದರ್ಶಿ"
+    "g2b_official_guide": "ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳೊಂದಿಗೆ GST ಪೋರ್ಟಲ್ ಮಾರ್ಗದರ್ಶಿ",
+    "inbox": "ಇನ್‌ಬಾಕ್ಸ್",
+    "blocked_excluded": "CGST s.17(5) ಅಡಿಯಲ್ಲಿ ತಡೆಯಲಾಗಿದೆ — ಸುರಕ್ಷಿತ ಕ್ರೆಡಿಟ್‌ನಿಂದ ಹೊರಗೆ",
+    "bills_check_credit": "ಕ್ರೆಡಿಟ್ ಪಡೆಯುವ ಮೊದಲು ಪರಿಶೀಲಿಸಬೇಕಾದ ಬಿಲ್‌ಗಳು",
+    "check_faded_no": "ಮಸುಕಾದ ಬಿಲ್ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ",
+    "waiting_review": "ನಿಮ್ಮ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+    "faded_no_short": "ಮಸುಕು ಬಿಲ್ ನಂ.",
+    "credit_waiting_review": "ಬಿಲ್ ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿರುವ ಕ್ರೆಡಿಟ್",
+    "bills_awaiting_review": "{count} ಬಿಲ್ ಪರಿಶೀಲನೆ ಬಾಕಿ",
+    "excluded": "ಹೊರಗಿಡಲಾಗಿದೆ",
+    "faded_short": "ಮಸುಕು",
+    "ims_title_card": "IMS ನಲ್ಲಿ ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಪರಿಶೀಲಿಸಿ",
+    "ims_sub_card": "ಸರಿಯಾದ ಬಿಲ್‌ಗಳನ್ನು ಒಪ್ಪಿ, ತಪ್ಪಿದ್ದರೆ ತಿರಸ್ಕರಿಸಿ, ಅಥವಾ ಸಮಯ ಬೇಕಾದರೆ ಬಾಕಿ ಇಡಿ.",
+    "ims_bills_count": "{count} ಬಿಲ್‌ಗಳು",
+    "ims_lbl_ACCEPTED": "ಒಪ್ಪಲಾಗಿದೆ (ಸುರಕ್ಷಿತ ಕ್ರೆಡಿಟ್‌ನಲ್ಲಿ)",
+    "ims_lbl_ACCEPTED_unfiled": "ಒಪ್ಪಲಾಗಿದೆ · ಪೂರೈಕೆದಾರರ ಫೈಲಿಂಗ್ ಬಾಕಿ",
+    "ims_lbl_DEEMED_ACCEPTED": "ಸ್ವಯಂ ಒಪ್ಪಿಗೆ",
+    "ims_lbl_REJECTED": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ (GSTR-1A ಕಳುಹಿಸಲಾಗಿದೆ)",
+    "ims_lbl_PENDING": "ಬಾಕಿ (ದಾರಿಯಲ್ಲಿರುವ ಸರಕು)",
+    "ims_lbl_PENDING_ACTION": "ನಿಮ್ಮ IMS ಆಯ್ಕೆ ಬಾಕಿ",
+    "ims_not_in_gstr1": "ಪೂರೈಕೆದಾರರು ಇನ್ನೂ GSTR-1 ಸಲ್ಲಿಸಿಲ್ಲ",
+    "ims_btn_accept": "ಒಪ್ಪಿ",
+    "ims_btn_reject": "ತಿರಸ್ಕರಿಸಿ",
+    "ims_btn_pending": "ಬಾಕಿ",
+    "ims_toast_accept": "{invoiceNo}: 2026 IMS ನಲ್ಲಿ ಒಪ್ಪಲಾಗಿದೆ",
+    "ims_toast_reject": "{invoiceNo}: ತಿರಸ್ಕರಿಸಲಾಗಿದೆ — ಪೂರೈಕೆದಾರರ GSTR-1A ಗೆ ಗುರುತಿಸಲಾಗಿದೆ",
+    "ims_toast_pending": "{invoiceNo}: ಬಾಕಿ ಇಡಲಾಗಿದೆ (ಈ ತಿಂಗಳ ಕ್ರೆಡಿಟ್‌ನಿಂದ ಹೊರಗೆ)"
   },
   "ca": {
     "title": "ನಿಮ್ಮ ಕ್ಲೈಂಟ್‌ಗಳು",
@@ -1189,7 +1215,9 @@
     "ca_no_profile": "ಅನುಸರಣೆ ಹೊಂದಿಸಿಲ್ಲ",
     "gmail_code_title": "Gmail ಫಾರ್ವರ್ಡಿಂಗ್ ಕೋಡ್: {code}",
     "gmail_code_what": "ಲೇಖಾಗೆ ಮೇಲ್ ಫಾರ್ವರ್ಡ್ ಮಾಡಲು ನೀವು ಅನುಮತಿಸುತ್ತೀರಾ ಎಂದು Gmail ಪರಿಶೀಲಿಸುತ್ತಿದೆ. ಈ ಕೋಡ್ ಅನ್ನು Gmail → Settings → Forwarding and POP/IMAP ನಲ್ಲಿ ನಮೂದಿಸಿ, ಅಥವಾ ಕೆಳಗಿನ ಮೇಲ್ ಪಠ್ಯದಲ್ಲಿರುವ ದೃಢೀಕರಣ ಲಿಂಕ್ ತೆರೆಯಿರಿ.",
-    "due_soon_or_overdue": "ಹತ್ತಿರದ ಮತ್ತು ಕಳೆದ ಗಡುವುಗಳು"
+    "due_soon_or_overdue": "ಹತ್ತಿರದ ಮತ್ತು ಕಳೆದ ಗಡುವುಗಳು",
+    "food_lic_reminders": "ಆಹಾರ ಪರವಾನಗಿ ನೆನಪುಗಳು",
+    "food_lic_reminders_d": "ಪರವಾನಗಿ ಶುಲ್ಕ ಮತ್ತು Form D-1 ಗಡುವಿಗೆ 30, 7 ಮತ್ತು 1 ದಿನ ಮೊದಲು ನೆನಪು ಬರುತ್ತದೆ."
   },
   "cmp_lib": {
     "GST_GSTR1": {
