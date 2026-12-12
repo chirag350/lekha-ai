@@ -242,7 +242,16 @@ export async function seedGauntlet() {
   await db.insert(t.ewayBills).values({ businessId: biz.id, billId: lb.id, status: "generated", distanceKm: 860, interState: true, vehicleNo: "KA51AC7788",
     transporterName: "Demo: Sahyadri Logistics", simRef: g.ref, generatedAt: genAt, partBAt: genAt, validUntil: new Date(Date.now() + 5 * 3600_000) });
 
-  for (const s of [...month, challan, live]) if (!s.faded) await embedBill(ids.get(s)!);
+  const toEmbed = [...month, challan, live].filter((s) => !s.faded).map((s) => ids.get(s)!);
+  let embedTimer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    (async () => {
+      for (let i = 0; i < toEmbed.length; i += 5) {
+        await Promise.allSettled(toEmbed.slice(i, i + 5).map((id) => embedBill(id)));
+      }
+    })(),
+    new Promise<void>((r) => { embedTimer = setTimeout(r, 15_000); }),
+  ]).finally(() => { if (embedTimer) clearTimeout(embedTimer); });
   await buildReturn(biz.id, period);
 
   // Mistake 6 through the real Notice Triage path: a DRC-01C for the history month, issued 2 days ago.

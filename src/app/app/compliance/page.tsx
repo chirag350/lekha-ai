@@ -7,7 +7,7 @@ import type { Lang } from "@/db/schema";
 import { requireOwner } from "@/lib/guard";
 import { addDays, daysBetween, todayIST } from "@/gst/period";
 import { CUSTOM, LIB, MAIL, plan, type Item } from "@/compliance/library";
-import { syncTasks, type TaskRow } from "@/compliance/tasks";
+import { ensureTasksSynced, type TaskRow } from "@/compliance/tasks";
 import { renewKind } from "@/compliance/text";
 import { forwardAddress, inboxCounts } from "@/compliance/inbox";
 import { ensureInboxCode } from "@/compliance/setup";
@@ -42,7 +42,7 @@ export default async function CompliancePage() {
     );
   }
 
-  await syncTasks(business, today);
+  await ensureTasksSynced(business, today);
   const code = await ensureInboxCode(business.id);
   const [tasks, recentDone, licences, mails] = await Promise.all([
     db.query.complianceTasks.findMany({ where: and(eq(T.complianceTasks.businessId, business.id), eq(T.complianceTasks.status, "open")), orderBy: (x, { asc }) => [asc(x.dueDate)] }),

@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 import { db, t } from "@/db";
-import { makeToken, findToken } from "./tokens";
+import { makeToken } from "./tokens";
 
 const COOKIE = "lekha_s";
 
@@ -13,9 +13,13 @@ export async function createSession(userId: string) {
 export async function sessionUser() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const s = await findToken("web_session", token);
-  if (!s?.userId) return null;
-  return (await db.query.users.findFirst({ where: eq(t.users.id, s.userId) })) ?? null;
+  const [row] = await db
+    .select({ user: t.users })
+    .from(t.tokens)
+    .innerJoin(t.users, eq(t.users.id, t.tokens.userId))
+    .where(and(eq(t.tokens.token, token), eq(t.tokens.kind, "web_session"), gt(t.tokens.expiresAt, new Date())))
+    .limit(1);
+  return row?.user ?? null;
 }
 
 export async function endSession() {

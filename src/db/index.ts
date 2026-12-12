@@ -3,7 +3,22 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-const connect = (max: number) => drizzle(postgres(process.env.DATABASE_URL!, { max, prepare: false }), { schema });
+const connect = (max: number) =>
+  drizzle(
+    postgres(process.env.DATABASE_URL!, {
+      max,
+      prepare: false,
+      fetch_types: false,
+      connect_timeout: 10,
+      idle_timeout: 15,
+      max_lifetime: 60 * 5,
+      query_timeout: 20,
+      queue_timeout: 10,
+      keep_alive: 30,
+      unref_sockets: true,
+    }),
+    { schema },
+  );
 type DB = ReturnType<typeof connect>;
 
 /**

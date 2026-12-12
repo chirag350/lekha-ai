@@ -1,7 +1,7 @@
 import { stage } from "@/lib/progress";
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { db, t } from "@/db";
-import type { FilingStatus, ImsStatus, Lang } from "@/db/schema";
+import type { FilingFrequency, FilingStatus, ImsStatus, Lang } from "@/db/schema";
 import { waLink } from "@/channels/whatsapp";
 import { applyImsAction, deemedWarningDue, effectiveImsStatus, gstr2bDate, type ImsAction, type ReversalDeclaration } from "@/gst/ims";
 import { rule37Status } from "@/gst/payment";
@@ -201,12 +201,18 @@ export async function creditButton(ctx: Ctx, action: string, args: string[]): Pr
   return false;
 }
 
-export async function creditTotals(businessId: string, period: string) {
-  const biz = await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId), columns: { filingFrequency: true } });
-  const freq = biz?.filingFrequency ?? "MONTHLY";
+export async function creditTotals(businessId: string, period: string, filingFrequency?: FilingFrequency) {
+  const freq = filingFrequency ?? (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId), columns: { filingFrequency: true } }))?.filingFrequency ?? "MONTHLY";
   const today = todayIST();
   const rows = await db.select({
-    b: t.bills,
+    b: {
+      docType: t.bills.docType,
+      issues: t.bills.issues,
+      imsStatus: t.bills.imsStatus,
+      period: t.bills.period,
+      blockedOverrideReason: t.bills.blockedOverrideReason,
+      blockedCreditPaise: t.bills.blockedCreditPaise,
+    },
     status: t.creditChecks.status,
     creditPaise: t.creditChecks.creditPaise,
     decision: t.billDecisions.decision,

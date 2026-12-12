@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { currentPeriod } from "@/gst/period";
 import { expiryStage } from "@/gst/eway";
@@ -7,8 +7,11 @@ import { buildReturn, defaultPeriodFor } from "@/engine/flows/returns";
 
 export type BillRow = Awaited<ReturnType<typeof billsFor>>[number];
 
+const { embedding, ...billColumns } = getTableColumns(t.bills);
+void embedding;
+
 export async function billsFor(businessId: string, opts: { limit?: number } = {}) {
-  return db.select({ b: t.bills, check: t.creditChecks, dec: t.billDecisions })
+  return db.select({ b: billColumns, check: t.creditChecks, dec: t.billDecisions })
     .from(t.bills)
     .leftJoin(t.creditChecks, eq(t.creditChecks.billId, t.bills.id))
     .leftJoin(t.billDecisions, eq(t.billDecisions.billId, t.bills.id))
@@ -17,13 +20,13 @@ export async function billsFor(businessId: string, opts: { limit?: number } = {}
     .limit(opts.limit ?? 500);
 }
 
-export async function homeData(businessId: string) {
-  const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
+export async function homeData(businessId: string, business?: typeof t.businesses.$inferSelect) {
+  const biz = business ?? (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
   const period = currentPeriod();
   const retPeriod = defaultPeriodFor(biz);
   const [credit, ret, rows, allEways] = await Promise.all([
-    creditTotals(businessId, retPeriod),
-    buildReturn(businessId, retPeriod),
+    creditTotals(businessId, retPeriod, biz.filingFrequency),
+    buildReturn(businessId, retPeriod, biz),
     billsFor(businessId, { limit: 200 }),
     db.query.ewayBills.findMany({ where: eq(t.ewayBills.businessId, businessId) }),
   ]);

@@ -14,6 +14,7 @@ import { returnPdf } from "@/lib/pdf";
 import { putFile } from "@/lib/storage";
 import { env } from "@/lib/env";
 import { makeToken } from "@/lib/tokens";
+import { closeReturnTasks } from "@/compliance/tasks";
 import { audit, type Ctx } from "../ctx";
 import { money, monthName, dmy, tr } from "../i18n";
 import { notify } from "../deliver";
@@ -39,15 +40,18 @@ export function defaultPeriodFor(biz: { filingFrequency: FilingFrequency; stateC
 }
 
 /** Builds (or rebuilds) the draft return from confirmed bills. Numbers come only from tested code. */
-export async function buildReturn(businessId: string, asked: string): Promise<GstReturn | null> {
-  const biz = (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
+export async function buildReturn(businessId: string, asked: string, business?: typeof t.businesses.$inferSelect): Promise<GstReturn | null> {
+  const biz = business ?? (await db.query.businesses.findFirst({ where: eq(t.businesses.id, businessId) }))!;
   // QRMP: one return per quarter, stored under the quarter's last month, covering all three months.
   const freq = biz.filingFrequency;
   const period = returnPeriod(asked, freq);
   const months = returnMonths(period, freq);
   const existing = await db.query.gstReturns.findFirst({ where: and(eq(t.gstReturns.businessId, businessId), eq(t.gstReturns.period, period)) });
   if (existing && existing.status !== "draft") return existing;
-  const all = await db.query.bills.findMany({ where: and(eq(t.bills.businessId, businessId), inArray(t.bills.period, months), eq(t.bills.status, "confirmed")) });
+  const all = await db.query.bills.findMany({
+    where: and(eq(t.bills.businessId, businessId), inArray(t.bills.period, months), eq(t.bills.status, "confirmed")),
+    columns: { embedding: false },
+  });
   const bills = all.filter((b) => b.docType !== "DELIVERY_CHALLAN");
   if (!bills.length) return null;
   const ids = bills.map((b) => b.id);
@@ -78,7 +82,7 @@ export async function buildReturn(businessId: string, asked: string): Promise<Gs
   return row;
 }
 
-type BillRow = typeof t.bills.$inferSelect;
+type BillRow = Omit<typeof t.bills.$inferSelect, "embedding">;
 const DECISION: Record<ImsStatus, "accept" | "reject" | "wait" | null> = { ACCEPTED: "accept", DEEMED_ACCEPTED: "accept", REJECTED: "reject", PENDING: "wait", PENDING_ACTION: null };
 const taxOf = (b: { cgstPaise: number; sgstPaise: number; igstPaise: number; cessPaise: number }) => b.cgstPaise + b.sgstPaise + b.igstPaise + b.cessPaise;
 
@@ -106,8 +110,11 @@ function toReturnBill(b: BillRow, checks: { billId: string; status: "filed" | "n
  * still not fully paid. Only credit that was actually taken (filed, not rejected) is reversed, minus blocked credit.
  */
 async function rule37Reversals(businessId: string, period: string, today: string, freq: FilingFrequency = "MONTHLY"): Promise<{ rev: Reversal; bill: BillRow }[]> {
-  const unpaid = await db.query.bills.findMany({ where: and(eq(t.bills.businessId, businessId), eq(t.bills.kind, "purchase"), eq(t.bills.status, "confirmed"),
-    inArray(t.bills.docType, ["PURCHASE", "DEBIT_NOTE"]), inArray(t.bills.paymentStatus, ["UNPAID", "PART_PAID"])) });
+  const unpaid = await db.query.bills.findMany({
+    where: and(eq(t.bills.businessId, businessId), eq(t.bills.kind, "purchase"), eq(t.bills.status, "confirmed"),
+      inArray(t.bills.docType, ["PURCHASE", "DEBIT_NOTE"]), inArray(t.bills.paymentStatus, ["UNPAID", "PART_PAID"])),
+    columns: { embedding: false },
+  });
   const due = unpaid.filter((b) => b.invoiceDate && periodOf(paymentDeadline(b.invoiceDate)) === period && paymentDeadline(b.invoiceDate) < today);
   if (!due.length) return [];
   const checks = await db.query.creditChecks.findMany({ where: inArray(t.creditChecks.billId, due.map((b) => b.id)) });
@@ -221,6 +228,7 @@ export async function fileGstr1Only(returnId: string, actorId: string) {
   if (!r || r.gstr1FiledAt || r.status === "filed") return r ?? null;
   const g = await portal.fileGstr1({ businessId: r.businessId, period: r.period });
   const [done] = await db.update(t.gstReturns).set({ gstr1FiledAt: g.at, gstr1Ref: g.ref }).where(eq(t.gstReturns.id, r.id)).returning();
+  await closeReturnTasks(r.businessId, r.period, false, g.at);
   await audit(r.businessId, actorId, "gstr1.filed_simulated", { returnId: r.id, ref: g.ref }, { verification: "pin" });
   return done;
 }
@@ -304,6 +312,7 @@ export async function fileReturn(returnId: string, actorId: string, verification
     ...(g1 ? { gstr1FiledAt: g1.at, gstr1Ref: g1.ref } : {}),
   }).where(and(eq(t.gstReturns.id, returnId), inArray(t.gstReturns.status, ["draft", "approved"]))).returning();
   if (!r) return null;
+  await closeReturnTasks(r.businessId, r.period, true, g3.at);
   await audit(r.businessId, actorId, "return.filed_simulated", { returnId: r.id, ref: r.simRef }, { verification });
   return r;
 }

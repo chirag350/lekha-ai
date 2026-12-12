@@ -19,7 +19,7 @@ export default async function Home() {
   const t = await getTranslations("app");
   const lang = (await getLocale()) as Lang;
   const [d, cmp, inbox] = await Promise.all([
-    homeData(business.id),
+    homeData(business.id, business),
     business.complianceProfile ? complianceCounts(business.id) : Promise.resolve({ overdue: 0, week: 0, month: 0 }),
     inboxCounts(business.id),
   ]);
@@ -128,7 +128,7 @@ export default async function Home() {
         </div>
 
         <div className="min-w-0 space-y-5 lg:col-span-2">
-          <HomeCompliance business={business} />
+          <HomeCompliance business={business} urgentMail={inbox.urgent} />
           <DropZone compact />
           <Link href="/app/trucks" className="lift flex items-center gap-4 rounded-[20px] bg-card p-5 ring-1 ring-line hover:ring-line-strong">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ground text-ink"><Truck className="size-6" strokeWidth={1.75} /></span>

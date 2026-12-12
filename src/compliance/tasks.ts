@@ -62,6 +62,24 @@ export type TaskRow = typeof t.complianceTasks.$inferSelect;
 
 const ORDER = { d7: 1, d1: 2, overdue: 3 } as const;
 
+/** Rebuilds tasks only when the horizon is missing (1-row check for page loads and cron ticks). */
+export async function ensureTasksSynced(biz: Business, today = todayIST()) {
+  if (!biz.complianceProfile) return;
+  const far = await db.query.complianceTasks.findFirst({
+    where: and(eq(t.complianceTasks.businessId, biz.id), sql`${t.complianceTasks.dueDate} >= ${addDays(today, AHEAD_DAYS - 40)}`),
+    columns: { id: true },
+  });
+  if (!far) await syncTasks(biz, today);
+}
+
+/** Marks matching GST compliance tasks done when a return or GSTR-1 is filed in Lekha. */
+export async function closeReturnTasks(businessId: string, period: string, fullReturn: boolean, at: Date) {
+  const codes = fullReturn ? [...DONE_BY_RETURN] : ["GST_GSTR1"];
+  await db.update(t.complianceTasks)
+    .set({ status: "done", doneVia: "lekha", doneAt: at })
+    .where(and(eq(t.complianceTasks.businessId, businessId), eq(t.complianceTasks.periodKey, period), inArray(t.complianceTasks.code, codes), eq(t.complianceTasks.status, "open")));
+}
+
 /** Every 5 minutes: keep task lists current and send one reminder message per business for what is coming up. */
 export async function complianceTick(now = new Date()) {
   const today = todayIST(now);
@@ -69,8 +87,7 @@ export async function complianceTick(now = new Date()) {
   let reminded = 0;
   for (const biz of all) {
     // Lists are rebuilt once a day per business (cheap check: is there a task as far ahead as it should be?).
-    const far = await db.query.complianceTasks.findFirst({ where: and(eq(t.complianceTasks.businessId, biz.id), sql`${t.complianceTasks.dueDate} >= ${addDays(today, AHEAD_DAYS - 40)}`) });
-    if (!far && biz.complianceProfile) await syncTasks(biz, today);
+    await ensureTasksSynced(biz, today);
     const due = await db.query.complianceTasks.findMany({ where: and(eq(t.complianceTasks.businessId, biz.id), eq(t.complianceTasks.status, "open"),
       lte(t.complianceTasks.dueDate, addDays(today, 7)), sql`${t.complianceTasks.dueDate} >= ${addDays(today, -3)}`) });
     const send = due.flatMap((task) => {

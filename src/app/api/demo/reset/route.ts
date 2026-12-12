@@ -5,6 +5,8 @@ import { seedDemo } from "@/db/demo-seed";
 import { seedGauntlet } from "@/db/gauntlet-seed";
 import { CANTEEN_NAME, GAUNTLET_NAME } from "@/db/demo-names";
 
+export const maxDuration = 60;
+
 export async function POST() {
   const user = await sessionUser();
   if (!user) return new Response("Unauthorized", { status: 401 });

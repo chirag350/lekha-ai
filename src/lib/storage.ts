@@ -4,7 +4,18 @@ import path from "node:path";
 import { env } from "./env";
 
 const LOCAL = path.join(process.cwd(), "storage");
-const supa = () => (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null);
+const supa = () =>
+  env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    ? createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+        global: {
+          fetch: (input, init) => {
+            const timeout = AbortSignal.timeout(15_000);
+            const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+            return fetch(input, { ...init, signal });
+          },
+        },
+      })
+    : null;
 
 export async function putFile(key: string, bytes: Buffer, mime: string): Promise<string> {
   const s = supa();

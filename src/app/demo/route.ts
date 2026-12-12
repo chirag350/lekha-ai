@@ -20,6 +20,22 @@ async function keepGauntletFresh(businessId: string) {
     .where(and(eq(t.ewayBills.businessId, businessId), eq(t.ewayBills.status, "generated"), lte(t.ewayBills.validUntil, now)));
 }
 
+let seedingGauntlet: Promise<unknown> | null = null;
+let seedingDemo: Promise<unknown> | null = null;
+
+async function ensureGauntlet() {
+  const existing = await findGauntlet();
+  if (existing) return existing;
+  seedingGauntlet ??= seedGauntlet().finally(() => { seedingGauntlet = null; });
+  await seedingGauntlet;
+  return (await findGauntlet())!;
+}
+
+async function ensureDemo() {
+  seedingDemo ??= seedDemo().finally(() => { seedingDemo = null; });
+  await seedingDemo;
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const as = url.searchParams.get("as");
@@ -29,28 +45,28 @@ export async function GET(req: Request) {
     return go("/demo?as=owner", 307);
   }
   if (as === "janai") {
-    const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
-    await keepGauntletFresh(g!.id);
+    const g = await ensureGauntlet();
+    await keepGauntletFresh(g.id);
     const op = await db.query.users.findFirst({ where: and(eq(t.users.role, "janai_operator"), eq(t.users.name, JANAI_OPERATOR_NAME)) });
     await createSession(op!.id);
-    return go(`/janai/${g!.id}`);
+    return go(`/janai/${g.id}`);
   }
   if (as === "owner") {
-    const g = (await findGauntlet()) ?? (await seedGauntlet(), await findGauntlet());
-    await keepGauntletFresh(g!.id);
-    await createSession(g!.ownerId!);
+    const g = await ensureGauntlet();
+    await keepGauntletFresh(g.id);
+    await createSession(g.ownerId!);
     return go(`/app`);
   }
   if (as === "canteen") {
     let canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) });
-    if (!canteen) { await seedDemo(); canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) }); }
+    if (!canteen) { await ensureDemo(); canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) }); }
     if (canteen?.ownerId) {
       await createSession(canteen.ownerId);
       return go(`/app/compliance`);
     }
   }
   let biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) });
-  if (!biz) { await seedDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) }); }
+  if (!biz) { await ensureDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) }); }
   await createSession(biz!.ownerId!);
   return go(`/app`);
 }
