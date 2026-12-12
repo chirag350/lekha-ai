@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { FileText, Play } from "lucide-react";
-import { storyMinutes } from "@/story/runtime";
+import { formatDuration, fullStoryMs, shopStoryMs } from "@/story/runtime";
 
 /** Our field research first, followed by the dated demo chapters. */
 const ROWS = [
@@ -14,7 +14,8 @@ const ROWS = [
 
 export async function Month() {
   const t = await getTranslations("month");
-  const min = storyMinutes();
+  const shop = formatDuration(shopStoryMs());
+  const full = formatDuration(fullStoryMs());
   return (
     <section id="story" className="band py-12 sm:py-16" aria-labelledby="month-title">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12">
@@ -24,7 +25,7 @@ export async function Month() {
           <a href="/story" className="press mt-5 inline-flex min-h-13 items-center gap-3 rounded-full bg-mark py-2 pl-2 pr-6 text-[1.05rem] font-semibold text-ink">
             <span className="grid size-9 place-items-center rounded-full bg-ink text-mark"><Play className="ml-0.5 size-4" fill="currentColor" /></span>{t("cta")}
           </a>
-          <p className="mt-4 max-w-sm text-[0.92rem] text-band-ink/55">{t("cta_note", { min })}</p>
+          <p className="mt-4 max-w-sm text-[0.92rem] text-band-ink/55">{t("cta_note", { shop, full })}</p>
           <a href="/story?read=1" className="draw mt-3 inline-flex items-center gap-2 text-[0.95rem] font-medium text-band-ink/85"><FileText className="size-4" strokeWidth={1.75} />{t("read")}</a>
         </div>
 

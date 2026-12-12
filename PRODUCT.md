@@ -20,7 +20,7 @@ Next.js 16 (App Router) + TypeScript, Tailwind CSS v4, Motion, next-intl. Postgr
 
 ## Product Purpose
 
-"Bills, taxes and deadlines." Lekha.ai reads a small business's bills and forwarded government/vendor emails, tracks 33 statutory obligations beyond GST, protects tax credit (2026 IMS + GSTR-2B), prepares e-way bills and drafts monthly/quarterly GST returns (GSTR-1 and GSTR-3B) for a person to approve. Success: owners get hours back, avoid fines, keep their tax credit; their external CA gets clean Tally/Excel/JSON working files.
+"Bills, taxes and deadlines." Lekha.ai reads a small business's bills and forwarded government/vendor emails, tracks 34 statutory obligations beyond GST, protects tax credit (2026 IMS + GSTR-2B), prepares e-way bills and drafts monthly/quarterly GST returns (GSTR-1 and GSTR-3B) for a person to approve. Success: owners get hours back, avoid fines, keep their tax credit; their external CA gets clean Tally/Excel/JSON working files.
 
 ## Positioning
 
@@ -28,11 +28,11 @@ WhatsApp-first (built and tested, gated behind `WHATSAPP_ENABLED=on` while waiti
 
 ## Operating Context
 
-Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses the owner web app (`/app`). Bills arrive as photos, PDFs, forwarded emails (`hi@lekhaai.xyz`) and voice notes. Month-end or quarter-end (QRMP): draft return built by deterministic TypeScript code, every number linked to its bills, with a step-by-step `gst.gov.in` filing guide (`PortalGuide`), Compliance Pack ZIP export, and 4-digit PIN approval. The GST portal, NIC e-way bill system and filing are simulated and labelled SIMULATED.
+Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses the owner web app (`/app`). Bills arrive as photos, PDFs, forwarded emails (`hi+<code>@lekhaai.xyz`) and voice notes. Month-end or quarter-end (QRMP): draft return built by deterministic TypeScript code, every number linked to its bills, with a step-by-step `gst.gov.in` filing guide (`PortalGuide`), Compliance Pack ZIP export, and 4-digit PIN approval. The GST portal, NIC e-way bill system and filing are simulated and labelled SIMULATED.
 
 ## Capabilities and Constraints
 
-- Seven Lyzr agents: Router, Reader, Verifier, Intake, Compliance Rules (49 dated rules), Notice Triage (DRC-01B / DRC-01C / ASMT-10 replies to review with an accountant), and Compliance Inbox (`hi@lekhaai.xyz` mail & vendor PDF triage). A vision model reads documents via Reader/Verifier, and Sarvam handles voice (`saaras:v4` / `bulbul:v4-flash`). All tax arithmetic, dates, IMS states, e-way blocks, returns, compliance calendars (33 obligations), and penalties are deterministic TypeScript code in `src/gst` and `src/compliance`, never the AI.
+- Seven Lyzr agents: Router, Reader, Verifier, Intake, Compliance Rules (49 dated rules), Notice Triage (DRC-01B / DRC-01C / ASMT-10 replies to review with an accountant), and Compliance Inbox (`hi+<code>@lekhaai.xyz` mail & vendor PDF triage after deterministic pre-LLM filtering). A vision model reads documents via Reader/Verifier, and Sarvam handles voice (`saaras:v4` / `bulbul:v4-flash`). All tax arithmetic, dates, IMS states, e-way blocks, returns, compliance calendars (34 obligations), and penalties are deterministic TypeScript code in `src/gst` and `src/compliance`, never the AI.
 - Approval Gate & Manual Control: supplier reminders, 2026 IMS accept/reject/pending decisions, inline bill edits/undo, custom compliance tasks, reminder pause/resume, e-way bills and returns keep a person in control.
 - No invented data (`docs/adr/0001-no-invented-data.md`): supplier filing status comes only from a real GSTR-2B upload, portal/demo fetch of labelled demo records, a person's mark, or the labelled Demo Business.
 - Languages: English, Hindi, Kannada across bots and web.
@@ -47,8 +47,8 @@ Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses
 
 ## Evidence on Hand
 
-- Labelled Demo Businesses: *Vijaya Precision Works* (20 bills + 6-mistake gauntlet, `scripts/seed-gauntlet.ts`), *Manjunath Hardware* (20 sample bills + 6 classic mistakes, `scripts/seed.ts`), and *Annapoorna Canteen & Mess* (FSSAI Form D-1 & annual FoSCoS fee, 12-staff ESI, Section 43B(h), `scripts/seed.ts`); sample bills at `public/samples/`.
-- Measured eval results (`evals/results/latest.json`, `2026-12-10`, published on `/evals` and `/judges`): 50-bill `bills.read` 100% field accuracy, p50 5.9 s / p95 12.1 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50. (`bills.real` optional slot in `evals/real_photos/` currently has 0 photos.)
+- Labelled Demo Businesses: *Vijaya Precision Works* (flagship demo & default `/demo`: 20 bills + 6-mistake gauntlet, `scripts/seed-gauntlet.ts`) and *Annapoorna Canteen & Mess* (annual FoSCoS fee & deemed suspension risk, 12-staff ESI, Section 43B(h), `scripts/seed.ts`); sample bills at `public/samples/`. (*Manjunath Hardware* stays only as an internal test/compatibility fixture behind `?as=hardware`.)
+- Measured eval results (`evals/results/latest.json`, `2026-12-12`, published on `/evals` and `/story#architecture`): 50-bill `bills.read` 100% field accuracy, p50 4.1 s / p95 7.8 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50. (`bills.real` optional slot in `evals/real_photos/` currently has 0 photos.)
 - No customers, testimonials, logos of partners or press exist. Never fabricate them.
 
 ## Product Principles

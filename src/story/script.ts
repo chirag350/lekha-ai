@@ -1,12 +1,12 @@
 /**
- * Story mode script: "A month at Vijaya Precision Works".
+ * Story mode script: "A month at Vijaya Precision Works" + "For Judges".
  *
  * Every line here is both the text on screen and what the narrator says (`say` when the spoken form differs,
  * e.g. rupees in words). Scenes change on the same line index (src/components/story/Scenes.tsx).
  * Vijaya and her shop are made up; every rupee comes from the labelled demo business that `pnpm gauntlet`
  * seeds and checks (6/6). After editing a line, run `pnpm story:voice` to re-record only what changed.
  */
-import { RESEARCH_IS_DRAFT, TALKS } from "./research";
+import { TALKS } from "./research";
 
 export type Voice = "narrator" | "lekha" | "vijaya" | "lekha_kn";
 export type Line = {
@@ -19,7 +19,7 @@ export type Line = {
   /** English meaning of a Kannada line. */
   gloss?: string;
 };
-export type Act = "before" | "month" | "build" | "next";
+export type Act = "before" | "month" | "build" | "judges" | "next";
 export type Chapter = {
   id: string;
   act: Act;
@@ -31,7 +31,6 @@ export type Chapter = {
   fine?: string;
   /** The story waits after this line for the viewer's PIN. */
   gate?: number;
-  draft?: boolean;
 };
 
 /** Sarvam Bulbul voices for each part (bulbul:v4-flash). Changing one re-records its lines. */
@@ -46,6 +45,7 @@ export const ACTS: Record<Act, string> = {
   build: "What owners told us",
   before: "Before",
   month: "November",
+  judges: "For Judges",
   next: "What's next",
 };
 
@@ -54,12 +54,11 @@ export const DEMO_PIN = "2468";
 export const CHAPTERS: Chapter[] = [
   {
     id: "talked", act: "build", title: "What we heard on the ground",
-    draft: RESEARCH_IS_DRAFT,
     lines: [
-      { text: "Before writing code, we interviewed small food brands, a campus canteen, a hostel mess, workshop owners, and drivers." },
+      { text: "Before writing code, we held informal discovery interviews with small food brands, a campus canteen, a hostel mess, workshop owners, and drivers." },
       ...TALKS.map((t) => ({ text: t.said })),
     ],
-    fine: "Real interviews with business owners, canteen and mess managers, and staff.",
+    fine: "Informal discovery interviews with business owners, canteen and mess managers, and staff.",
   },
   {
     id: "bag", act: "before", title: "Bills in a bag",
@@ -69,7 +68,7 @@ export const CHAPTERS: Chapter[] = [
       { text: "A missed deadline can mean a fine. A supplier who files late can hold up her GST credit." },
       { text: "This month, Vijaya sends her bills and government emails to Lekha." },
     ],
-    fine: "Vijaya’s shop is fictional. The ₹20,000 fine comes from an interview with a small packaged food brand.",
+    fine: "Vijaya’s shop is fictional. The ₹20,000 fine comes from an informal discovery interview with a pre-launch packaged food brand.",
   },
   {
     id: "send", act: "month", title: "The first bill", day: { d: 1, dow: "Sun", mon: "Nov" },
@@ -83,7 +82,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "hosur", act: "month", title: "Missing supplier bill", day: { d: 6, dow: "Fri", mon: "Nov" },
     lines: [
-      { text: "Castings arrive from Hosur with ₹54,000 of GST, plus an ₹3,825 GST bill for the staff Diwali lunch.",
+      { text: "Castings arrive from Hosur with ₹54,000 of GST, plus a ₹3,825 GST bill for the staff Diwali lunch.",
         say: "Castings arrive from Hosur with fifty-four thousand rupees of GST, plus three thousand, eight hundred and twenty-five rupees of tax on the staff Diwali lunch." },
       { text: "The Hosur bill is missing from her GST records. The staff lunch doesn’t qualify for tax credit." },
       { text: "Lekha sets both amounts aside and drafts a reminder for Hosur." },
@@ -123,7 +122,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "cafe", act: "month", title: "Help at JanAI Café", day: { d: 30, dow: "Mon", mon: "Nov" },
     lines: [
-      { text: "When the internet goes down, Vijaya takes her bills to a JanAI Café. A helper scans them for her." },
+      { text: "For owners who prefer in-person help, Vijaya visits a local JanAI Café kiosk where a trained helper scans her bills." },
       { text: "She hears what the café helper can do in Kannada before she agrees." },
       { voice: "lekha_kn", lang: "kn", text: "ನಿಮ್ಮ PIN ಇಲ್ಲದೆ ಏನೂ ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ, ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ.", say: "ನಿಮ್ಮ ಪಿನ್ ಇಲ್ಲದೆ ಏನೂ ಉಳಿಸುವುದಿಲ್ಲ, ಕಳುಹಿಸುವುದಿಲ್ಲ, ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ.", gloss: "Nothing is saved, sent or filed without your PIN." },
       { text: "Vijaya enters her PIN to approve each upload. She gets a receipt on her phone." },
@@ -133,11 +132,38 @@ export const CHAPTERS: Chapter[] = [
     id: "return", act: "month", title: "Vijaya reviews her GST return", day: { d: 11, dow: "Fri", mon: "Dec" },
     gate: 1,
     lines: [
-      { text: "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay." },
+      { text: "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay, with ₹54,000 waiting on Hosur Castings." },
       { text: "Try approving the sample return with demo PIN 2468." },
       { text: "The demo shows the return as filed. Vijaya can download the records for her accountant." },
     ],
     fine: "This is a practice filing. Nothing is sent to the government.",
+  },
+  {
+    id: "architecture", act: "judges", title: "How Lekha is built",
+    lines: [
+      { text: "Lekha separates language and document reading from tax math. Seven Lyzr agents handle routing, OCR, cross-checking, rule search, notices, and forwarded mail—with zero data stored by the model and uploaded images deleted right after reading." },
+      { text: "Every rupee, GST rate, bill decision, e-way check, and 34 statutory obligations run in tested TypeScript code, never in a prompt." },
+      { text: "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while OpenRouter stays an emergency fallback." },
+    ],
+    fine: "7 Lyzr agents (Router, Reader, Verifier, Intake, Compliance Rules, Notice Triage, Compliance Inbox) · Deterministic engine in src/gst/ and src/compliance/.",
+  },
+  {
+    id: "evals", act: "judges", title: "Measured eval results",
+    lines: [
+      { text: "We evaluate Lekha across fifty sample bills, thirty GST questions, and ten notice reconciliations." },
+      { text: "On the recorded run, bill reading reached one hundred percent field accuracy with a median time under six seconds, catching all eight faded bills without guessing." },
+      { text: "All thirty rule questions were cited or refused when unsupported, and all ten notice drafts invented zero numbers." },
+    ],
+    fine: "Measured metrics from evals/results/latest.json. Full case breakdown on /evals.",
+  },
+  {
+    id: "pricing", act: "judges", title: "Pricing and unit economics",
+    lines: [
+      { text: "Lekha sells directly to Indian small businesses rather than charging referral commissions. Free covers up to ten bills a month with deadline calendars and cited Q and A." },
+      { text: "Lekha Pro is ₹400 a month, or ₹350 a month billed yearly, for unlimited bills, three-language voice, email forwarding, credit and e-way tracking, and clean accountant exports." },
+      { text: "At roughly fifty bills a month, modeled AI, voice, and storage costs run ₹40 to ₹60 per shop—about an eighty-five percent gross margin, versus ₹1,500 to ₹3,000 per manual return." },
+    ],
+    fine: "Direct MSME pricing. Per-shop COGS (₹40–60/mo) is modeled at 50 bills/mo; payments are simulated in this demo.",
   },
   {
     id: "business", act: "next", title: "Try a demo business",

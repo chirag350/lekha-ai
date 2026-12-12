@@ -7,10 +7,10 @@ import { CANTEEN_NAME, HARDWARE_NAME, JANAI_OPERATOR_NAME } from "@/db/demo-name
 
 /**
  * Opens a labelled demo business:
- * - ?as=owner (and silent redirect from ?as=gauntlet): Vijaya Precision Works (machine shop, 6-mistake gauntlet)
- * - ?as=canteen: Annapurna Canteen & Mess (food business, FSSAI Form D-1 & annual fee)
+ * - default (/demo) & ?as=owner (plus silent redirect from ?as=gauntlet): Vijaya Precision Works (machine shop, 6-mistake gauntlet)
+ * - ?as=canteen: Annapoorna Canteen & Mess (food business, annual FoSCoS fee & perpetual licence compliance)
  * - ?as=janai: JanAI Café operator on Vijaya Precision Works
- * - default (/demo): Manjunath Hardware (hardware & trading store)
+ * - ?as=hardware: Manjunath Hardware (legacy hardware & trading regression fixture)
  */
 /** Keep the demo's live 8-hour consignment window fresh if it expired between sessions. */
 async function keepGauntletFresh(businessId: string) {
@@ -51,12 +51,6 @@ export async function GET(req: Request) {
     await createSession(op!.id);
     return go(`/janai/${g.id}`);
   }
-  if (as === "owner") {
-    const g = await ensureGauntlet();
-    await keepGauntletFresh(g.id);
-    await createSession(g.ownerId!);
-    return go(`/app`);
-  }
   if (as === "canteen") {
     let canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) });
     if (!canteen) { await ensureDemo(); canteen = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), eq(t.businesses.name, CANTEEN_NAME)) }); }
@@ -65,8 +59,14 @@ export async function GET(req: Request) {
       return go(`/app/compliance`);
     }
   }
-  let biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) });
-  if (!biz) { await ensureDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) }); }
-  await createSession(biz!.ownerId!);
+  if (as === "hardware") {
+    let biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) });
+    if (!biz) { await ensureDemo(); biz = await db.query.businesses.findFirst({ where: and(eq(t.businesses.isDemo, true), like(t.businesses.name, `%${HARDWARE_NAME.replace("Demo: ", "")}%`)) }); }
+    await createSession(biz!.ownerId!);
+    return go(`/app`);
+  }
+  const g = await ensureGauntlet();
+  await keepGauntletFresh(g.id);
+  await createSession(g.ownerId!);
   return go(`/app`);
 }

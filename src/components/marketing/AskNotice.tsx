@@ -32,9 +32,10 @@ export async function Notice({ className = "" }: { className?: string }) {
       <Tray className="bg-card p-4">
         <Reveal>
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <span className="text-[0.92rem] font-medium">{t("name")}</span>
+            <span className="text-[0.95rem] font-semibold">{t("name")}</span>
             <Chip tone="risk">{t("days")}</Chip>
           </div>
+          <p className="mono mt-1.5 inline-block rounded-md bg-ground-2 px-2 py-0.5 text-[0.74rem] text-ink-3">{t("cite")}</p>
           {/* 7 of 30 days left, drawn as a bar so the deadline reads at a glance. */}
           <div className="mt-3 flex gap-[3px]" aria-hidden="true">
             {Array.from({ length: 30 }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 23 ? "bg-ink/15" : "bg-risk"}`} />)}

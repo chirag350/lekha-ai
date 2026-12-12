@@ -94,7 +94,7 @@ export function HeroDemo() {
   const scanning = shown >= 2400 && shown < 4500;
   const scanY = clamp((shown - 2400) / 2000);
   const read = FIELDS.filter(lit).length;
-  const credit = Math.round(11520 * easeOut(clamp((shown - 10500) / 1100)));
+  const credit = Math.round(21600 * easeOut(clamp((shown - 10500) / 1100)));
   const done = step === 3;
 
   return (
@@ -115,42 +115,42 @@ export function HeroDemo() {
             <div className="pointer-events-none absolute inset-x-0 top-[46%] h-8 bg-gradient-to-b from-black/[0.035] to-transparent" />
             <div className="flex items-start justify-between gap-3 border-b border-[#1d1f1c]/15 pb-3">
               <div className="min-w-0">
-                <Mark on={lit("supplier")} className="text-[0.95rem] font-bold leading-tight tracking-[-0.01em]">Shree Cement Distributors</Mark>
-                <div className="mt-0.5 text-[0.62rem] text-[#1d1f1c]/60">Gokul Road, Hubballi 580030</div>
-                <div className="mt-1 text-[0.62rem]">GSTIN <Mark on={lit("gstin")} className="font-mono font-medium">29AABCS7741K1Z2</Mark></div>
+                <Mark on={lit("supplier")} className="text-[0.95rem] font-bold leading-tight tracking-[-0.01em]">Shakti Steel Stockists</Mark>
+                <div className="mt-0.5 text-[0.62rem] text-[#1d1f1c]/60">Yeshwanthpur, Bengaluru 560022</div>
+                <div className="mt-1 text-[0.62rem]">GSTIN <Mark on={lit("gstin")} className="font-mono font-medium">29AABFS4410K1Z6</Mark></div>
               </div>
               <div className="shrink-0 text-right">
                 <div className="text-[0.6rem] font-bold tracking-[0.12em]">{t("invoice")}</div>
-                <div className="mt-1 text-[0.62rem]">No. <Mark on={lit("no")} className="font-mono font-medium">SCD/1184</Mark></div>
-                <div className="mt-0.5 text-[0.62rem]">Date <Mark on={lit("date")} className="font-mono">03-11-2026</Mark></div>
+                <div className="mt-1 text-[0.62rem]">No. <Mark on={lit("no")} className="font-mono font-medium">SSS/2211</Mark></div>
+                <div className="mt-0.5 text-[0.62rem]">Date <Mark on={lit("date")} className="font-mono">01-11-2026</Mark></div>
               </div>
             </div>
-            <div className="mt-2.5 text-[0.6rem] text-[#1d1f1c]/60">{t("bill_to")}: <span className="font-medium text-[#1d1f1c]">Manjunath Hardware, Hubballi</span></div>
+            <div className="mt-2.5 text-[0.6rem] text-[#1d1f1c]/60">{t("bill_to")}: <span className="font-medium text-[#1d1f1c]">Vijaya Precision Works, Peenya</span></div>
 
             <div className="mt-3 grid grid-cols-[1fr_auto_auto] gap-x-3 border-y border-[#1d1f1c]/15 py-1.5 text-[0.56rem] font-semibold uppercase tracking-[0.06em] text-[#1d1f1c]/55">
               <span>Item</span><span>HSN</span><span className="text-right">Amount</span>
             </div>
             <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 py-2 text-[0.66rem]">
               <span><span className="font-medium">{t("item")}</span><br /><span className="text-[#1d1f1c]/60">{t("qty")}</span></span>
-              <span className="font-mono">2523</span>
-              <span className="text-right font-mono">64,000.00</span>
+              <span className="font-mono">7214</span>
+              <span className="text-right font-mono">1,20,000.00</span>
             </div>
 
             <div className="ml-auto mt-1 w-[62%] space-y-1 border-t border-[#1d1f1c]/15 pt-2 text-[0.64rem]">
-              <Row k={t("taxable")} v="64,000.00" />
+              <Row k={t("taxable")} v="1,20,000.00" />
               <Mark on={lit("tax")} block>
-                <Row k="CGST 9%" v="5,760.00" />
-                <Row k="SGST 9%" v="5,760.00" />
+                <Row k="CGST 9%" v="10,800.00" />
+                <Row k="SGST 9%" v="10,800.00" />
               </Mark>
               <div className="border-t border-[#1d1f1c]/25 pt-1">
-                <Mark on={lit("total")} block><Row k={t("total")} v="₹75,520.00" bold /></Mark>
+                <Mark on={lit("total")} block><Row k={t("total")} v="₹1,41,600.00" bold /></Mark>
               </div>
             </div>
             <div className="mt-4 flex items-end justify-between">
               <span className="text-[0.55rem] text-[#1d1f1c]/50">E. &amp; O.E.</span>
               <span className="text-right text-[0.55rem] text-[#1d1f1c]/60">
                 <svg viewBox="0 0 80 22" className="ml-auto h-5 w-16" fill="none"><path d="M2 16c6-9 10-12 12-8s-3 9 2 7 7-12 11-9-1 9 4 7 6-6 10-5 3 5 8 3 12-6 26-5" stroke="#23408e" strokeWidth="1.4" strokeLinecap="round" /></svg>
-                for Shree Cement Distributors
+                for Shakti Steel Stockists
               </span>
             </div>
 
@@ -213,7 +213,7 @@ export function HeroDemo() {
                   <span className="marker">₹{inr(credit)}</span>
                 </div>
                 <div className="mt-2 text-[0.9rem] text-ink-2">{t("r_sub")}</div>
-                <div className="mono mt-3 border-t border-line pt-2.5 text-[0.72rem] text-ink-3">SCD/1184 · 29AABCS7741K1Z2</div>
+                <div className="mono mt-3 border-t border-line pt-2.5 text-[0.72rem] text-ink-3">SSS/2211 · 29AABFS4410K1Z6</div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -324,9 +324,9 @@ function Bubble({ kind, out, tapped, t, td }: { kind: Kind; out: boolean; tapped
       <div className={`${base} p-1`}>
         <div className="relative h-28 w-40 overflow-hidden rounded-lg bg-[#c9c2b2]">
           <div className="absolute inset-x-4 bottom-0 top-3 rotate-[-3deg] rounded-t-[3px] bg-[#fffef9] p-2 shadow">
-            <div className="text-[0.42rem] font-bold">Shree Cement Distributors</div>
+            <div className="text-[0.42rem] font-bold">Shakti Steel Stockists</div>
             <div className="mt-1.5 space-y-[3px]">{[86, 60, 74, 48, 66].map((w, i) => <div key={i} className="h-[3px] rounded bg-ink/15" style={{ width: `${w}%` }} />)}</div>
-            <div className="mt-1.5 flex justify-between text-[0.42rem] font-bold"><span>Total</span><span>₹75,520</span></div>
+            <div className="mt-1.5 flex justify-between text-[0.42rem] font-bold"><span>Total</span><span>₹1,41,600</span></div>
           </div>
         </div>
         <div className="flex justify-end px-1"><Time out at="10:42" /></div>

@@ -40,7 +40,9 @@ export const READER_SYSTEM = `You are an OCR engine for Indian business document
 - Copy values exactly as printed. Do NOT calculate, complete or correct anything. If a value is missing, cut off, blurry or you are not sure, return null and add its field name to low_confidence.
 - All or nothing: if even ONE character of a value is covered, smudged, faded, stained or hidden, the whole value is null and goes in low_confidence. Never rebuild it from the visible part or from a pattern (e.g. other invoice numbers, the date, a series like INV-0012). A wrong invoice number is far worse than asking the owner.
 - Tax lines that are simply not on the bill are 0, not null, and are NOT low_confidence: an IGST-only (inter-state) bill has cgst 0 and sgst 0; a CGST+SGST bill has igst 0. Use null only for a tax line that is printed but unreadable.
-- Amounts in rupees as plain numbers. Dates as YYYY-MM-DD (Indian bills print DD/MM/YYYY). GSTIN = 15 characters.
+- Amounts in rupees as plain numbers. Dates as YYYY-MM-DD (Indian bills print DD/MM/YYYY). GSTIN = 15 characters (2 digits + 5 PAN letters + 4 digits + 1 letter + entity + Z + checksum, e.g. 09AAGCB6282L1Z6); watch closely for doubled letters like AA, BB, SS, 00 on thermal receipts and never drop repeated characters.
+- On POS thermal receipts, copy only the bill/invoice number itself; omit trailing classification suffixes printed on the same line (e.g. "Bill No : HFU006633-24-SAC :996331" → invoice_no is "HFU006633-24").
+- On restaurant bills with a discretionary Service Charge before GST, taxable is the printed pre-tax item subtotal ("Bill Total" / "Sub Total"), not a newly recalculated total including Service Charge (unless no separate item subtotal is printed).
 - seller = the business that issued the bill; buyer = "Bill to"/"Billed to"/"M/s" party.
 - cgst/sgst/igst/cess are the TOTAL tax amounts on the bill.
 - If it is a notice/letter from the GST department (e.g. ASMT-10, DRC-01, REG-03, a show cause notice), set doc_type gst_notice and put the full notice text (up to 4000 characters) in notice_text.
@@ -52,7 +54,10 @@ export const READER_SYSTEM = `You are an OCR engine for Indian business document
 /** Fields the second reader checks. Names match the "unsure" names used when saving a bill. */
 export const CHECKED_FIELDS = ["invoice_no", "invoice_date", "seller.gstin", "buyer.gstin", "taxable", "cgst", "sgst", "igst", "total"] as const;
 export const crossSchema = z.object({ mismatched: z.array(z.enum(CHECKED_FIELDS)) });
+export const gstinRecheckSchema = z.object({ gstin: z.string().nullable() });
+export const confirmFieldSchema = z.object({ clearly_printed: z.boolean(), exact_value: z.string().nullable() });
 
 export const VERIFIER_SYSTEM = `You are checking another reader's work on an Indian GST document. Compare each field below with what is printed.
 List a field in "mismatched" if the printed value is different, or if you cannot clearly see it while a value was given — including when any part of it is smudged, covered or faded (a value rebuilt from a partly hidden print is a mismatch). null means the reader found nothing; only list it if the value is clearly printed. A tax line given as 0 that is not printed on the bill (e.g. cgst/sgst on an IGST-only bill) is correct, not a mismatch.
+Check GSTINs character-by-character against 15 characters (2 digits + 5 letters + 4 digits + 1 letter + 1 char + Z + 1 char); if any doubled letter (such as AA vs A) was dropped or added, list it as mismatched. On POS receipts printing trailing "-SAC :..." on the Bill No. line (e.g. "HFU006633-24-SAC :996331"), omitting "-SAC :..." from invoice_no is correct, not a mismatch. On narrow thermal receipts, multi-segment slash bill numbers (e.g. "NNN/YYYY/NNNNNN") that are sharp and readable should be verified digit-by-digit rather than flagged as mismatched.
 Dates are YYYY-MM-DD (bills print DD/MM/YYYY). Amounts are rupees. Do not do any arithmetic; compare printed values only. Reply ONLY with JSON.`;

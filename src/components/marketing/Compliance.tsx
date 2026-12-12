@@ -12,6 +12,8 @@ import { Tray } from "./Tile";
  */
 export async function Compliance() {
   const [t, locale] = await Promise.all([getTranslations("land_cmp"), getLocale()]);
+  const [local, domain] = env.INBOX_ADDRESS.split("@");
+  const sampleInbox = `${local}+annapoorna@${domain}`;
   const rows = [
     { k: "r1", tone: "risk", when: "w1" },
     { k: "r2", tone: "amber", when: "w2" },
@@ -64,7 +66,7 @@ export async function Compliance() {
           <div className="band flex flex-col rounded-[24px] p-5 sm:p-7">
             <h3 className="text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-white">{t("mail_title")}</h3>
             <p className="mt-2 text-[0.98rem] leading-relaxed text-band-ink/80">{t("mail_sub")}</p>
-            <p className="mono mt-5 w-fit rounded-lg bg-black/35 px-3 py-2 text-[0.95rem] text-mark">{env.INBOX_ADDRESS}</p>
+            <p className="mono mt-5 w-fit rounded-lg bg-black/35 px-3 py-2 text-[0.95rem] text-mark">{sampleInbox}</p>
             <div className="mt-5 space-y-3">
               <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12">
                 <p className="flex items-center gap-2 text-[0.85rem] text-band-ink/65"><Mail className="size-4" strokeWidth={1.75} />{t("mail_from")}</p>
@@ -76,10 +78,11 @@ export async function Compliance() {
                   <p className="text-[1rem] font-semibold">{t("mail_read")}</p>
                   <p className="mt-1 text-[0.92rem] text-ink-2">{t("mail_what")}</p>
                   <div className="mt-2.5 flex flex-wrap gap-2"><Chip tone="risk">{t("mail_due")}</Chip><Chip tone="ink">{t("mail_added")}</Chip></div>
+                  <p className="mono mt-2.5 inline-block rounded-md bg-ground-2 px-2 py-0.5 text-[0.74rem] text-ink-3">{t("mail_cite")}</p>
                 </div>
               </div>
             </div>
-            <p className="mt-4 text-[0.85rem] text-band-ink/60">{t("mail_privacy")}</p>
+            <p className="mt-4 text-[0.85rem] text-band-ink/65">{t("mail_privacy", { address: sampleInbox })}</p>
           </div>
           <Notice />
         </div>

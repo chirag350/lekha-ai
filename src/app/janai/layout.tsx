@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LogOut } from "lucide-react";
@@ -9,6 +10,9 @@ import { JANAI_OPERATOR_NAME } from "@/db/demo-names";
 import { logout } from "@/app/app/actions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "JanAI Café — Lekha.ai · Bills, taxes and deadlines for Indian businesses",
+};
 
 /** JanAI Café operator workspace: phone-first, and roomy on a café desktop. */
 export default async function JanaiLayout({ children }: { children: React.ReactNode }) {

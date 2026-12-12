@@ -110,7 +110,7 @@ export async function Roles() {
       <div className="mt-5"><RoleCards /></div>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-3 text-[0.95rem]">
         <p className="max-w-xl text-ink-2">{t("proof")}</p>
-        <Link href="/judges" className="draw inline-flex min-h-11 items-center gap-2 font-medium">{t("build")}<ArrowRight className="size-4" /></Link>
+        <Link href="/story#architecture" className="draw inline-flex min-h-11 items-center gap-2 font-medium">{t("build")}<ArrowRight className="size-4" /></Link>
         <Link href="/evals" className="draw inline-flex min-h-11 items-center gap-2 font-medium">{t("tests")}<ArrowRight className="size-4" /></Link>
       </div>
     </section>
@@ -126,6 +126,7 @@ export async function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14" aria-labelledby="pricing-title">
       <h2 id="pricing-title" className="display text-[clamp(2rem,4.3vw,3.2rem)]">{t("title")}</h2>
+      <p className="mt-2 max-w-2xl text-[1rem] text-ink-2">{t("ca_trust")}</p>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {plans.map((p) => (
           <div key={p.k} className={`flex flex-col rounded-[24px] p-7 sm:p-8 ${p.hi ? "band" : "bg-card ring-1 ring-line"}`}>
@@ -202,7 +203,7 @@ export async function FinalCta() {
                 <span className="text-[0.8rem] text-ink/70">{t("final.slip_demo")}</span>
               </div>
               <dl className="divide-y divide-line px-5">
-                {[[t("final.slip1"), "20"], [t("final.slip2"), "6"], [t("final.slip3"), "₹14,292"], [t("final.slip4"), t("final.slip4v")]].map(([k, v]) => (
+                {[[t("final.slip1"), "20"], [t("final.slip2"), "6"], [t("final.slip3"), "₹52,524"], [t("final.slip4"), t("final.slip4v")]].map(([k, v]) => (
                   <div key={k} className="flex items-baseline justify-between gap-4 py-3"><dt className="text-ink-2">{k}</dt><dd className="tnum text-right font-semibold">{v}</dd></div>
                 ))}
               </dl>
@@ -251,7 +252,7 @@ export async function Footer() {
           <div className="col-span-2 sm:col-span-1">
             <h2 className="text-[0.9rem] font-semibold text-mark">{t("footer.c_built")}</h2>
             <ul className={`mt-4 ${col}`}>
-              <li><Link href="/judges" className={link}>{t("nav.judges")}</Link></li>
+              <li><Link href="/story#architecture" className={link}>{t("nav.judges")}</Link></li>
               <li><Link href="/evals" className={link}>{t("footer.evals")}</Link></li>
             </ul>
           </div>

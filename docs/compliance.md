@@ -1,19 +1,18 @@
 # Compliance beyond GST
 
-Lekha keeps one dated list per business of everything it must file, pay or renew, and reads both vendor PDFs and government/tax mail the owner forwards to `hi@lekhaai.xyz`. Web: **Compliance** tab (`/app/compliance`, `/app/compliance/inbox`). Chat: "compliance" / "inbox" or the menu. Owners can also download a 1-click Compliance Pack ZIP (`tally_vouchers.xml`, Excel registers, CSVs, GSTR-1 JSON, source bills, 2026 IMS decisions, s.17(5) overrides, rule citations, Notice drafts, and `audit_log`) from Home or the Return page to share with their own CA.
+Lekha keeps one dated list per business of everything it must file, pay or renew, and reads both vendor PDFs and government/tax mail the owner forwards to their business's `hi+<code>@lekhaai.xyz` address (with `hi@lekhaai.xyz` as the base mailbox). Web: **Compliance** tab (`/app/compliance`, `/app/compliance/inbox`). Chat: "compliance" / "inbox" or the menu. Owners can also download a 1-click Compliance Pack ZIP (`tally_vouchers.xml`, Excel registers, CSVs, GSTR-1 JSON, source bills, 2026 IMS decisions, s.17(5) overrides, rule citations, Notice drafts, and `audit_log`) from Home or the Return page to share with their own CA.
 
 ## How the list is made
 
-1. **Six questions** (`src/compliance/profile.ts`): business type, staff, GST scheme, turnover, food, and three
-   toggles (TDS, import/export, factory). Stored as `businesses.compliance_profile`.
-2. **The library** (`src/compliance/library.ts`, pure and tested — 33 statutory items): each item has a rule for who it applies to, a
+1. **Seven questions** (`src/compliance/profile.ts`): business type, staff, GST scheme, turnover, food licence tier, and four toggles (TDS, import/export, factory, food manufacturer/repacker/importer). Stored as `businesses.compliance_profile`.
+2. **The library** (`src/compliance/library.ts`, pure and tested — 34 statutory items): each item has a rule for who it applies to, a
    function that gives its due dates, a legal source with a link, and text in en/hi/kn (`cmp_lib` in the web
    messages). Items with no fixed date (state professional tax outside Karnataka, appointment letters, shop and
    factory licences) appear under "Also check".
 3. **Tasks** (`compliance_tasks`, `src/compliance/tasks.ts`): `syncTasks` plans from 60 days back to 400 days ahead
    and upserts one row per `(business, code, period)`. Licences add renewal tasks 60 days before expiry. Mail adds
    its own deadlines (`code = MAIL`), and owners can add, reschedule, or delete custom tasks (`code = CUSTOM`) and mark/undo tasks (`doneVia` tracks `"mail"`, `"lekha"`, or `"person"`). GSTR-1/3B tasks close themselves when the return is filed in Lekha.
-4. **Reminders** (`complianceTick`, every scheduler run, once a day per business): one grouped message 7 days before, 1 day before, and when overdue on the owner's channel (and 30/7/1 days before for food licence renewal/Form D-1). Owners can pause or resume reminders anytime (`businesses.reminders_paused`). Demo businesses never get messages.
+4. **Reminders** (`complianceTick`, every scheduler run, once a day per business): one grouped message 7 days before, 1 day before, and when overdue on the owner's channel (and 30/7/1 days before for food licence renewal/annual fee/Form D-1). Owners can pause or resume reminders anytime (`businesses.reminders_paused`). Demo businesses never get messages.
 
 | Area | Items | Applies when |
 |---|---|---|
@@ -21,7 +20,7 @@ Lekha keeps one dated list per business of everything it must file, pay or renew
 | Income tax | Advance tax (15 Jun/Sep/Dec/Mar), ITR (31 Aug, or 31 Oct with audit / company), tax audit (30 Sep) | everyone; audit items when turnover is above ₹10 crore; ITR on 31 Oct for audited businesses and companies |
 | TDS | Deposit by the 7th (March: 30 Apr), Form 138/140 by 31 Jul/Oct/Jan/May, Forms 130/131 | "We deduct TDS" |
 | Payroll | Wages by the 7th, PF (20+ staff) and ESI (10+) by the 15th, Karnataka PT by the 20th + ₹2,500 enrolment by 30 Apr | staff band, State |
-| Food | FSSAI Form D-1 by 31 May (₹100/day capped at 5× annual fee) + post-April 2026 annual FoSCoS fee to prevent deemed suspension | State or Central licence |
+| Food | Annual FoSCoS fee (all FSSAI holders, post-April 2026 deemed-suspension rule) + FSSAI Form D-1 by 31 May (₹100/day capped at 5× annual fee) | Registration / State / Central licence (Form D-1 for licensed manufacturers, repackers & importers only) |
 | Company / LLP | DPT-3, AGM, ADT-1, AOC-4, MGT-7, MSME-1 (30 Apr / 31 Oct), DIR-3 KYC (every 3 years); LLP Form 11 and 8 | entity |
 | Trade | IEC update April–June | "We import or export" |
 | Licences | any licence with an expiry: renewal task | added by hand or from a mail |
@@ -42,7 +41,7 @@ owner's mailbox ──(forward / auto-forward)──▶ hi@lekhaai.xyz (IMAP)
   hi+<code>@lekhaai.xyz            route: plus code → registered sender address → Gmail confirmation
                                                   │ unmatched → kept 30 days as sender + subject only, never read
                                                   ▼
-                                   OTP / login code → dropped, never read by AI
+                                   OTP / login code OR bulk marketing (List-Unsubscribe, no files) → dropped deterministically, never sent to AI
                                                   ▼
                                    Lyzr "Lekha Compliance Inbox" agent (text + up to 2 PDF/photo attachments)
                                                   ▼
@@ -57,7 +56,7 @@ owner's mailbox ──(forward / auto-forward)──▶ hi@lekhaai.xyz (IMAP)
   has the business's address in To / Delivered-To / X-Forwarded-For.
 - **Gmail** asks the forwarding address to confirm first. That mail comes from Google, so it is matched by the
   Gmail address that asked (it must be registered) and shown in the inbox with its code, without AI.
-- **Not stored:** OTPs, the body and files of mail not about compliance, anything that matches no business.
+- **Blocked before AI / not stored:** OTPs (`isOtp`), non-`.gov.in`/`.nic.in` bulk marketing newsletters with `List-Unsubscribe` and no attachments (`isBulkMarketing`), the body and files of non-compliance mail, and anything matching no business.
   The agent is told the mail is untrusted and may not follow instructions in it.
 - **No mailbox yet?** The page still works: paste a mail, or add a `.eml`, PDF or photo.
 - **Bills in mail:** an attached supplier bill can be sent to Bills with one tap (normal bill reading).

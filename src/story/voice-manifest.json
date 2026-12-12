@@ -2,14 +2,14 @@
  "model": "bulbul:v4-flash",
  "lines": {
   "talked.0": {
-   "src": "/story/voice/30aae46f385d.mp3",
-   "ms": 8258,
-   "t": "Before writing code, we interviewed small food brands, a campus canteen, a hostel mess, workshop owners, and drivers."
+   "src": "/story/voice/61db5d1feb2c.mp3",
+   "ms": 10895,
+   "t": "Before writing code, we held informal discovery interviews with small food brands, a campus canteen, a hostel mess, workshop owners, and drivers."
   },
   "talked.1": {
-   "src": "/story/voice/85582e93d774.mp3",
-   "ms": 11827,
-   "t": "A small, unlaunched packaged food brand and relabeller skipped its annual food licence return because it had not started selling yet, and paid a ₹20,000 fine."
+   "src": "/story/voice/ad48fdd441fd.mp3",
+   "ms": 13008,
+   "t": "A pre-launch packaged food brand with zero sales skipped its FSSAI Form D-1 annual return because it had not started selling yet, and paid a ₹20,000 fine."
   },
   "talked.2": {
    "src": "/story/voice/f9c8ca0addc5.mp3",
@@ -147,9 +147,9 @@
    "t": "Vijaya can check both shipments before the trucks leave."
   },
   "cafe.0": {
-   "src": "/story/voice/bd10e12d06c4.mp3",
-   "ms": 6446,
-   "t": "When the internet goes down, Vijaya takes her bills to a JanAI Café. A helper scans them for her."
+   "src": "/story/voice/c2167d266b0e.mp3",
+   "ms": 8590,
+   "t": "For owners who prefer in-person help, Vijaya visits a local JanAI Café kiosk where a trained helper scans her bills."
   },
   "cafe.1": {
    "src": "/story/voice/997766fca13d.mp3",
@@ -167,9 +167,9 @@
    "t": "Vijaya enters her PIN to approve each upload. She gets a receipt on her phone."
   },
   "return.0": {
-   "src": "/story/voice/efb4299b7754.mp3",
-   "ms": 9985,
-   "t": "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay."
+   "src": "/story/voice/2ec5dffeadfe.mp3",
+   "ms": 14715,
+   "t": "Vijaya checks her November return. After using ₹52,524 in tax credit, she has ₹97,092 to pay, with ₹54,000 waiting on Hosur Castings."
   },
   "return.1": {
    "src": "/story/voice/9d18076c3401.mp3",
@@ -180,6 +180,51 @@
    "src": "/story/voice/2d482a8a23ad.mp3",
    "ms": 5731,
    "t": "The demo shows the return as filed. Vijaya can download the records for her accountant."
+  },
+  "architecture.0": {
+   "src": "/story/voice/8be6e6a33374.mp3",
+   "ms": 17109,
+   "t": "Lekha separates language and document reading from tax math. Seven Lyzr agents handle routing, OCR, cross-checking, rule search, notices, and forwarded mail—with zero data stored by the model and uploaded images deleted right after reading."
+  },
+  "architecture.1": {
+   "src": "/story/voice/8dd2322d5caa.mp3",
+   "ms": 11644,
+   "t": "Every rupee, GST rate, bill decision, e-way check, and 34 statutory obligations run in tested TypeScript code, never in a prompt."
+  },
+  "architecture.2": {
+   "src": "/story/voice/e08beb462157.mp3",
+   "ms": 11776,
+   "t": "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while OpenRouter stays an emergency fallback."
+  },
+  "evals.0": {
+   "src": "/story/voice/0c10b45ccdd7.mp3",
+   "ms": 7921,
+   "t": "We evaluate Lekha across fifty sample bills, thirty GST questions, and ten notice reconciliations."
+  },
+  "evals.1": {
+   "src": "/story/voice/8121d3298bc7.mp3",
+   "ms": 11307,
+   "t": "On the recorded run, bill reading reached one hundred percent field accuracy with a median time under six seconds, catching all eight faded bills without guessing."
+  },
+  "evals.2": {
+   "src": "/story/voice/7d4068561915.mp3",
+   "ms": 8247,
+   "t": "All thirty rule questions were cited or refused when unsupported, and all ten notice drafts invented zero numbers."
+  },
+  "pricing.0": {
+   "src": "/story/voice/db64c5de42e0.mp3",
+   "ms": 10935,
+   "t": "Lekha sells directly to Indian small businesses rather than charging referral commissions. Free covers up to ten bills a month with deadline calendars and cited Q and A."
+  },
+  "pricing.1": {
+   "src": "/story/voice/abc5a07d8fb5.mp3",
+   "ms": 14428,
+   "t": "Lekha Pro is ₹400 a month, or ₹350 a month billed yearly, for unlimited bills, three-language voice, email forwarding, credit and e-way tracking, and clean accountant exports."
+  },
+  "pricing.2": {
+   "src": "/story/voice/c5b70cab61ed.mp3",
+   "ms": 14519,
+   "t": "At roughly fifty bills a month, modeled AI, voice, and storage costs run ₹40 to ₹60 per shop—about an eighty-five percent gross margin, versus ₹1,500 to ₹3,000 per manual return."
   },
   "business.0": {
    "src": "/story/voice/ff6131a431b8.mp3",

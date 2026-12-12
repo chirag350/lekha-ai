@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Lekha.ai — Your GST clerk on WhatsApp",
+    name: "Lekha.ai — Bills, taxes and deadlines for Indian businesses",
     short_name: "Lekha",
     description: "Read bills, track business deadlines and review your GST return with Lekha.",
     lang: "en-IN",

@@ -11,7 +11,7 @@ import { audit } from "@/engine/ctx";
 import { tr } from "@/engine/i18n";
 import { addDays, daysBetween, todayIST } from "@/gst/period";
 import { toPaise } from "@/gst/money";
-import { gmailConfirmation, htmlToText, isOtp, looksCompliance, normEmail, routeMail, type MailHeaders } from "./mail";
+import { gmailConfirmation, htmlToText, isBulkMarketing, isOtp, looksCompliance, normEmail, routeMail, type MailHeaders } from "./mail";
 import { cmpText } from "./text";
 import { LIB, MAIL } from "./library";
 import { syncTasks } from "./tasks";
@@ -32,7 +32,7 @@ const BODY_LIMIT = 20_000;
 
 type Parsed = {
   messageId: string; fromAddr: string | null; fromName: string | null; subject: string; date: Date; text: string;
-  headers: MailHeaders; attachments: { name: string; mime: string; bytes: Buffer }[];
+  headers: MailHeaders; hasUnsubscribe: boolean; attachments: { name: string; mime: string; bytes: Buffer }[];
 };
 
 /** Reads a raw RFC 822 message (from IMAP or an uploaded .eml). */
@@ -57,6 +57,7 @@ export async function parseRaw(raw: Buffer): Promise<Parsed> {
     date: m.date ?? new Date(),
     text: (m.text?.trim() || (typeof m.html === "string" ? htmlToText(m.html) : "")).slice(0, BODY_LIMIT),
     headers: { from: addr(m.from), to: addr(m.to), cc: addr(m.cc), extra },
+    hasUnsubscribe: h("list-unsubscribe").length > 0,
     attachments: m.attachments.filter((a) => a.contentDisposition !== "inline" || /pdf/.test(a.contentType))
       .slice(0, MAX_ATTACH).filter((a) => a.size <= MAX_ATTACH_BYTES)
       .map((a, i) => ({ name: (a.filename ?? `attachment-${i + 1}`).replace(/[^\w.() -]/g, "_").slice(-80), mime: a.contentType, bytes: a.content })),
@@ -84,12 +85,15 @@ async function findBusiness(p: Parsed) {
  */
 export async function storeMail(p: Parsed, opts: { businessId?: string; by?: "manual" | "demo" } = {}) {
   const hit = opts.businessId ? { biz: { id: opts.businessId }, by: opts.by ?? "manual" } : await findBusiness(p);
+  const preFiltered = !!hit && (isOtp(p.subject, p.text) || (!p.attachments.length && isBulkMarketing(p.fromAddr ?? "", p.subject, p.text, p.hasUnsubscribe)));
   const [row] = await db.insert(t.inboundEmails).values({
     businessId: hit?.biz.id ?? null, messageId: hit ? p.messageId : `unmatched:${p.messageId}`.slice(0, 300),
     fromAddr: p.fromAddr, fromName: p.fromName, subject: p.subject, receivedAt: p.date,
-    routedBy: hit?.by ?? null, status: hit ? "new" : "unmatched", bodyText: hit ? p.text : null,
+    routedBy: hit?.by ?? null, status: !hit ? "unmatched" : preFiltered ? "skipped" : "new",
+    relevant: preFiltered ? false : null, processedAt: preFiltered ? new Date() : null,
+    bodyText: hit && !preFiltered ? p.text : null,
   }).onConflictDoNothing().returning();
-  if (!row || !hit) return row ?? null;
+  if (!row || !hit || preFiltered) return row ?? null;
   const atts: MailAttachment[] = [];
   for (const [i, a] of p.attachments.entries()) {
     const path = `mail/${hit.biz.id}/${row.id}/${i}-${a.name}`;
@@ -158,7 +162,10 @@ export async function processMail(id: string) {
     await db.update(t.inboundEmails).set({ status, relevant: false, bodyText: null, summary: null, processedAt: new Date(), error: null,
       attachments: row.attachments.map((a) => ({ ...a, path: null })), ...extra }).where(eq(t.inboundEmails.id, row.id));
   };
-  if (isOtp(subject, body)) { await forget("skipped"); return db.query.inboundEmails.findFirst({ where: eq(t.inboundEmails.id, id) }); }
+  if (isOtp(subject, body) || (!row.attachments.length && isBulkMarketing(from, subject, body))) {
+    await forget("skipped");
+    return db.query.inboundEmails.findFirst({ where: eq(t.inboundEmails.id, id) });
+  }
 
   // Gmail's forwarding confirmation: shown as is, no AI needed.
   const g = gmailConfirmation(from, subject, body);
@@ -300,7 +307,7 @@ export async function addMailByHand(businessId: string, input: { raw?: Buffer; s
   else p = {
     messageId: `manual-${crypto.randomUUID()}`, fromAddr: null, fromName: null, subject: (input.subject ?? "").slice(0, 300) || (input.file?.name ?? ""),
     date: new Date(), text: (input.text ?? "").slice(0, BODY_LIMIT), headers: { from: [], to: [], cc: [], extra: [] },
-    attachments: input.file ? [input.file] : [],
+    hasUnsubscribe: false, attachments: input.file ? [input.file] : [],
   };
   // The same .eml uploaded twice is read once; by hand it may also have arrived by forwarding before.
   const existing = await db.query.inboundEmails.findFirst({ where: and(eq(t.inboundEmails.messageId, p.messageId), eq(t.inboundEmails.businessId, businessId)) });

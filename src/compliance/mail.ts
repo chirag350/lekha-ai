@@ -65,6 +65,12 @@ export const isOtp = (subject: string, text: string) =>
   /\b(otp|one[- ]time password|verification code|login code|security code|passcode)\b/i.test(subject) ||
   /\b(otp|one[- ]time password|verification code)\b[^.\n]{0,60}\b\d{4,8}\b/i.test(text.slice(0, 1500));
 
+/** Bulk marketing and promotional mail without compliance markers: dropped before AI processing. */
+export const isBulkMarketing = (from: string, subject: string, text: string, hasUnsubscribeHeader = false) =>
+  !isOfficial(from) &&
+  !looksCompliance(from, subject, text) &&
+  (hasUnsubscribeHeader || /\b(unsubscribe|manage preferences|view in browser|promotional offer|flash sale|limited[- ]time offer|newsletter)\b/i.test(text.slice(0, 2000)));
+
 /** Text of an HTML mail, good enough for reading (no scripts, styles or tags). */
 export function htmlToText(html: string): string {
   return html

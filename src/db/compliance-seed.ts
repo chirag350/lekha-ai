@@ -27,9 +27,9 @@ type SeedMail = {
 };
 
 export const DEMO_PROFILES: Record<"hardware" | "machine_shop" | "canteen", Profile> = {
-  hardware: { entity: "partnership", staff: "10_19", gst: "regular", food: "none", turnover: "2cr_5cr", tds: true, trade: false, factory: false },
-  machine_shop: { entity: "company", staff: "20_plus", gst: "regular", food: "none", turnover: "5cr_10cr", tds: true, trade: true, factory: true },
-  canteen: { entity: "proprietor", staff: "10_19", gst: "regular", food: "state", turnover: "upto_2cr", tds: true, trade: false, factory: false },
+  hardware: { entity: "partnership", staff: "10_19", gst: "regular", food: "none", turnover: "2cr_5cr", tds: true, trade: false, factory: false, foodManufacturer: false },
+  machine_shop: { entity: "company", staff: "20_plus", gst: "regular", food: "none", turnover: "5cr_10cr", tds: true, trade: true, factory: true, foodManufacturer: false },
+  canteen: { entity: "proprietor", staff: "10_19", gst: "regular", food: "state", turnover: "upto_2cr", tds: true, trade: false, factory: false, foodManufacturer: false },
 };
 
 export async function seedComplianceDemo(businessId: string, kind: "hardware" | "machine_shop" | "canteen") {
@@ -127,9 +127,9 @@ export async function seedComplianceDemo(businessId: string, kind: "hardware" | 
   ] : [
     {
       from: ["Sample · FoSCoS (FSSAI)", "foscos-noreply@fssai.gov.in"], daysAgo: 1,
-      subject: "Action Required: Annual FoSCoS Fee & Form D-1 due — Licence 11226334000891",
-      body: `SAMPLE MAIL FOR THE DEMO.\nEffective 1 April 2026, FSSAI licences hold perpetual validity subject to paying the annual FoSCoS fee by ${dmy(addDays(today, 21))} (missed annual fee triggers automatic deemed suspension). Also file Form D-1 annual return by 31 May (even if ₹0 turnover) to avoid ₹100/day penalty (capped at 5× annual fee — preventing the real ₹20,000 fine case).`,
-      summary: { title: "₹20,000 FSSAI fine risk — Annual FoSCoS fee & Form D-1", what: `Pay your annual FoSCoS fee by ${dmy(addDays(today, 21))} to prevent automatic deemed suspension under post-April 2026 perpetual licence rules, and file Form D-1 by 31 May (₹100/day late fee up to 5× annual fee, even on nil turnover).`, steps: ["Log in to foscos.fssai.gov.in and pay annual licence fee.", "File Form D-1 annual return by 31 May (even if ₹0 sales).", "Keep receipt in Lekha so T-30/T-7/T-1 alerts close."], category: "fssai", kind: "licence", urgency: "act_now" },
+      subject: "Action Required: Annual FoSCoS Licence Fee due — Licence 11226334000891",
+      body: `SAMPLE MAIL FOR THE DEMO.\nEffective 1 April 2026, FSSAI licences hold perpetual validity subject to paying the annual FoSCoS fee by ${dmy(addDays(today, 21))}. Missing the annual fee triggers automatic deemed suspension, and operating without an active FSSAI licence carries penalties up to ₹5 lakh under Section 63 of the FSS Act.`,
+      summary: { title: "Annual FSSAI FoSCoS fee due in 21 days — avoid suspension", what: `Pay your ₹2,000 annual FoSCoS State licence fee by ${dmy(addDays(today, 21))} to prevent automatic deemed suspension under post-April 2026 perpetual licence rules (Section 63 carries up to ₹5 lakh penalty for operating suspended).`, steps: ["Log in to foscos.fssai.gov.in and pay the ₹2,000 annual licence fee.", "Keep the payment receipt in Lekha so T-30/T-7/T-1 reminders close."], category: "fssai", kind: "licence", urgency: "act_now" },
       due: addDays(today, 21), amount: 2000, ref: "11226334000891", licence: { kind: "fssai", number: "11226334000891", validUntil: addDays(today, 21) },
     },
     {

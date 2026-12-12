@@ -53,6 +53,13 @@ graphify-out/
 evals/bills/generated/
 evals/results/
 
+# real bill photos
+evals/real_photos/*.jpg
+evals/real_photos/*.jpeg
+evals/real_photos/*.png
+evals/real_photos/*.webp
+evals/real_photos/*.pdf
+
 # cloudflare workers (opennext)
 .open-next/
 .wrangler/

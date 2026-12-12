@@ -3,7 +3,7 @@ import { env } from "@/lib/env";
 import { generate, llmProvider } from "./llm";
 import { extractJson, lyzrChat, lyzrDeleteAsset, lyzrUpload } from "./lyzr";
 import { log } from "./run";
-import { READER_SYSTEM, VERIFIER_SYSTEM, crossSchema, visionSchema, type Vision } from "./reader-defs";
+import { confirmFieldSchema, crossSchema, gstinRecheckSchema, READER_SYSTEM, VERIFIER_SYSTEM, visionSchema, type Vision } from "./reader-defs";
 
 export { CHECKED_FIELDS, visionSchema, type Vision } from "./reader-defs";
 
@@ -87,5 +87,60 @@ export async function crossCheck(file: File, v: Vision, ctx: { businessId?: stri
     return out.mismatched;
   } catch {
     return [];
+  }
+}
+
+/** Focused single-field re-read when an extracted GSTIN fails 15-character structure or check-digit validation. */
+export async function recheckGstin(
+  file: File,
+  field: "seller.gstin" | "buyer.gstin",
+  previous: string,
+  ctx: { businessId?: string | null },
+): Promise<string | null> {
+  const prompt = `Inspect ONLY ${field} on this Indian GST document. Previous read "${previous}" (${previous.length} chars) failed 15-character GSTIN format validation (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + checksum). Check carefully for doubled letters (like AA, BB, SS) or missed characters. Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`;
+  try {
+    const schema = z.toJSONSchema(gstinRecheckSchema);
+    const text = await generate({
+      system: "You read ONE 15-character Indian GSTIN from an image/PDF at full detail. Never guess unreadable characters.",
+      parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: prompt }],
+      jsonSchema: schema,
+      temperature: 0,
+      task: "vision",
+      maxTokens: 256,
+    });
+    const out = gstinRecheckSchema.parse(extractJson(text));
+    return out.gstin;
+  } catch {
+    void ctx;
+    return null;
+  }
+}
+
+/**
+ * High-detail tie-breaker when Verifier disagrees with Reader on a non-null string field (e.g. tiny thermal Bill No.).
+ * Never guesses smudged/covered characters: returns clearly_printed: false whenever any character is obscured.
+ */
+export async function confirmPrintedField(
+  file: File,
+  field: "invoice_no" | "invoice_date" | "seller.gstin" | "buyer.gstin",
+  value: string,
+  ctx: { businessId?: string | null },
+): Promise<{ clearly_printed: boolean; exact_value: string | null }> {
+  const started = Date.now();
+  const prompt = `Inspect ONLY "${field}" on this Indian document. First reader read "${value}". Is the printed value clearly and completely legible (with ZERO smudged, stained, covered, faded, or cut-off characters)? For POS receipts printing "-SAC :..." after a Bill No. (e.g. "HFU006633-24-SAC :996331"), the invoice number without "-SAC :..." is exact. Reply ONLY with JSON {"clearly_printed": boolean, "exact_value": string|null}.`;
+  try {
+    const text = await generate({
+      system: "You verify ONE printed field at full detail. If ANY character is faded, smudged, covered, or unreadable, you MUST return clearly_printed: false and exact_value: null.",
+      parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: prompt }],
+      jsonSchema: z.toJSONSchema(confirmFieldSchema),
+      temperature: 0,
+      task: "vision",
+      maxTokens: 256,
+    });
+    const out = confirmFieldSchema.parse(extractJson(text));
+    await log("intake.verify", llmProvider(), true, started, { ...ctx, summary: `tie-break ${field}: ${out.clearly_printed ? "confirmed" : "unsure"}` });
+    return out;
+  } catch {
+    return { clearly_printed: false, exact_value: null };
   }
 }

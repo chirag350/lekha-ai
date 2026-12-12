@@ -1,9 +1,24 @@
 "use client";
-import { ArrowRight, Camera, Lock, Mic, Store, Truck, Volume2, WifiOff } from "lucide-react";
+import { ArrowRight, Camera, CheckCircle2, Cpu, Lock, Mic, ShieldCheck, Store, Truck, Volume2 } from "lucide-react";
 import { Chip, SimBadge, TelegramIcon } from "@/components/brand";
 import { TALKS } from "@/story/research";
 import { DEMO_PIN } from "@/story/script";
 import { FromLekha, FromOwner, Law, Lit, Paper, PinPad, Plate, PRow, Replies, Rv, Thread, inr } from "./parts";
+
+export type StoryEvalSummary = {
+  runDate: string;
+  passedSuites: number;
+  totalSuites: number;
+  fieldAccuracy: string;
+  readP50: string;
+  readP95: string;
+  fadedCatch: string;
+  rulesCorrect: string;
+  trapRefusal: string;
+  noticesMath: string;
+  noticesDrafts: string;
+  gauntlet: string;
+};
 
 export type SceneProps = {
   /** Index of the line being spoken; Infinity shows the finished scene. */
@@ -12,6 +27,7 @@ export type SceneProps = {
   speaking: boolean;
   gate: { waiting: boolean; done: boolean; submit: () => void };
   links: { telegram: string | null };
+  evals?: StoryEvalSummary | null;
 };
 
 /** The sheet every scene is drawn on (scaled to the stage by <Fit>). */
@@ -317,8 +333,8 @@ const CONSENT_KN = [
 function Cafe({ step, speaking }: SceneProps) {
   return (
     <div className="absolute inset-0">
-      <Rv on={step >= 0} className="absolute left-0 top-0 inline-flex items-center gap-2 rounded-full bg-risk-soft px-3 py-1.5 text-[0.8rem] font-medium text-risk">
-        <WifiOff className="size-4" strokeWidth={2} />Shop internet down
+      <Rv on={step >= 0} className="inline-flex items-center gap-2 rounded-full bg-amber-soft px-3 py-1.5 text-[0.8rem] font-medium text-ink">
+        <Store className="size-4 text-amber" strokeWidth={2} />Assisted kiosk · CSC / typing shop
       </Rv>
       <Rv on={step >= 1} className="absolute left-0 top-12 w-[320px] overflow-hidden rounded-[18px] bg-card shadow-[var(--shadow)] ring-1 ring-line">
         <div className="flex items-center justify-between bg-band px-4 py-2.5 text-band-ink"><span className="font-semibold">JanAI Café, Peenya</span><span className="text-[0.74rem] text-band-ink/60">Operator</span></div>
@@ -359,7 +375,7 @@ function Return({ step, gate }: SceneProps) {
   const rows = [
     { k: "Tax on her sales", sub: "9 sale bills · ₹8,31,200 taxable", v: 149616, on: step >= 0 },
     { k: "Credit she can use", sub: "7 eligible bills", v: 52524, on: step >= 0, d: 120 },
-    { k: "Credit on hold", sub: "HC/26/412 ₹54,000 · SG/4471 ₹1,728", v: 55728, on: step >= 0, tone: "text-amber" },
+    { k: "Waiting on supplier", sub: "HC/26/412 · Hosur Castings not filed", v: 54000, on: step >= 0, tone: "text-risk" },
   ];
   const filed = gate.done;
   return (
@@ -382,7 +398,10 @@ function Return({ step, gate }: SceneProps) {
             <span className="font-semibold">To pay in cash</span><span className="amount text-[1.75rem]">₹97,092</span>
           </div>
         </Rv>
-        <div className="px-4 py-2 text-[0.72rem] text-ink-3">GSTR-1 due 11 Dec · GSTR-3B due 20 Dec</div>
+        <div className="space-y-0.5 px-4 py-2 text-[0.7rem] text-ink-3">
+          <div>Excluded: SG/4471 ₹1,728 (review) · AC/1187 ₹3,825 (s.17(5))</div>
+          <div>GSTR-1 due 11 Dec · GSTR-3B due 20 Dec</div>
+        </div>
       </div>
       <Rv on={step >= 1 || filed} className="w-[190px]">
         <div className={`rounded-[16px] bg-card p-3 shadow-[var(--shadow)] ring-1 ring-line ${gate.waiting && !filed ? "nudge" : ""}`}>
@@ -419,7 +438,141 @@ function Talked({ step }: SceneProps) {
   );
 }
 
-/* ---------------------------------------------------------------- 11. Pricing, growth & Team */
+/* ---------------------------------------------------------------- 10. Architecture (For Judges) */
+const AGENTS = [
+  ["Router", "Intent + EN/HI/KN detection"],
+  ["Reader", "Photo OCR (never guesses)"],
+  ["Verifier", "Independent cross-check"],
+  ["Intake", "Voice/text sale → invoice"],
+  ["Compliance Rules", "49 dated rules · cited or not sure"],
+  ["Notice Triage", "Part B / ASMT-11 draft prose"],
+  ["Compliance Inbox", "Forwarded mail & vendor PDFs"],
+] as const;
+
+const ENGINE = [
+  ["billcheck.ts · blocked.ts", "Rates, totals, s.17(5) blocks"],
+  ["ims.ts · payment.ts", "2026 IMS & 180-day Rule 37"],
+  ["eway.ts · penalty.ts", "180-day limit, 8h window, s.129"],
+  ["returns.ts · notices.ts", "GSTR-1/3B & DRC-01B/C math"],
+  ["library.ts · mail.ts", "34 deadlines & pre-LLM filters"],
+] as const;
+
+function Architecture({ step }: SceneProps) {
+  return (
+    <div className="absolute inset-0 flex flex-col gap-3">
+      <div className="grid flex-1 grid-cols-2 gap-3">
+        <Rv on={step >= 0} className="flex flex-col rounded-2xl bg-card p-3.5 shadow-[var(--shadow-sm)] ring-1 ring-line">
+          <div className="flex items-center gap-1.5 text-[0.82rem] font-semibold text-blue"><Cpu className="size-4" />7 Lyzr AI Agents</div>
+          <ul className="mt-2.5 space-y-1.5">
+            {AGENTS.map(([n, d]) => (
+              <li key={n} className="rounded-lg bg-ground px-2.5 py-1.5">
+                <div className="text-[0.76rem] font-semibold leading-tight">{n}</div>
+                <div className="text-[0.66rem] text-ink-3">{d}</div>
+              </li>
+            ))}
+          </ul>
+        </Rv>
+        <Rv on={step >= 1} className="flex flex-col rounded-2xl bg-card p-3.5 shadow-[var(--shadow-sm)] ring-1 ring-line">
+          <div className="flex items-center gap-1.5 text-[0.82rem] font-semibold text-safe"><ShieldCheck className="size-4" />Deterministic Engine</div>
+          <ul className="mt-2.5 space-y-1.5">
+            {ENGINE.map(([n, d]) => (
+              <li key={n} className="rounded-lg bg-safe-soft/45 px-2.5 py-1.5">
+                <div className="font-mono text-[0.7rem] font-semibold text-safe">{n}</div>
+                <div className="text-[0.68rem] text-ink-2">{d}</div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-auto rounded-lg border border-dashed border-line-strong px-2.5 py-2 text-[0.68rem] text-ink-2">
+            Integer paise math · Zero prompt arithmetic
+          </div>
+        </Rv>
+      </div>
+      <Rv on={step >= 2} className="flex items-center justify-between gap-2 rounded-2xl bg-band px-4 py-2.5 text-[0.76rem] text-band-ink">
+        <span>Lyzr stores no data · assets deleted after read · OpenRouter fallback</span>
+        <SimBadge />
+      </Rv>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- 11. Recorded Evals (For Judges) */
+function EvalsScene({ step, evals }: SceneProps) {
+  const cards = [
+    { k: "Bill reading (50 bills)", v: evals?.fieldAccuracy ?? "—", s: evals ? `p50 ${evals.readP50} · p95 ${evals.readP95}` : "Measured run" },
+    { k: "Faded bills flagged", v: evals?.fadedCatch ?? "—", s: "0 wrong faded guesses" },
+    { k: "Rule answers & traps", v: evals?.rulesCorrect ?? "—", s: `${evals?.trapRefusal ?? "—"} trap refusal` },
+    { k: "Notices & gauntlet", v: evals?.noticesDrafts ?? "—", s: `Math ${evals?.noticesMath ?? "—"} · Gauntlet ${evals?.gauntlet ?? "—"}` },
+  ];
+  return (
+    <div className="absolute inset-0 flex flex-col gap-3">
+      <Rv on={step >= 0} className="flex items-center justify-between rounded-2xl bg-band px-4 py-3 text-band-ink">
+        <div>
+          <div className="text-[0.88rem] font-semibold">Recorded Eval Snapshot</div>
+          <div className="font-mono text-[0.7rem] text-band-ink/65">{evals?.runDate ?? "evals/results/latest.json"}</div>
+        </div>
+        <Chip tone="safe">{evals ? `${evals.passedSuites}/${evals.totalSuites} suites pass` : "Measured"}</Chip>
+      </Rv>
+      <div className="grid flex-1 grid-cols-2 gap-3">
+        {cards.map((c, i) => (
+          <Rv key={c.k} on={step >= (i < 2 ? 1 : 2)} d={i * 70} className="flex flex-col justify-between rounded-2xl bg-card p-4 shadow-[var(--shadow-sm)] ring-1 ring-line">
+            <div className="text-[0.8rem] font-medium text-ink-2">{c.k}</div>
+            <div className="amount my-1 text-[2rem] text-ink">{c.v}</div>
+            <div className="flex items-center gap-1.5 text-[0.74rem] text-safe"><CheckCircle2 className="size-3.5 shrink-0" />{c.s}</div>
+          </Rv>
+        ))}
+      </div>
+      <Rv on={step >= 2} className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 ring-1 ring-line">
+        <span className="text-[0.82rem] text-ink-2">Inspect every bill, rule & notice case</span>
+        <a href="/evals" className="press inline-flex items-center gap-1.5 rounded-full bg-mark px-3.5 py-1.5 text-[0.82rem] font-semibold text-ink">
+          Open /evals <ArrowRight className="size-3.5" />
+        </a>
+      </Rv>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- 12. Pricing & Unit Economics (For Judges) */
+function PricingScene({ step }: SceneProps) {
+  return (
+    <div className="absolute inset-0 flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Rv on={step >= 0} className="rounded-2xl bg-card p-4 ring-1 ring-line">
+          <div className="text-[0.82rem] font-medium text-ink-2">Free</div>
+          <div className="amount mt-1 text-[1.9rem]">₹0<span className="text-[0.85rem] font-normal text-ink-3">/mo</span></div>
+          <ul className="mt-2.5 space-y-1 text-[0.74rem] text-ink-2">
+            <li>• Up to 10 bills/month</li>
+            <li>• Compliance calendar & alerts</li>
+            <li>• Cited tax & filing Q&amp;A</li>
+          </ul>
+        </Rv>
+        <Rv on={step >= 1} className="rounded-2xl bg-band p-4 text-band-ink">
+          <div className="text-[0.82rem] font-medium text-mark">Lekha Pro</div>
+          <div className="amount mt-1 text-[1.9rem] text-mark">₹400<span className="text-[0.85rem] font-normal text-band-ink/70">/mo</span></div>
+          <div className="text-[0.7rem] text-band-ink/75">₹4,200/yr (₹350/mo)</div>
+          <ul className="mt-2 space-y-1 text-[0.74rem] text-band-ink/90">
+            <li>• Unlimited bills + email inbox</li>
+            <li>• EN / HI / KN Sarvam voice</li>
+            <li>• Credit, e-way &amp; CA pack ZIP</li>
+          </ul>
+        </Rv>
+      </div>
+      <Rv on={step >= 2} className="flex-1 rounded-2xl bg-card p-4 shadow-[var(--shadow-sm)] ring-1 ring-line">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[0.86rem] font-semibold">Modeled Unit Economics (50 bills/mo)</span>
+          <Chip tone="safe">~85% gross margin</Chip>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">Pro ARPU</div><div className="amount mt-0.5 text-[1.2rem]">₹350–400</div></div>
+          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">AI + Voice + Infra</div><div className="amount mt-0.5 text-[1.2rem] text-amber">~₹40–60</div></div>
+          <div className="rounded-xl bg-safe-soft p-2.5"><div className="text-[0.68rem] text-safe">Manual CA return</div><div className="amount mt-0.5 text-[1.2rem] text-safe">₹1.5k–3k</div></div>
+        </div>
+        <div className="mt-2.5 text-[0.72rem] text-ink-3">Direct MSME subscription (no CA referral commissions). Works with your CA via 1-click Tally/Excel/GST exports.</div>
+      </Rv>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- 13. Next */
 function Business({ step, links }: SceneProps) {
   const cta = "press flex min-h-11 items-center gap-2.5 rounded-2xl px-4 text-[0.88rem] font-medium";
   return (
@@ -428,6 +581,7 @@ function Business({ step, links }: SceneProps) {
         <a href="/demo?as=owner" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Vijaya’s machine shop<ArrowRight className="ml-auto size-4" /></a>
         <a href="/demo?as=canteen" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><Store className="size-4 text-mark" strokeWidth={1.75} />Annapoorna Canteen<ArrowRight className="ml-auto size-4" /></a>
         {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send a bill on Telegram</a>}
+        <a href="/evals" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><CheckCircle2 className="size-4 text-mark" strokeWidth={1.75} />Inspect eval results<ArrowRight className="ml-auto size-4" /></a>
       </Rv>
     </div>
   );
@@ -435,6 +589,6 @@ function Business({ step, links }: SceneProps) {
 
 export const SCENES: Record<string, (p: SceneProps) => React.ReactNode> = {
   bag: Bag, send: Send, hosur: Hosur, faded: Faded, notice: Notice, trucks: Trucks, cafe: Cafe,
-  return: Return, talked: Talked, business: Business,
+  return: Return, talked: Talked, architecture: Architecture, evals: EvalsScene, pricing: PricingScene, business: Business,
 };
 

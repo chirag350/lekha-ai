@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/brand";
 
 /**
- * "WhatsApp is built, waiting on Meta" (docs/judge-access.md): a trigger plus a native popover, no client JS.
- * `circle` sits beside the main button; `link` is a small text link. Render each `id` once per page.
+ * Calm 2-line WhatsApp status note + native popover with expandable Meta verification details.
+ * `circle` sits beside the main button; `link` is a subtle text link. Render each `id` once per page.
  */
 export async function WhatsAppWhy({ id = "wa-why", trigger = "circle", className = "" }: { id?: string; trigger?: "circle" | "link"; className?: string }) {
   const t = await getTranslations("wa_note");
@@ -19,20 +19,27 @@ export async function WhatsAppWhy({ id = "wa-why", trigger = "circle", className
         </button>
       ) : (
         <button type="button" popoverTarget={id}
-          className={`draw inline-flex w-fit items-center gap-2 text-[0.92rem] font-medium text-ink-2 hover:text-ink ${className}`}>
-          <WhatsAppIcon className="size-4 text-wa" />{th("why_wa")}
+          className={`draw inline-flex w-fit items-center gap-2 text-[0.9rem] font-medium text-ink-2 hover:text-ink ${className}`}>
+          <WhatsAppIcon className="size-4 shrink-0 text-wa" />{th("why_wa")}
         </button>
       )}
       <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-title`}
         className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-[20px] bg-card p-5 text-ink shadow-[var(--shadow-lg)] ring-1 ring-line backdrop:bg-ink/30">
         <div className="flex items-center gap-2.5">
           <WhatsAppIcon className="size-5 text-wa" />
-          <h2 id={`${id}-title`} className="flex-1 text-[1.1rem] font-semibold">{t("title")}</h2>
+          <h2 id={`${id}-title`} className="flex-1 text-[1.08rem] font-semibold">{t("title")}</h2>
           <button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Close"
             className="grid size-9 place-items-center rounded-full text-ink-3 hover:bg-ground-2 hover:text-ink"><X className="size-4" /></button>
         </div>
-        <p className="mt-2 text-[0.95rem] text-ink-2">{t("lead")}</p>
-        <p className="mt-3 border-t border-line pt-3 text-[0.92rem] font-medium">{t("end")}</p>
+        <p className="mt-2 text-[0.94rem] leading-snug text-ink-2">{t("lead")}</p>
+        <p className="mt-1.5 text-[0.94rem] font-medium text-ink">{t("end")}</p>
+        <details className="group mt-3 border-t border-line pt-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-[0.84rem] font-medium text-ink-3 hover:text-ink [&::-webkit-details-marker]:hidden">
+            {t("details_label")}
+            <ChevronRight className="size-3.5 transition-transform duration-150 group-open:rotate-90" />
+          </summary>
+          <p className="mt-2 text-[0.83rem] leading-relaxed text-ink-2">{t("details_body")}</p>
+        </details>
       </div>
     </>
   );

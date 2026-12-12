@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -15,6 +16,9 @@ const EVENTS = ["demo.portal_failure_armed", "return.portal_retry_queued", "retu
   "eway.extended_simulated", "gstr2b.recompute_simulated", "notice.reply_signed_simulated"] as const;
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Simulated GST Portal — Lekha.ai · Bills, taxes and deadlines for Indian businesses",
+};
 
 /** Everything the government side would do, simulated and labelled. Business names only; no bill contents. */
 export default async function MockPortal() {

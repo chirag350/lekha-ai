@@ -8,9 +8,9 @@ import { VehicleForm } from "./VehicleForm";
 
 export const dynamic = "force-dynamic";
 
-/** The landing page's driver link opens this: the demo business's Pune truck, with real vehicle-number checks and no writes. */
+/** The landing page's driver link opens this: Vijaya Precision Works' Pune consignment, with real vehicle-number checks and no writes. */
 const DEMO_TOKEN = "demo";
-const DEMO = { invoiceNo: "MH/26-27/0413", business: "Manjunath Hardware", value: "₹1,13,280", km: 180 };
+const DEMO = { invoiceNo: "VPW/26-27/209", business: "Vijaya Precision Works", value: "₹5,90,000", km: 860 };
 
 /** The only screen a transporter ever sees: one field, big, in their language. */
 export default async function Transporter({ params }: { params: Promise<{ token: string }> }) {

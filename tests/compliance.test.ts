@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { plan, LIBRARY, type CalCtx } from "@/compliance/library";
 import { parseProfile, type Profile } from "@/compliance/profile";
-import { routeMail, plusCode, isOtp, looksCompliance, isOfficial, htmlToText, gmailConfirmation, newInboxCode } from "@/compliance/mail";
+import { routeMail, plusCode, isOtp, isBulkMarketing, looksCompliance, isOfficial, htmlToText, gmailConfirmation, newInboxCode } from "@/compliance/mail";
 import { reminderStage } from "@/compliance/reminders";
 import en from "@/i18n/messages/web.en.json";
 import hi from "@/i18n/messages/web.hi.json";
@@ -91,9 +91,12 @@ describe("compliance library", () => {
     expect(dues(ctx({ turnover: "5cr_10cr" }), "GST_GSTR9C", "2026-12-01", "2027-01-31")).toEqual([{ key: "FY:2025", due: "2026-12-31" }]);
   });
 
-  it("FSSAI D1 only for licence holders, by 31 May", () => {
+  it("FSSAI annual fee applies to all FSSAI holders; Form D-1 only applies to licensed manufacturers/repackers/importers, by 31 May", () => {
+    expect(codes(ctx({ food: "registration" }))).toContain("FSSAI_ANNUAL_FEE");
     expect(codes(ctx({ food: "registration" }))).not.toContain("FSSAI_D1");
-    expect(dues(ctx({ food: "state" }), "FSSAI_D1")).toEqual([{ key: "FY:2026", due: "2027-05-31" }]);
+    expect(codes(ctx({ food: "state" }))).toContain("FSSAI_ANNUAL_FEE");
+    expect(codes(ctx({ food: "state" }))).not.toContain("FSSAI_D1");
+    expect(dues(ctx({ food: "state", foodManufacturer: true }), "FSSAI_D1")).toEqual([{ key: "FY:2026", due: "2027-05-31" }]);
   });
 
   it("company: DPT-3, AGM, ADT-1, AOC-4, MGT-7 and half-yearly MSME-1; LLP: Form 11 and Form 8", () => {
@@ -138,7 +141,8 @@ describe("compliance library", () => {
 describe("compliance profile", () => {
   it("parses a complete form and refuses a partial one", () => {
     expect(parseProfile({ entity: "llp", staff: "1_9", gst: "regular", food: "none", turnover: "upto_2cr", tds: "on" }))
-      .toEqual({ entity: "llp", staff: "1_9", gst: "regular", food: "none", turnover: "upto_2cr", tds: true, trade: false, factory: false });
+      .toEqual({ entity: "llp", staff: "1_9", gst: "regular", food: "none", turnover: "upto_2cr", tds: true, trade: false, factory: false, foodManufacturer: false });
+    expect(parseProfile({ entity: "llp", staff: "1_9", gst: "regular", food: "state", turnover: "upto_2cr", foodManufacturer: "on" })?.foodManufacturer).toBe(true);
     expect(parseProfile({ entity: "llp", staff: "1_9" })).toBeNull();
     expect(parseProfile({ entity: "trust", staff: "1_9", gst: "regular", food: "none", turnover: "upto_2cr" })).toBeNull();
   });
@@ -209,6 +213,13 @@ describe("compliance inbox: filters", () => {
   it("HTML mail becomes readable text", () => {
     expect(htmlToText("<html><head><style>p{}</style></head><body><p>Dear&nbsp;Taxpayer,</p><p>Your <b>GSTR-1</b> is due.</p><script>x()</script></body></html>"))
       .toBe("Dear Taxpayer,\nYour GSTR-1 is due.");
+  });
+
+  it("bulk promotional newsletters without compliance signals are dropped before AI", () => {
+    expect(isBulkMarketing("deals@shop.com", "Weekend Sale!", "Click to unsubscribe from this newsletter", false)).toBe(true);
+    expect(isBulkMarketing("updates@vendor.in", "Monthly digest", "Read more", true)).toBe(true);
+    expect(isBulkMarketing("donotreply@gst.gov.in", "Notice", "Manage preferences", true)).toBe(false);
+    expect(isBulkMarketing("ca@firm.in", "GSTR-3B reminder", "Unsubscribe here", true)).toBe(false);
   });
 
   it("inbox codes have 6 characters with no look-alikes", () => {

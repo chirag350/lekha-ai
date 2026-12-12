@@ -20,6 +20,8 @@ export type Profile = {
   trade: boolean;
   /** Runs a factory (manufacturing with power and workers). */
   factory: boolean;
+  /** Licensed food manufacturer, processor, repacker, relabeller, or importer (Form D-1 applies; canteens/restaurants leave false). */
+  foodManufacturer?: boolean;
 };
 
 export const ENTITIES: Entity[] = ["proprietor", "partnership", "llp", "company"];
@@ -44,5 +46,8 @@ export function parseProfile(v: Record<string, unknown>): Profile | null {
   const food = pick(v.food, FOODS), turnover = pick(v.turnover, TURNOVERS);
   if (!entity || !staff || !gst || !food || !turnover) return null;
   const yes = (x: unknown) => x === true || x === "on" || x === "true" || x === "1";
-  return { entity, staff, gst, food, turnover, tds: yes(v.tds), trade: yes(v.trade), factory: yes(v.factory) };
+  return {
+    entity, staff, gst, food, turnover,
+    tds: yes(v.tds), trade: yes(v.trade), factory: yes(v.factory), foodManufacturer: yes(v.foodManufacturer),
+  };
 }

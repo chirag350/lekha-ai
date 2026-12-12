@@ -23,21 +23,24 @@ One month at a small machine shop in Peenya, preceded by real field interviews t
 | 5 | November | Sun 15 Nov: A faded receipt | Never guess; Kannada voice note (`SG 4471`) |
 | 6 | November | Mon 23 Nov: A GST notice and a tax email | Notice Triage (DRC-01C ₹30,800 → ₹20,000 explained, ₹10,800 DRC-03) + TDS email |
 | 7 | November | Thu 26 Nov: An e-way bill is about to expire | Truck Shield (₹5,00,000 shipment / ₹1,80,000 fine + 190-day delivery note) |
-| 8 | November | Mon 30 Nov: Help at JanAI Café | Assisted mode (Kannada spoken consent + Owner PIN + receipt) |
-| 9 | November | Fri 11 Dec: Vijaya reviews her GST return | Return (₹52,524 ITC, ₹97,092 payable), PIN `2468` gate & downloads |
-| 10 | What's next | Try a demo business | Direct links to Vijaya Precision Works & Annapoorna Canteen |
+| 8 | November | Mon 30 Nov: Help at JanAI Café | Assisted mode at CSC / typing shop / kiosk (Kannada spoken consent + Owner PIN + receipt) |
+| 9 | November | Fri 11 Dec: Vijaya reviews her GST return | Return (₹52,524 ITC, ₹97,092 payable; ₹54,000 waiting on Hosur), PIN `2468` gate & downloads |
+| 10 | For Judges | How Lekha is built | 7 Lyzr agents vs. deterministic TypeScript GST/compliance engine |
+| 11 | For Judges | Measured eval results | Recorded scorecard from `evals/results/latest.json` + `/evals` link |
+| 12 | For Judges | Pricing and unit economics | Free (₹0/mo) and Lekha Pro (₹400/mo or ₹4,200/yr) + modeled ~₹40–60/mo COGS (~85% gross margin) |
+| 13 | What's next | Try a demo business | Direct links to Vijaya Precision Works, Annapoorna Canteen & `/evals` |
 
 ## Where it lives
 
-- `/story`: full screen story mode. `/story#hosur` opens a chapter. `/story?read=1` shows the whole story on one page (no audio, everything visible; also the no-JS and accessibility version).
-- Landing page: a "Watch the story" / "Story mode" button in the header and hero, a "A month at Vijaya's shop" section (`Month.tsx`) highlighting dated chapters and the canteen interview, and the story link in the footer.
+- `/story`: full screen story mode. `/story#hosur` or `/story#architecture` opens a chapter (`/judges` redirects to `/story#architecture`). `/story?read=1` shows the whole story on one page (no audio, everything visible; also the no-JS and accessibility version).
+- Landing page: a "Watch the story" / "Story mode" button in the header and hero, **"For Judges"** in the header pointing to `/story#architecture`, a "A month at Vijaya's shop" section (`Month.tsx`), and the story link in the footer.
 
 ## Files
 
-- `src/story/script.ts`: every chapter, sentence, voice and scene cue (10 chapters across 4 acts).
-- `src/story/research.ts`: the "What owners told us" field interview notes (`RESEARCH_IS_DRAFT = false`; privacy-preserving, no city/university/state recorded).
+- `src/story/script.ts`: every chapter, sentence, voice and scene cue (13 chapters across 5 acts).
+- `src/story/research.ts`: the "What owners told us" informal discovery interview notes (privacy-preserving, no city/university/state recorded).
 - `src/story/voice-manifest.json`: written by `pnpm story:voice` (file and length of every line). A line whose text no longer matches its recording plays silently at reading pace until it is re-recorded.
-- `src/story/runtime.ts`: the story's length (`storyMinutes()`), shown on the landing page (~4 min).
+- `src/story/runtime.ts`: the story's computed durations (`shopStoryMs()`, `fullStoryMs()`, `storyMinutes()`, `formatDuration()`), shown on the landing page and story cover.
 - `public/story/voice/*.mp3`: the narration, one file per sentence, named by a hash of its text, so only changed lines are regenerated.
 - `scripts/story-voice.ts`: Sarvam Bulbul generation.
 - `src/components/story/`: `StoryMode` (player, cover, chapter list, timeline), `Scenes` (one scene per chapter, drawn on a 520 × 560 sheet and scaled to the stage), `StoryRead` (one page), `parts` (bill, chat card, PIN pad), `story.css`.
@@ -50,11 +53,11 @@ Space play/pause · ← → previous/next line · Shift + ← → previous/next 
 
 ## Copy rules
 
-Plain everyday English, short sentences, concrete things (lathes, coolant, thermal paper). Real field interviews are separated from simulated shops, and published evals are shown on `/evals` & `/judges`. Simulated things say SIMULATED.
+Plain everyday English, short sentences, concrete things (lathes, coolant, thermal paper). Informal discovery interviews are separated from simulated shops, and published evals are shown on `/evals` and `/story#architecture`. Simulated things say SIMULATED.
 
 ## Narration
 
-`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash` with `enable_preprocessing: true` and pre-synthesis number/code normalization) and trims/evens loudness via ffmpeg. The cast lives in `CAST` in `src/story/script.ts`: narrator `shubh_en_audiobook` at pace 1.06, Lekha `aparna_en_companion` at pace 1.12, Vijaya `chaitra_kn_conversation` at pace 1.1, and the café consent `suchitra_kn_narration` at pace 1.1. Total: ~3.6 minutes (215 s) of static speech MP3s (~4 min with pauses).
+`pnpm story:voice` records every line with Sarvam Bulbul (`bulbul:v4-flash` with `enable_preprocessing: true` and pre-synthesis number/code normalization) and trims/evens loudness via ffmpeg. The cast lives in `CAST` in `src/story/script.ts`: narrator `shubh_en_audiobook` at pace 1.06, Lekha `aparna_en_companion` at pace 1.12, Vijaya `chaitra_kn_conversation` at pace 1.1, and the café consent `suchitra_kn_narration` at pace 1.1. Total lengths are computed dynamically from `src/story/voice-manifest.json` via `shopStoryMs()` (shop walkthrough) and `fullStoryMs()` (including the For Judges act).
 
 ## Before the finale
 

@@ -18,14 +18,14 @@ The WhatsApp code stays in the repo (`src/channels/whatsapp.ts`) behind `WHATSAP
 |---|---|---|
 | Telegram | Scan the QR on the slide or `/try`, tap **Start** | Same engine, buttons, voice notes, PDFs |
 | Web | Chat on `/try` or the landing page | Guest session, no login |
-| Demo businesses | `/demo`, `/demo?as=owner` (and silent redirect from `?as=gauntlet`), `/demo?as=canteen`, `/demo?as=janai` | Labelled demo data (PIN `2468`) |
-| Architecture & evals | `/judges`, `/evals` | 7 Lyzr agents + deterministic TypeScript split & live scorecard |
+| Demo businesses | `/demo`, `/demo?as=owner` (and silent redirect from `?as=gauntlet`), `/demo?as=canteen`, `/demo?as=janai` | Labelled demo data (PIN `2468`) — *Vijaya Precision Works* is the default |
+| Architecture & evals | `/story#architecture`, `/evals` (and `/judges` redirects to `/story#architecture`) | 7 Lyzr agents + deterministic TypeScript split, unit economics & live scorecard |
 | Live screen | `/live` on the projector | Every real message arriving, names hidden, with reply time |
 
 ## Build list
 
 1. `WHATSAPP_ENABLED` flag in `env.ts`; one helper (`whatsappOn`, `waStart`) in `src/lib/links.ts`; every `wa.me` bot link goes through it. Webhook ignores messages while off; `deliver` never picks WhatsApp while off. Telegram onboarding stops asking to link a WhatsApp number while off.
-2. `WhatsAppWhy` (`src/components/WhatsAppNote.tsx`): a green WhatsApp circle with a "soon" dot beside the Telegram button, opening a small "Lekha on WhatsApp is built and ready" popover. Also opened from the stack chip, the final call to action, `/try`, `/judges`, and `/login`.
+2. `WhatsAppWhy` (`src/components/WhatsAppNote.tsx`): a green WhatsApp circle with a "soon" dot beside the Telegram button, opening a calm 2-line "Built, waiting on Meta review" popover with a `<details>` toggle. Also rendered from `/try`, `/login`, the stack chip, final CTA, and the `/app` sidebar.
 3. Landing: Telegram is the primary channel button that works today (`Start on Telegram`); WhatsApp shows "Built, waiting on Meta" / "Coming soon" in the hero, channel list, and final call to action. Final QR points to Telegram.
 4. Login: "Log in with Telegram" copy (the code flow already works on Telegram).
 5. `/try`: one page for judges — Telegram QR + button, web chat, the three demo businesses (`RoleCards`: *Vijaya Precision Works*, *Annapoorna Canteen & Mess*, *JanAI Café*), WhatsApp note, link to `/live`.

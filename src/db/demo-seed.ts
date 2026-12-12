@@ -127,7 +127,7 @@ export async function seedDemo(opts: { writeSamples?: boolean } = {}) {
   }
   await buildReturn(main.biz.id, "2026-11");
 
-  // Third demo business: food / canteen / mess business demonstrating FSSAI Form D-1, annual FoSCoS fee & 12-staff ESI rules.
+  // Food / canteen / mess business demonstrating FSSAI annual FoSCoS fee & 12-staff ESI rules (Form D-1 does not apply to canteens).
   const canteen = await makeBiz(CANTEEN_NAME, G("29AABFA8821C1Z"), "en");
   const canteenBills = [
     { kind: "purchase" as const, party: "Kaveri Dairy & Provisions", gstin: G("29AABFK8821D1Z"), no: "KDP/412", date: "2026-11-08", desc: "Cooking oil & dry rations", hsn: "1511", rate: 5, taxable: 84000, filing: "filed" as const },

@@ -18,7 +18,7 @@ export type Due = { key: string; due: string };
 /** Why an item applies to this business: a key in the message files (cmp.why_<key>). */
 export type Why =
   | "gst_monthly" | "gst_qrmp" | "gst_comp" | "turnover_2cr" | "turnover_5cr" | "audit" | "everyone_tax" | "tds"
-  | "staff_any" | "staff_10" | "staff_20" | "ka_staff" | "ka_business" | "other_state_staff" | "food_licence"
+  | "staff_any" | "staff_10" | "staff_20" | "ka_staff" | "ka_business" | "other_state_staff" | "food_licence" | "food_manufacturer"
   | "company" | "llp" | "trade" | "directors" | "factory" | "shop";
 
 export type Item = {
@@ -154,8 +154,10 @@ export const LIBRARY: Item[] = [
     source: { name: "OSH Code 2020, Section 6(1)(f) (in force from 21 Nov 2025): appointment letter to every worker", url: SRC.labour } },
 
   // Food
-  { code: "FSSAI_D1", area: "food", why: (c) => (c.p.food === "state" || c.p.food === "central" ? "food_licence" : null), dues: yearly("05-31"),
-    source: { name: "FSS Regulations 2011, Reg 2.1.13: Form D-1 by 31 May (₹100/day capped at 5× annual fee); post-Apr 2026 annual FoSCoS fee prevents deemed suspension", url: SRC.fssai } },
+  { code: "FSSAI_ANNUAL_FEE", area: "food", why: (c) => (c.p.food !== "none" ? "food_licence" : null),
+    source: { name: "FSSAI Perpetual Validity Circular (w.e.f. 1 April 2026): annual FoSCoS fee prevents automatic deemed suspension; FSS Act s.63", url: SRC.fssai } },
+  { code: "FSSAI_D1", area: "food", why: (c) => ((c.p.food === "state" || c.p.food === "central") && c.p.foodManufacturer ? "food_manufacturer" : null), dues: yearly("05-31"),
+    source: { name: "FSS Regulations 2011, Reg 2.1.13: Form D-1 by 31 May for licensed manufacturers, repackers & importers (₹100/day capped at 5× annual fee)", url: SRC.fssai } },
 
   // Company and LLP
   { code: "ROC_DPT3", area: "company", why: (c) => (c.p.entity === "company" ? "company" : null), dues: yearly("06-30"),

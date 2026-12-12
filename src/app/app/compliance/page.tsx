@@ -148,7 +148,8 @@ export default async function CompliancePage() {
   const byMonth = new Map<string, TaskRow[]>();
   for (const x of later) byMonth.set(x.dueDate.slice(0, 7), [...(byMonth.get(x.dueDate.slice(0, 7)) ?? []), x]);
   const summary = [t(`entity_${profile.entity}`), t(`staff_${profile.staff}`), t(`gst_${profile.gst}`), t(`to_${profile.turnover}`),
-    ...(profile.food !== "none" ? [t(`food_${profile.food}`)] : []), ...(profile.tds ? [t("q_tds")] : []), ...(profile.trade ? [t("q_trade")] : []), ...(profile.factory ? [t("q_factory")] : [])];
+    ...(profile.food !== "none" ? [t(`food_${profile.food}`)] : []), ...(profile.foodManufacturer ? [t("q_food_mfg")] : []),
+    ...(profile.tds ? [t("q_tds")] : []), ...(profile.trade ? [t("q_trade")] : []), ...(profile.factory ? [t("q_factory")] : [])];
 
   return (
     <>

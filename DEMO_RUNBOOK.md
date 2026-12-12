@@ -11,7 +11,7 @@ pnpm install
 pnpm db:push          # tables + append-only audit_log trigger (point DATABASE_URL at Supabase)
 pnpm rules:seed       # 49-rule GST & MSME compliance library + embeddings (needs LLM_EMBED_MODEL or GEMINI_API_KEY)
 pnpm lyzr:setup       # creates/syncs the 7 Lyzr agents, writes LYZR_AGENT_* into .env.local — copy them to Vercel
-pnpm db:seed          # labelled demo businesses (Manjunath Hardware + Annapoorna Canteen & Mess)
+pnpm db:seed          # labelled demo businesses (Vijaya Precision Works + Annapoorna Canteen & Mess)
 pnpm gauntlet         # flagship demo business (Vijaya Precision Works) + JanAI demo operator
 vercel --prod         # deploy (or push to the branch Vercel builds); Vercel needs every key above
 pnpm cron:schedule    # QStash runs /api/cron/tick every 5 minutes (needs the public APP_URL)
@@ -35,9 +35,9 @@ pnpm eval:promptfoo   # same AI suites through Promptfoo 0.126.0
 pnpm eval:view        # opens the Promptfoo dashboard
 ```
 
-Results: `evals/results/latest.json`, `/evals`, and `/judges`. Targets: field accuracy ≥ 90%, read time p95 < 15 s, no guessed faded fields, 100% cited-or-"not sure", 6/6 gauntlet.
+Results: `evals/results/latest.json`, `/evals`, and `/story#architecture`. Targets: field accuracy ≥ 90%, read time p95 < 15 s, no guessed faded fields, 100% cited-or-"not sure", 6/6 gauntlet.
 
-**Real shop bills:** drop photos/PDFs in `evals/real_photos/` (or legacy `evals/bills/real/`) and describe each in `truth.json` (format in `evals/real_photos/README.md`; `null` = unreadable, so Lekha must ask). Run `pnpm eval -- --suite=bills.real` (or `pnpm eval` to include them). Only claim real-photo accuracy after a keyed run is published on `/evals` and `/judges`.
+**Real shop bills:** drop photos/PDFs in `evals/real_photos/` (or legacy `evals/bills/real/`) and describe each in `truth.json` (format in `evals/real_photos/README.md`; `null` = unreadable, so Lekha must ask). Run `pnpm eval -- --suite=bills.real` (or `pnpm eval` to include them). Only claim real-photo accuracy after a keyed run is published on `/evals` and `/story#architecture`.
 
 ## 3. WhatsApp is off
 
@@ -45,7 +45,7 @@ WhatsApp stays switched off for judging (Meta's approval process is closed to ha
 
 ## 4. Story mode
 
-`/story` plays the 10-chapter (~4 min) narrated walkthrough (audio is pre-recorded in `public/story/voice/`). Field interview notes in `src/story/research.ts` are active (`RESEARCH_IS_DRAFT = false`). After editing any line in `src/story/script.ts` or `src/story/research.ts`, run `pnpm story:voice` and commit the new MP3s and `src/story/voice-manifest.json`.
+`/story` plays the narrated walkthrough across the shop story and the **For Judges** act (audio is pre-recorded in `public/story/voice/`). Informal discovery interview notes live in `src/story/research.ts`. After editing any line in `src/story/script.ts` or `src/story/research.ts`, run `pnpm story:voice` and commit the new MP3s and `src/story/voice-manifest.json`.
 
 ## 5. Stage day
 
@@ -59,11 +59,11 @@ pnpm portal:fail 0    # make sure no portal failure is armed
 | Show | Open | Notes |
 |---|---|---|
 | Owner, 6-mistake gauntlet | `/demo?as=owner` (or `?as=gauntlet`) | Home / Bills: faded bill (`needs_info`) + inline manual edit. Tax credit: ₹54,000 at risk, Kannada reminder, s.17(5) catering, 2026 IMS Inbox, GSTR-2B demo fetch/upload. Trucks: 190-day challan blocked, ₹1,80,000 s.129 exposure. Return: gst.gov.in filing guide, PIN `2468`, Compliance Pack ZIP & Excel registers. Compliance: custom reminders, pause toggle, TRACES/MSME 43B(h)/EPFO inbox. |
-| Canteen demo | `/demo?as=canteen` | *Annapoorna Canteen & Mess*: ₹20,000 FSSAI Form D-1 & annual FoSCoS fee, 12-staff ESI (PF not required), Section 43B(h) supplier bill. |
-| JanAI Café | `/demo?as=janai` | Consent (Listen) → owner **PIN `2468`** → photo/PDF/voice → save bill, send reminder, approve return (PIN each time). |
-| Architecture & evals | `/judges` and `/evals` | 7 Lyzr agents + deterministic TypeScript split & live scorecard (`evals/results/latest.json`). |
+| Canteen demo | `/demo?as=canteen` | *Annapoorna Canteen & Mess*: FSSAI annual FoSCoS fee & deemed suspension risk, 12-staff ESI (PF not required), Section 43B(h) supplier bill. |
+| JanAI Café | `/demo?as=janai` | Assisted compliance (CSC / typing shop / kiosk): Consent (Listen) → owner **PIN `2468`** → photo/PDF/voice → save bill, send reminder, approve return (PIN each time). |
+| Architecture & evals | `/story#architecture` and `/evals` | 7 Lyzr agents + deterministic TypeScript split, unit economics & live scorecard (`evals/results/latest.json`). |
 | Failure recovery | `/mock-portal` | **Fail next portal call** → approve a return (unified demo **PIN `2468`**) → "approval kept" → **Run scheduler now** → filed. |
-| Original demo | `/demo` | *Manjunath Hardware*, 20 bills, 6 classic mistakes, Compliance calendar & Inbox. |
+| Flagship demo | `/demo` | *Vijaya Precision Works*, 20 bills, 6 classic mistakes, Compliance calendar & Inbox. |
 | Judges try it | `/try` (put its QR on the slide) | Telegram QR + web chat + demo businesses + "Why not WhatsApp?". |
 | Live proof | `/live` on the projector | Every real message from Telegram and the web, names and text hidden, with reply time. |
 

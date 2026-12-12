@@ -7,6 +7,8 @@ const connect = (max: number) =>
   drizzle(
     postgres(process.env.DATABASE_URL!, {
       max,
+      // Supavisor (Supabase port 6543, transaction mode) hangs on pipelined queries.
+      max_pipeline: 1,
       prepare: false,
       fetch_types: false,
       connect_timeout: 10,

@@ -16,7 +16,7 @@ export default function EvalsPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" aria-label="Lekha.ai home"><Wordmark /></Link>
           <nav className="flex items-center gap-4 text-[0.9rem] font-medium">
-            <Link href="/judges" className="text-ink-2 hover:text-ink">Technical notes</Link>
+            <Link href="/story#architecture" className="text-ink-2 hover:text-ink">For Judges</Link>
             <Link href="/story" className="text-ink-2 hover:text-ink">The story</Link>
             <a href="/demo?as=owner" className="press rounded-full bg-mark px-4 py-2 font-semibold text-ink">Open demo</a>
           </nav>

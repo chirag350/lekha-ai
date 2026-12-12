@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+
+export const metadata: Metadata = {
+  title: "Log in — Lekha.ai · Bills, taxes and deadlines for Indian businesses",
+};
 import Link from "next/link";
 import { LangSwitch } from "@/components/LangSwitch";
 import { RoleCards } from "@/components/RoleCards";

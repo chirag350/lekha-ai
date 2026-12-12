@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ArrowDown, Check, Play } from "lucide-react";
-import { storyMinutes } from "@/story/runtime";
+import { formatDuration, fullStoryMs, shopStoryMs } from "@/story/runtime";
 import { TelegramIcon, WhatsAppIcon } from "@/components/brand";
 import { channelLinks } from "@/lib/links";
 import { HeroDemo } from "./HeroDemo";
@@ -38,7 +38,7 @@ export async function Hero() {
 
           <a href="/story" className="group mt-5 inline-flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-full bg-band text-mark transition-transform duration-200 group-hover:scale-105"><Play className="ml-0.5 size-4" fill="currentColor" /></span>
-            <span className="leading-tight"><span className="draw block font-semibold text-ink">{t("story")}</span><span className="text-[0.88rem] text-ink-3">{t("story_note", { min: storyMinutes() })}</span></span>
+            <span className="leading-tight"><span className="draw block font-semibold text-ink">{t("story")}</span><span className="text-[0.88rem] text-ink-3">{t("story_note", { shop: formatDuration(shopStoryMs()), full: formatDuration(fullStoryMs()) })}</span></span>
           </a>
 
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] text-ink-2">
@@ -46,6 +46,7 @@ export async function Hero() {
               <li key={k} className="inline-flex items-center gap-2"><Check className="size-4 text-safe" strokeWidth={2.5} />{t(k)}</li>
             ))}
           </ul>
+          <p className="mt-4 text-[0.92rem] font-medium text-ink-2">{t("ca_trust")}</p>
         </div>
 
         <div className="mx-auto w-full max-w-[44rem] lg:col-span-7 lg:max-w-none">

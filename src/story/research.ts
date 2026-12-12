@@ -1,11 +1,9 @@
 /**
- * "Who we talked to" — real field interviews that shaped Lekha.ai.
+ * "Who we talked to" — informal discovery interviews that shaped Lekha.ai.
  * Privacy note: No university name, city, or state is recorded here.
- * Clearly distinct from the simulated demo businesses (Vijaya Precision Works,
- * Manjunath Hardware, Annapurna Canteen & Mess).
+ * Clearly distinct from the simulated demo businesses (Vijaya Precision Works
+ * and Annapoorna Canteen & Mess).
  */
-export const RESEARCH_IS_DRAFT = false;
-
 export type Talk = {
   /** Who, in a few words. */
   who: string;
@@ -17,9 +15,9 @@ export type Talk = {
 
 export const TALKS: Talk[] = [
   {
-    who: "Small packaged food brand",
-    said: "A small, unlaunched packaged food brand and relabeller skipped its annual food licence return because it had not started selling yet, and paid a ₹20,000 fine.",
-    changed: "Lekha tracks food licences and reminds owners about annual returns and fees, even before sales begin.",
+    who: "Pre-launch packaged food brand",
+    said: "A pre-launch packaged food brand with zero sales skipped its FSSAI Form D-1 annual return because it had not started selling yet, and paid a ₹20,000 fine.",
+    changed: "Lekha tracks food licences and reminds owners about annual FoSCoS fees and Form D-1 returns, even before sales begin.",
   },
   {
     who: "Campus canteen and hostel mess",

@@ -53,10 +53,11 @@ export function ProfileForm({ profile, onDone }: { profile?: Profile | null; onD
       <Choice name="gst" options={GST_SCHEMES} value={profile?.gst ?? "regular"} label={t("q_gst")} labelFor={(o) => t(`gst_${o}`)} />
       <Choice name="turnover" options={TURNOVERS} value={profile?.turnover} label={t("q_turnover")} labelFor={(o) => t(`to_${o}`)} />
       <Choice name="food" options={FOODS} value={profile?.food ?? "none"} label={t("q_food")} labelFor={(o) => t(`food_${o}`)} />
-      <div className="grid gap-2.5 sm:grid-cols-3">
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <Toggle name="tds" label={t("q_tds")} hint={t("q_tds_d")} checked={profile?.tds} />
         <Toggle name="trade" label={t("q_trade")} hint={t("q_trade_d")} checked={profile?.trade} />
         <Toggle name="factory" label={t("q_factory")} hint={t("q_factory_d")} checked={profile?.factory} />
+        <Toggle name="foodManufacturer" label={t("q_food_mfg")} hint={t("q_food_mfg_d")} checked={profile?.foodManufacturer} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button className={btn.ink} disabled={pending}>{pending && <Loader2 className="size-4 animate-spin" />}{profile ? t("save_changes") : t("make_list")}</button>

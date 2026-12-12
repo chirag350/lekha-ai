@@ -20,6 +20,7 @@ type GenOpts = {
   temperature?: number;
   /** "vision" reads documents, "draft" writes notice replies; each has its own model (falls back to the main model). */
   task?: "text" | "vision" | "draft";
+  maxTokens?: number;
 };
 
 export function generate(opts: GenOpts): Promise<string> {
@@ -47,7 +48,7 @@ function toContent(p: Part) {
   if ("text" in p) return { type: "text", text: p.text };
   const url = `data:${p.inlineData.mimeType};base64,${p.inlineData.data}`;
   return p.inlineData.mimeType.startsWith("image/")
-    ? { type: "image_url", image_url: { url } }
+    ? { type: "image_url", image_url: { url, detail: "high" } }
     : { type: "file", file: { filename: p.inlineData.mimeType === "application/pdf" ? "document.pdf" : "document", file_data: url } };
 }
 
@@ -64,7 +65,7 @@ async function openaiGenerate(opts: GenOpts): Promise<string> {
         model,
         temperature: opts.temperature ?? 0.2,
         // Caps the reply so OpenRouter doesn't reserve the model's full output budget against a small balance (HTTP 402).
-        max_tokens: 4096,
+        max_tokens: opts.maxTokens ?? 4096,
         messages: [
           { role: "system", content: opts.system },
           { role: "user", content: opts.parts.map(toContent) },

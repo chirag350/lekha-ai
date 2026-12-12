@@ -180,9 +180,13 @@ describe("Seed reconciliation & statutory invariants", () => {
     expect(ms).not.toContain("FSSAI_D1");
 
     const ct = plan({ p: DEMO_PROFILES.canteen, state: "29", freq: "MONTHLY" }, "2026-11-01", "2027-06-30").map((e) => e.item.code);
-    // 10_19 staff food business: ESI applies, PF does NOT, FSSAI_D1 DOES apply!
+    // 10_19 staff canteen/mess: ESI applies, PF does NOT, annual FoSCoS fee applies, and Form D-1 does NOT (manufacturer/repacker/importer only)!
     expect(ct).toContain("ESI");
     expect(ct).not.toContain("PF");
-    expect(ct).toContain("FSSAI_D1");
+    expect(ct).toContain("FSSAI_ANNUAL_FEE");
+    expect(ct).not.toContain("FSSAI_D1");
+
+    const mf = plan({ p: { ...DEMO_PROFILES.canteen, foodManufacturer: true }, state: "29", freq: "MONTHLY" }, "2026-11-01", "2027-06-30").map((e) => e.item.code);
+    expect(mf).toContain("FSSAI_D1");
   });
 });

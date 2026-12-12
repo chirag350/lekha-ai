@@ -5,9 +5,9 @@ import { BookOpen, ChevronLeft, ChevronRight, FileText, List, Pause, Play, SkipF
 import { LogoMark } from "@/components/brand";
 import { ACTS, CHAPTERS, DEMO_PIN, spoken, type Chapter, type Line } from "@/story/script";
 import manifest from "@/story/voice-manifest.json";
-import { GAP, TURN } from "@/story/runtime";
+import { chapterMs, formatDuration, fullStoryMs, GAP, lineMs, shopStoryMs, TURN } from "@/story/runtime";
 import { Fit } from "./parts";
-import { SCENES, SHEET } from "./Scenes";
+import { SCENES, SHEET, type StoryEvalSummary } from "./Scenes";
 import "./story.css";
 
 type Entry = { src: string; ms: number; t: string };
@@ -20,16 +20,13 @@ function voiceFor(ch: Chapter, i: number): Entry | null {
   const e = VOICE[`${ch.id}.${i}`];
   return e && e.t === spoken(ch.lines[i]) ? e : null;
 }
-/** Reading time when there's no recording: about 3 words a second, never under 2.2 s. */
-const readMs = (l: Line) => Math.max(2200, l.text.split(/\s+/).length * 330);
-const lineMs = (ch: Chapter, i: number) => voiceFor(ch, i)?.ms ?? readMs(ch.lines[i]);
-const chapterMs = (ch: Chapter) => ch.lines.reduce((s, _, i) => s + lineMs(ch, i) + GAP, 0);
-const TOTAL = CHAPTERS.reduce((s, c) => s + chapterMs(c), 0);
+const SHOP_MS = shopStoryMs();
+const FULL_MS = fullStoryMs();
+const JUDGE_INDEX = Math.max(0, CHAPTERS.findIndex((c) => c.id === "architecture"));
 const HAS_VOICE = CHAPTERS.some((c) => c.lines.some((_, i) => voiceFor(c, i)));
 const dark = (ch: Chapter | undefined) => !ch || ch.act === "before" || ch.act === "next";
-const mins = (ms: number) => `${Math.floor(ms / 60000)} min ${String(Math.round((ms % 60000) / 1000)).padStart(2, "0")} s`;
 
-export function StoryMode({ links, locale }: { links: { telegram: string | null }; locale: string }) {
+export function StoryMode({ links, locale, evals }: { links: { telegram: string | null }; locale: string; evals?: StoryEvalSummary | null }) {
   const [started, setStarted] = useState(false);
   const [ci, setCi] = useState(0);
   const [li, setLi] = useState(0);
@@ -235,7 +232,7 @@ export function StoryMode({ links, locale }: { links: { telegram: string | null 
       <main className="flex min-h-0 flex-1 flex-col gap-3 px-4 sm:px-6 lg:mx-auto lg:grid lg:w-full lg:max-w-[88rem] lg:grid-cols-12 lg:gap-10">
         <section aria-label="Scene" className="h-[38svh] shrink-0 lg:order-2 lg:col-span-7 lg:h-auto lg:py-6">
           <Fit w={SHEET.w} h={SHEET.h} max={1.35}>
-            <Scene step={step} speaking={speaking} gate={gate} links={links} />
+            <Scene step={step} speaking={speaking} gate={gate} links={links} evals={evals} />
           </Fit>
         </section>
         <section ref={textBox} aria-live="off" className="min-h-0 flex-1 overflow-y-auto pb-4 lg:order-1 lg:col-span-5 lg:flex lg:flex-col lg:justify-center-safe lg:py-6">
@@ -299,7 +296,6 @@ function Words({ ch, li, follow, onLine }: { ch: Chapter; li: number; follow: bo
         )}
         <h1 className="display text-[clamp(1.7rem,2.9vw,2.7rem)]">{ch.title}</h1>
       </div>
-      {ch.draft && <p className="mt-4 w-fit rounded-lg border border-dashed border-amber-bright px-3 py-1.5 text-[0.85rem] text-[var(--room-ink-2)]">Draft: the team will replace this chapter with their own notes.</p>}
       <div className="mt-6 space-y-4 text-[1.16rem] leading-[1.6] lg:text-[1.28rem]">
         {blocks.map((b) => b.voice === "narrator" || !b.voice ? (
           <p key={b.items[0]}>{b.items.map((i) => <Say key={i} i={i} />)}</p>
@@ -402,14 +398,15 @@ function Cover({ locale, onPlay, onRead }: { locale: string; onPlay: (i: number)
             <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-[var(--room-ink-2)] sm:text-[1.25rem]">
               Start with what real business owners told us, then follow Vijaya through a month of bills, deadlines and a GST return at her fictional machine shop in Peenya.
             </p>
-            <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
+            <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:flex-wrap">
               <button type="button" onClick={() => onPlay(0)} className="press inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-mark px-6 text-[1.05rem] font-semibold text-ink">
                 <Play className="size-5" fill="currentColor" />{HAS_VOICE ? "Play with sound" : "Play"}
               </button>
               <button type="button" onClick={() => onRead(0)} className="press inline-flex min-h-13 items-center justify-center rounded-full px-6 text-[1.05rem] font-medium ring-1 ring-white/25 hover:ring-white/60">Read at my own pace</button>
+              <button type="button" onClick={() => onPlay(JUDGE_INDEX)} className="press inline-flex min-h-13 items-center justify-center rounded-full bg-white/10 px-5 text-[0.98rem] font-medium text-mark ring-1 ring-white/20 hover:bg-white/15">For Judges: Architecture, Evals &amp; Pricing</button>
             </div>
             <p className="mt-4 text-[0.92rem] text-[var(--room-ink-3)]">
-              {mins(TOTAL)}
+              Shop story: {formatDuration(SHOP_MS)} · Full judge walkthrough: {formatDuration(FULL_MS)}
             </p>
             {NOTE[locale] && <p lang={locale} className="mt-2 text-[0.95rem] text-[var(--room-ink-2)]">{NOTE[locale]}</p>}
             <div className="mt-10 border-t border-white/12 pt-5">
