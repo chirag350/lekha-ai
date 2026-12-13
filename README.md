@@ -1,6 +1,6 @@
 # Lekha.ai — AI compliance & GST clerk for Indian MSMEs
    
-**Send any bill or forward a government email. The AI clerk does the paperwork.** Lekha reads a small business's bills (photo, PDF or voice note), tracks 33 statutory obligations beyond GST, protects tax credit, prepares e-way bills and drafts the monthly/quarterly GST return (GSTR-1 + GSTR-3B) for a person to approve. English, हिन्दी and ಕನ್ನಡ. Live today on **Telegram** and the **web app** (all sharing the same account and data); WhatsApp is built and ready behind `WHATSAPP_ENABLED=on` while waiting on Meta review (see `docs/judge-access.md`).
+**Send any bill or forward a government email. The AI clerk does the paperwork.** Lekha reads a small business's bills (photo, PDF or voice note), tracks 34 statutory obligations beyond GST, protects tax credit, prepares e-way bills and drafts the monthly/quarterly GST return (GSTR-1 + GSTR-3B) for a person to approve. English, हिन्दी and ಕನ್ನಡ. Live today on **Telegram** and the **web app** (all sharing the same account and data); WhatsApp is built and ready behind `WHATSAPP_ENABLED=on` while waiting on Meta review (see `docs/judge-access.md`).
 
 Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech.
 
@@ -30,7 +30,7 @@ WhatsApp (optional flag) ──┘                                              
 - `src/engine/` — one conversation engine for every channel (`flows/*`: `onboarding`, `bills`, `credit`, `eway`, `returns`, `ask`, `g2b`, `sale`, `notices`, `compliance`, `account`).
 - `src/channels/` — Telegram and WhatsApp (gated by `WHATSAPP_ENABLED=on`) adapters (buttons, lists, links, documents, voice).
 - `src/agents/` — 7 Lyzr agents defined once in `defs.ts` (`router`, `intake`, `rules`, `noticeTriage`, `inbox`, `reader`, `verifier`); `pnpm lyzr:setup` creates/syncs them in Lyzr Studio. Credit Guard, Truck Shield, Returns, and Compliance Calendars run in deterministic TypeScript (`src/gst/`, `src/compliance/`). If an agent isn't configured or Lyzr fails, the same instructions run on an OpenAI-compatible LLM (`LLM_BASE_URL`, e.g. OpenRouter) or Gemini (`src/agents/llm.ts`).
-- `src/gst/` & `src/compliance/` — pure, tested tax and statutory calendar logic (`pnpm test`): IMS, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight, QRMP, vendor trust, and 33 compliance obligations.
+- `src/gst/` & `src/compliance/` — pure, tested tax and statutory calendar logic (`pnpm test`): IMS, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight, QRMP, vendor trust, and 34 compliance obligations.
 - `src/portal/` — the one swappable connector to the (simulated) GST portal (`generateEwayBill`, `extendEwayBill`, `fileGstr1`, `fileGstr3b`, `fetchGstr2b`, `recomputeGstr2b`, `replyNotice`); everything from it carries the **SIMULATED MOCK GST PORTAL** badge.
 - Decisions: `GLOSSARY.md`, `docs/adr/`, `DESIGN.md`, `PRODUCT.md`.
 

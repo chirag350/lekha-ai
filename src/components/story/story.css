@@ -32,7 +32,7 @@
 .truck { offset-path: var(--path); offset-distance: calc(var(--p, 0) * 100%); offset-rotate: 0deg; transition: offset-distance 1600ms var(--ease-out); }
 
 /* The cover's highlighter: on the dark band it covers the whole line, with ink text on it. */
-.cover-mark { background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat; color: var(--ink); padding: 0 0.14em; margin: 0 -0.04em;
+.cover-mark { background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat; color: var(--ink); padding: 0.02em 0.18em; margin: 0;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .js .cover-mark { background-size: 0% 100%; animation: marker-in 900ms var(--ease-out) 350ms forwards; }
 

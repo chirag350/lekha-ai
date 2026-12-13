@@ -5,7 +5,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@react-pdf/renderer", "postgres", "imapflow", "mailparser"],
-  outputFileTracingIncludes: { "/*": ["./assets/fonts/**"] },
+  outputFileTracingIncludes: { "/*": ["./assets/fonts/**", "./evals/results/latest.json"] },
   turbopack: {
     rules: {
       "*.css": {

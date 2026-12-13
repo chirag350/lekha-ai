@@ -8,7 +8,7 @@ Built for **Tech4Bharat GAVS Hackathon 2026 · Problem 3.1 · Team wrapchiktech*
 
 ## 1. What Lekha.ai Is
 
-Lekha.ai is an AI clerk for small Indian businesses (MSMEs). A business owner sends a bill photo, PDF, voice note, or forwards a tax email. Lekha reads it, tracks 33 legal deadlines beyond GST, protects tax credit, prepares e-way bills, and drafts monthly or quarterly GST returns (GSTR-1 and GSTR-3B) for a person to approve.
+Lekha.ai is an AI clerk for small Indian businesses (MSMEs). A business owner sends a bill photo, PDF, voice note, or forwards a tax email. Lekha reads it, tracks 34 legal deadlines beyond GST, protects tax credit, prepares e-way bills, and drafts monthly or quarterly GST returns (GSTR-1 and GSTR-3B) for a person to approve.
 
 ### Why It Matters
 - **The problem (deck stats):** Small business owners spend 15–20 hours a month on paperwork. An accountant charges ₹1,500–3,000 per return. About 8–12% of a micro-business's yearly profit goes to compliance. Media reports show about 2,00,000 GST mismatch notices go out every year.
@@ -103,10 +103,10 @@ Lekha.ai is an AI clerk for small Indian businesses (MSMEs). A business owner se
 - **Ask Lekha (Compliance Rules):** Lyzr **Compliance Rules** agent answers only from a dated, sourced 49-rule library (GST, income tax, TDS, PF/ESI, labour codes, professional tax, FSSAI, company law, MSME 43B(h), IEC). If unsure, it says "not sure" and escalates properly.
 - **Notice Triage:** For DRC-01B, DRC-01C, or ASMT-10 notices, the **Notice Triage** agent gives a 7-day (or 30-day) countdown, Rule 59(6) warning, lawful explanations found in the books vs DRC-03 amount to pay, and a Part B / ASMT-11 draft to review with an Accountant. Other notices get a plain summary, 3 steps, deadline, and sources.
 
-### Compliance Beyond GST (33 Obligations)
+### Compliance Beyond GST (34 Obligations)
 Web: `/app/compliance` and `/app/compliance/inbox`. Chat: "compliance" / "inbox" or menu.
-1. **Six questions** (`src/compliance/profile.ts`) saved in `businesses.compliance_profile`: business type, staff, GST scheme, turnover, food, and 3 toggles (TDS, import/export, factory).
-2. **Library** (`src/compliance/library.ts`): 33 statutory items with applicability rules, due-date logic, legal sources, and EN/HI/KN text. Items with no fixed date (state PT outside Karnataka, appointment letters, shop/factory licences) show under "Also check".
+1. **Seven questions** (`src/compliance/profile.ts`) saved in `businesses.compliance_profile`: business type, staff, GST scheme, turnover, food (+ manufacturer/repacker/importer check), and toggles (TDS, import/export, factory).
+2. **Library** (`src/compliance/library.ts`): 34 statutory items with applicability rules, due-date logic, legal sources, and EN/HI/KN text. Items with no fixed date (state PT outside Karnataka, appointment letters, shop/factory licences) show under "Also check".
 3. **Tasks** (`compliance_tasks`, `src/compliance/tasks.ts`): `syncTasks` plans from 60 days back to 400 days ahead. Licences add renewal tasks 60 days before expiry. Forwarded mail adds deadlines (`code = MAIL`). Owners can add, move, or delete custom tasks (`code = CUSTOM`) and mark/undo tasks (`doneVia`: `"mail"`, `"lekha"`, or `"person"`). Filing GSTR-1/3B in Lekha closes those tasks automatically.
 4. **Reminders** (`complianceTick`): Runs once a day per business. Sends one grouped message 7 days before, 1 day before, and when overdue (and 30/7/1 days before for food licence renewal / Form D-1). Owners can pause/resume anytime (`businesses.reminders_paused`). Demo businesses never get messages.
 
@@ -169,7 +169,7 @@ WhatsApp (optional flag) ──┘                                              
 - `src/engine/` — Shared conversation engine for all channels (`flows/*`: `onboarding`, `bills`, `credit`, `eway`, `returns`, `ask`, `g2b`, `sale`, `notices`, `compliance`, `account`).
 - `src/channels/` — Telegram and WhatsApp (`WHATSAPP_ENABLED=on`) adapters. Proactive WhatsApp messages outside 24 hours need approved templates; Lekha retries via the outbox and falls back to Telegram when possible.
 - `src/agents/` — 7 Lyzr agents defined in `defs.ts` (`router`, `intake`, `rules`, `noticeTriage`, `inbox`, `reader`, `verifier`). `src/agents/llm.ts` handles the OpenAI-compatible/Gemini fallback.
-- `src/gst/` & `src/compliance/` — Pure, tested deterministic TypeScript for all tax math, dates, IMS states, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight, QRMP, vendor trust, and 33 compliance obligations.
+- `src/gst/` & `src/compliance/` — Pure, tested deterministic TypeScript for all tax math, dates, IMS states, s.17(5), Rule 37, e-way 180/360-day + 8-hour window, s.129, notices, return pre-flight, QRMP, vendor trust, and 34 compliance obligations.
 - `src/portal/` — Single swappable connector to the mock GST portal (`generateEwayBill`, `extendEwayBill`, `fileGstr1`, `fileGstr3b`, `fetchGstr2b`, `recomputeGstr2b`, `replyNotice`).
 - **Database additions:** `businesses.compliance_profile`, `businesses.inbox_code`, `business_emails`, `compliance_tasks`, `licences`, `inbound_emails`, plus an append-only `audit_log` trigger. (`pnpm db:guards` / `src/db/guards.sql` adds them safely with `if not exists`.)
 
@@ -223,18 +223,18 @@ One stack (`Geist, Noto Sans Devanagari, Noto Sans Kannada, system-ui, sans-seri
 ## 6. Evidence, Tests & Evals
 
 ### Labelled Demo Businesses
-- **Vijaya Precision Works** (`scripts/seed-gauntlet.ts`): Peenya machine shop, 20 bills + 6-mistake gauntlet + JanAI operator.
-- **Manjunath Hardware** (`scripts/seed.ts`): 20 sample bills + 6 classic mistakes + Compliance calendar & Inbox.
-- **Annapoorna Canteen & Mess** (`scripts/seed.ts`): FSSAI Form D-1 & annual FoSCoS fee (₹20,000), 12-staff ESI (PF not required), Section 43B(h) supplier bill.
+- **Vijaya Precision Works** (`scripts/seed-gauntlet.ts`): Flagship demo (`?as=owner` / default `/demo`): Peenya machine shop, 20 bills + 6-mistake gauntlet + JanAI operator.
+- **Annapoorna Canteen & Mess** (`scripts/seed.ts`): FSSAI annual FoSCoS fee (₹2,000, deemed suspension risk) & Form D-1 (for manufacturers/repackers/importers), 12-staff ESI (PF not required), Section 43B(h) supplier bill.
+- **Manjunath Hardware** (`scripts/seed.ts`): Legacy compatibility fixture (`?as=hardware`).
 - Sample bills live in `public/samples/`.
 
-### Measured Eval Results (`evals/results/latest.json`, 2026-12-10)
-Published on `/evals` and `/judges`:
-- `bills.read` (50 synthetic bills): **100%** field accuracy, p50 **5.9 s** / p95 **12.1 s**, **8/8** faded/blurry caught with **0** wrong guesses.
+### Measured Eval Results (`evals/results/latest.json`, 2026-12-12)
+Published on `/evals` and `/story#evals`:
+- `bills.read` (55 bills: 50 synthetic + 5 real photos): **100%** field accuracy, p50 **3.8 s** / p95 **7.1 s**, **8/8** faded/blurry caught with **0** wrong guesses.
+- `bills.real` (5 real crumpled phone photos): **100%** field accuracy, p50 **7.0 s** / p95 **9.8 s**, **0** wrong guesses.
 - `rules.answers`: **30/30** (100% cited-or-"not sure", **6/6** out-of-scope trap refusal).
 - `rules.retrieval`: **24/24** · `rules.compliance`: **16/16** · `notices.math`: **10/10** · `notices.drafts`: **10/10** · `gauntlet`: **6/6** · `bills.key`: **50/50**.
-- `bills.real` (`evals/real_photos/`): Currently 0 photos. Drop real shop photos + `truth.json` (`null` = unreadable) and run `pnpm eval -- --suite=bills.real`. Only claim real-photo accuracy after publishing a keyed run.
-- **Targets:** Field accuracy ≥ 90%, p95 < 15 s, 0 guessed faded fields, 100% cited-or-"not sure", 6/6 gauntlet.
+- **Targets:** Field accuracy ≥ 90% (≥ 85% real photos), p95 < 15 s, 0 guessed faded fields, 100% cited-or-"not sure", 6/6 gauntlet.
 
 ### Running Tests & Evals
 ```bash
@@ -314,7 +314,7 @@ pnpm db:push                 # tables + append-only audit_log trigger
 pnpm rules:seed              # 49-rule library + embeddings
 pnpm bills:embed             # (only needed if you change the embedding model)
 pnpm lyzr:setup              # creates/syncs 7 Lyzr agents, writes LYZR_AGENT_* to .env.local (copy to Vercel)
-pnpm db:seed                 # Manjunath Hardware + Annapoorna Canteen & Mess
+pnpm db:seed                 # Vijaya Precision Works + Annapoorna Canteen & Mess (plus Manjunath Hardware fixture)
 pnpm gauntlet                # Vijaya Precision Works + JanAI operator (must print 6/6)
 vercel --prod                # deploy to Vercel
 pnpm cron:schedule           # QStash runs /api/cron/tick every 5 min (needs public APP_URL)
@@ -344,5 +344,5 @@ pnpm portal:fail 0   # ensure no portal failure is armed
    - Press **Fail next portal call** (or `pnpm portal:fail`; set `DEMO_CONTROLS=on` without demo login) → approve return with PIN `2468` → Lekha keeps approval → press **Run scheduler now** (or wait ≤ 5 min) → filed and owner notified.
 4. **Other Demos:**
    - `/` (switch **ಕನ್ನ** / **हिं**, try sample bill in chat).
-   - `/demo` (*Manjunath Hardware*: 20 bills, 6 classic mistakes, Compliance calendar & Inbox).
-   - `/demo?as=canteen` (*Annapoorna Canteen & Mess*: FSSAI Form D-1 & FoSCoS fee, 12-staff ESI, 43B(h)).
+   - `/demo` (*Vijaya Precision Works*: 20 bills, 6 planted mistakes, Compliance calendar & Inbox).
+   - `/demo?as=canteen` (*Annapoorna Canteen & Mess*: FSSAI annual FoSCoS fee, 12-staff ESI, 43B(h)).

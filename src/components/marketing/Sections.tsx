@@ -53,19 +53,21 @@ export async function PrivacyCard() {
   const t = await getTranslations("trust");
   const pts = ["p1", "p2", "p3", "p4"] as const;
   return (
-    <section id="privacy" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 sm:pb-10" aria-labelledby="privacy-title">
-      <div className="rounded-[28px] border border-line bg-band p-6 text-band-ink sm:p-9">
+    <section id="privacy" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="privacy-title">
+      <div className="rounded-[28px] bg-card p-6 text-ink ring-1 ring-line sm:p-9">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
             <h2 id="privacy-title" className="display text-[clamp(1.75rem,3.8vw,2.5rem)]">{t("title")}</h2>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
             {pts.map((k) => (
-              <li key={k} className="flex items-start gap-3 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/12">
-                <Check className="mt-0.5 size-4 shrink-0 text-mark" strokeWidth={2.5} />
+              <li key={k} className="flex items-start gap-3 rounded-2xl bg-ground p-4 ring-1 ring-line">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mark text-ink">
+                  <Check className="size-3.5" strokeWidth={2.5} />
+                </span>
                 <div>
                   <div className="text-[0.95rem] font-semibold">{t(k)}</div>
-                  <div className="mt-0.5 text-[0.84rem] leading-snug text-band-ink/75">{t(`${k}d`)}</div>
+                  <div className="mt-0.5 text-[0.84rem] leading-snug text-ink-2">{t(`${k}d`)}</div>
                 </div>
               </li>
             ))}
@@ -108,11 +110,6 @@ export async function Roles() {
         <p className="text-[1.05rem] text-ink-2">{t("sub")}</p>
       </div>
       <div className="mt-5"><RoleCards /></div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1 border-t border-line pt-3 text-[0.95rem]">
-        <p className="max-w-xl text-ink-2">{t("proof")}</p>
-        <Link href="/story#architecture" className="draw inline-flex min-h-11 items-center gap-2 font-medium">{t("build")}<ArrowRight className="size-4" /></Link>
-        <Link href="/evals" className="draw inline-flex min-h-11 items-center gap-2 font-medium">{t("tests")}<ArrowRight className="size-4" /></Link>
-      </div>
     </section>
   );
 }

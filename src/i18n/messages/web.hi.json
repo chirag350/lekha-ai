@@ -838,7 +838,7 @@
     "lead": "WhatsApp इंटीग्रेशन तैयार है और Meta समीक्षा की प्रतीक्षा में है (टेस्ट एक्सेस अभी सीमित है)।",
     "end": "वही Lekha सहायक आज Telegram और ब्राउज़र में लाइव है।",
     "details_label": "Meta सत्यापन विवरण",
-    "details_body": "सार्वजनिक WhatsApp Cloud API के लिए Meta Business Verification, अनुमोदित डिस्प्ले नाम, टेम्पलेट मंज़ूरी और 2026 AI-बॉट जांच ज़रूरी है। कोड WHATSAPP_ENABLED=on के पीछे तैयार है।"
+    "details_body": "सार्वजनिक WhatsApp Cloud API के लिए Meta Business Verification, अनुमोदित डिस्प्ले नाम, टेम्पलेट मंज़ूरी और 2026 AI-बॉट जांच ज़रूरी है।"
   },
   "judge": {
     "title": "Lekha आज़माएँ",

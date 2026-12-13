@@ -57,7 +57,24 @@ export function StoryRead({ links, evals }: { links: { telegram: string | null }
                       </blockquote>
                     ) : <p key={j}>{l.text}</p>)}
                   </div>
-                  {c.fine && <p className="mt-5 flex gap-2 text-[0.88rem] leading-relaxed text-ink-3"><BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />{c.fine}</p>}
+                  {(c.fine || c.fineLink) && (
+                    <p className="mt-5 flex gap-2 text-[0.88rem] leading-relaxed text-ink-3">
+                      <BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+                      <span>
+                        {c.fine}
+                        {c.fineLink && (
+                          <>
+                            {c.fine ? " " : ""}
+                            {c.fineLink.prefix}
+                            <Link href={c.fineLink.href} className="font-medium text-ink underline underline-offset-2 hover:text-blue">
+                              {c.fineLink.label}
+                            </Link>
+                            .
+                          </>
+                        )}
+                      </span>
+                    </p>
+                  )}
                   <a href={`/story#${c.id}`} className="draw mt-5 inline-flex items-center gap-2 text-[0.92rem] font-medium"><Play className="size-3.5" fill="currentColor" />Hear this chapter</a>
                 </div>
                 <div className="lg:col-span-7"><Still ch={c} links={links} evals={evals} /></div>

@@ -575,13 +575,59 @@ function PricingScene({ step }: SceneProps) {
 /* ---------------------------------------------------------------- 13. Next */
 function Business({ step, links }: SceneProps) {
   const cta = "press flex min-h-11 items-center gap-2.5 rounded-2xl px-4 text-[0.88rem] font-medium";
+  const demos = [
+    {
+      title: "Vijaya Precision Works",
+      tag: "6-mistake gauntlet",
+      desc: "20 bills, faded receipt OCR, ₹54,000 missing GSTR-2B, blocked catering, 190-day challan, live e-way expiry, and DRC-01C notice.",
+      meta: "Demo PIN: 2468",
+      href: "/demo?as=owner",
+      tone: "bg-mark text-ink",
+    },
+    {
+      title: "Annapoorna Canteen & Mess",
+      tag: "MSME compliance",
+      desc: "Annual FSSAI FoSCoS fee, Section 43B(h) supplier payment cutoff, and forwarded notice inbox with plain-English steps.",
+      meta: "34 statutory items",
+      href: "/demo?as=canteen",
+      tone: "bg-white/10 text-band-ink ring-1 ring-white/15",
+    },
+    {
+      title: "JanAI Café Kiosk",
+      tag: "Assisted workflow",
+      desc: "Operator uploads on behalf of an owner with Kannada audio consent and mandatory owner PIN confirmation.",
+      meta: "PIN-gated receipts",
+      href: "/demo?as=janai",
+      tone: "bg-white/10 text-band-ink ring-1 ring-white/15",
+    },
+  ];
   return (
-    <div className="absolute inset-0 flex flex-col gap-3 text-ink">
-      <Rv on={step >= 0} className="mt-auto grid grid-cols-2 gap-2 text-band-ink">
-        <a href="/demo?as=owner" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Vijaya’s machine shop<ArrowRight className="ml-auto size-4" /></a>
-        <a href="/demo?as=canteen" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><Store className="size-4 text-mark" strokeWidth={1.75} />Annapoorna Canteen<ArrowRight className="ml-auto size-4" /></a>
-        {links.telegram && <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send a bill on Telegram</a>}
-        <a href="/evals" className={`${cta} bg-white/15 ring-1 ring-white/25 hover:ring-white/50`}><CheckCircle2 className="size-4 text-mark" strokeWidth={1.75} />Inspect eval results<ArrowRight className="ml-auto size-4" /></a>
+    <div className="absolute inset-0 flex flex-col gap-3 text-band-ink">
+      <Rv on={step >= 0} className="space-y-2.5">
+        {demos.map((d, i) => (
+          <a key={d.title} href={d.href} className={`lift block rounded-2xl p-4 transition-colors ${i === 0 ? "bg-card text-ink shadow-[var(--shadow)]" : "bg-white/[0.06] text-band-ink ring-1 ring-white/12 hover:ring-white/30"}`}>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-semibold">
+                <Store className={`size-4 ${i === 0 ? "text-ink" : "text-mark"}`} strokeWidth={1.75} />
+                <span>{d.title}</span>
+              </div>
+              <span className={`rounded-full px-2.5 py-0.5 text-[0.72rem] font-semibold ${d.tone}`}>{d.tag}</span>
+            </div>
+            <p className={`mt-1.5 text-[0.78rem] leading-snug ${i === 0 ? "text-ink-2" : "text-band-ink/75"}`}>{d.desc}</p>
+            <div className={`mt-2 flex items-center justify-between text-[0.74rem] font-medium ${i === 0 ? "text-ink-3" : "text-mark"}`}>
+              <span className="font-mono">{d.meta}</span>
+              <span className="inline-flex items-center gap-1">Open demo <ArrowRight className="size-3.5" /></span>
+            </div>
+          </a>
+        ))}
+      </Rv>
+      <Rv on={step >= 0} className="mt-auto grid grid-cols-2 gap-2">
+        {links.telegram ? (
+          <a href={links.telegram} target="_blank" rel="noreferrer" className={`${cta} bg-tg text-white hover:bg-tg-deep`}><TelegramIcon className="size-4" />Send a bill on Telegram</a>
+        ) : (
+          <a href="/try" className={`${cta} bg-mark text-ink hover:brightness-95`}><Store className="size-4" strokeWidth={1.75} />Try live assistant<ArrowRight className="ml-auto size-4" /></a>
+        )}
+        <a href="/evals" className={`${cta} bg-white/12 text-band-ink ring-1 ring-white/20 hover:ring-white/45`}><CheckCircle2 className="size-4 text-mark" strokeWidth={1.75} />Detailed evals<ArrowRight className="ml-auto size-4" /></a>
       </Rv>
     </div>
   );

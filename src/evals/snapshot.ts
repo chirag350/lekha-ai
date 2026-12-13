@@ -8,7 +8,8 @@ export type EvalSnapshot = {
 };
 
 /**
- * Reads the committed eval benchmark snapshot from `evals/results/latest.json`.
+ * Reads the committed eval benchmark snapshot from `evals/results/latest.json`,
+ * falling back to the bundled JSON module so serverless deployments always resolve it.
  * Never fabricates numbers if the file is missing or incomplete.
  */
 export async function loadEvalSnapshot(): Promise<EvalSnapshot | null> {
@@ -16,6 +17,11 @@ export async function loadEvalSnapshot(): Promise<EvalSnapshot | null> {
     const raw = await readFile(path.join(process.cwd(), "evals/results/latest.json"), "utf8");
     return JSON.parse(raw) as EvalSnapshot;
   } catch {
-    return null;
+    try {
+      const bundled = await import("../../evals/results/latest.json");
+      return (bundled.default ?? bundled) as unknown as EvalSnapshot;
+    } catch {
+      return null;
+    }
   }
 }

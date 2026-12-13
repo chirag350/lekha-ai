@@ -61,7 +61,8 @@ export function StoryMode({ links, locale, evals }: { links: { telegram: string 
       if (i >= 0) { setCi(i); setLi(0); setFollow(true); setPlaying(true); setStarted(true); }
     };
     const raf = requestAnimationFrame(open);
-    return () => cancelAnimationFrame(raf);
+    window.addEventListener("hashchange", open);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("hashchange", open); };
   }, []);
   useEffect(() => { if (started) history.replaceState(null, "", `#${ch.id}`); }, [started, ch.id]);
 
@@ -313,7 +314,24 @@ function Words({ ch, li, follow, onLine }: { ch: Chapter; li: number; follow: bo
           </div>
         ))}
       </div>
-      {ch.fine && <p className="mt-6 flex gap-2 text-[0.84rem] leading-relaxed text-[var(--room-ink-3)]"><BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />{ch.fine}</p>}
+      {(ch.fine || ch.fineLink) && (
+        <p className="mt-6 flex gap-2 text-[0.84rem] leading-relaxed text-[var(--room-ink-3)]">
+          <BookOpen className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+          <span>
+            {ch.fine}
+            {ch.fineLink && (
+              <>
+                {ch.fine ? " " : ""}
+                {ch.fineLink.prefix}
+                <Link href={ch.fineLink.href} className="font-medium text-[var(--room-ink)] underline underline-offset-2 hover:text-mark">
+                  {ch.fineLink.label}
+                </Link>
+                .
+              </>
+            )}
+          </span>
+        </p>
+      )}
     </article>
   );
 }

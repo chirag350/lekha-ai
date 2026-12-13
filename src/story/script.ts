@@ -29,6 +29,8 @@ export type Chapter = {
   lines: Line[];
   /** Small print under the text: the law, the source, what's simulated. */
   fine?: string;
+  /** Optional hyperlink appended to small print (used for /evals). */
+  fineLink?: { prefix: string; label: string; href: string };
   /** The story waits after this line for the viewer's PIN. */
   gate?: number;
 };
@@ -154,7 +156,7 @@ export const CHAPTERS: Chapter[] = [
       { text: "On the recorded run, bill reading reached one hundred percent field accuracy with a median time under six seconds, catching all eight faded bills without guessing." },
       { text: "All thirty rule questions were cited or refused when unsupported, and all ten notice drafts invented zero numbers." },
     ],
-    fine: "Measured metrics from evals/results/latest.json. Full case breakdown on /evals.",
+    fineLink: { prefix: "More detailed evaluation statistics on ", label: "/evals", href: "/evals" },
   },
   {
     id: "pricing", act: "judges", title: "Pricing and unit economics",

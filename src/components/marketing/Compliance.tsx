@@ -32,7 +32,7 @@ export async function Compliance() {
         {areas.map((a) => <li key={a} className="rounded-full bg-card px-3.5 py-1.5 text-[0.92rem] font-medium text-ink-2 ring-1 ring-line">{t(a)}</li>)}
       </ul>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-12 [&>*]:min-w-0">
+      <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start [&>*]:min-w-0">
         <div className="flex flex-col rounded-[24px] bg-card p-5 ring-1 ring-line sm:p-7 lg:col-span-7">
           <h3 className="text-[1.4rem] font-semibold leading-tight tracking-[-0.02em]">{t("list_title")}</h3>
           {locale === "en" && (

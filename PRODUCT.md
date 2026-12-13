@@ -48,7 +48,7 @@ Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses
 ## Evidence on Hand
 
 - Labelled Demo Businesses: *Vijaya Precision Works* (flagship demo & default `/demo`: 20 bills + 6-mistake gauntlet, `scripts/seed-gauntlet.ts`) and *Annapoorna Canteen & Mess* (annual FoSCoS fee & deemed suspension risk, 12-staff ESI, Section 43B(h), `scripts/seed.ts`); sample bills at `public/samples/`. (*Manjunath Hardware* stays only as an internal test/compatibility fixture behind `?as=hardware`.)
-- Measured eval results (`evals/results/latest.json`, `2026-12-12`, published on `/evals` and `/story#architecture`): 50-bill `bills.read` 100% field accuracy, p50 4.1 s / p95 7.8 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50. (`bills.real` optional slot in `evals/real_photos/` currently has 0 photos.)
+- Measured eval results (`evals/results/latest.json`, `2026-12-12`, published on `/evals` and `/story#evals`): 55-bill `bills.read` (50 synthetic + 5 real photos) 100% field accuracy, p50 3.8 s / p95 7.1 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `bills.real` (5 real crumpled phone photos) 100% field accuracy, p50 7.0 s / p95 9.8 s; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50.
 - No customers, testimonials, logos of partners or press exist. Never fabricate them.
 
 ## Product Principles

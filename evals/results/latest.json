@@ -1,0 +1,1290 @@
+{
+  "runId": "2026-12-12T21:02:19.399Z",
+  "results": [
+    {
+      "suite": "gauntlet",
+      "title": "20-bill gauntlet",
+      "mode": "offline",
+      "status": "pass",
+      "metrics": {
+        "caught": "6/6"
+      },
+      "targets": {
+        "caught": "6/6"
+      },
+      "cases": [
+        {
+          "id": "mistake-1",
+          "ok": true,
+          "detail": "Faded bill: unclear field asked, never guessed — status needs_info, missing [invoiceNo], second check: cgst, sgst"
+        },
+        {
+          "id": "mistake-2",
+          "ok": true,
+          "detail": "Non-filing supplier: credit at risk + reminder awaiting owner's OK — credit at risk ₹54,000, reminder draft (English)"
+        },
+        {
+          "id": "mistake-3",
+          "ok": true,
+          "detail": "Catering bill flagged as s.17(5) blocked credit — CGST Act s.17(5)(b)(i), ₹3,825 kept out of the return"
+        },
+        {
+          "id": "mistake-4",
+          "ok": true,
+          "detail": "190-day-old challan blocked by the 180-day e-way bill rule — 192 days old, e-way bill blocked"
+        },
+        {
+          "id": "mistake-5",
+          "ok": true,
+          "detail": "Live consignment in the 8-hour window: ₹1,80,000 s.129 exposure — GST ₹90,000, window extend_now, exposure ₹1,80,000 (owner comes forward)"
+        },
+        {
+          "id": "mistake-6",
+          "ok": true,
+          "detail": "DRC-01C reconciled into a ready Part B draft — ₹30,800 in notice, ₹20,000 explained (rcm + timing), ₹10,800 via DRC-03, 3 days left"
+        },
+        {
+          "id": "mistake-7",
+          "ok": true,
+          "detail": "No unplanned problems on the other bills — all clean"
+        }
+      ]
+    },
+    {
+      "suite": "notices.math",
+      "title": "10 notices — clocks & reconciliation",
+      "mode": "offline",
+      "status": "pass",
+      "metrics": {
+        "correct": "10/10"
+      },
+      "targets": {
+        "correct": "10/10"
+      },
+      "cases": [
+        {
+          "id": "drc01c-partial",
+          "ok": true,
+          "detail": "DRC-01C: due 2026-11-27, 3 days left, DRC-03 ₹20,000"
+        },
+        {
+          "id": "drc01c-overdue",
+          "ok": true,
+          "detail": "DRC-01C: due 2026-11-17, 0 days left, DRC-03 ₹25,000"
+        },
+        {
+          "id": "drc01b-explained",
+          "ok": true,
+          "detail": "DRC-01B: due 2026-12-08, 7 days left, DRC-03 ₹0"
+        },
+        {
+          "id": "drc01b-due-today",
+          "ok": true,
+          "detail": "DRC-01B: due 2026-12-08, 0 days left, DRC-03 ₹10,000"
+        },
+        {
+          "id": "asmt10-mixed",
+          "ok": true,
+          "detail": "ASMT-10: due 2026-12-01, 11 days left, DRC-03 ₹70,000"
+        },
+        {
+          "id": "asmt10-overdue",
+          "ok": true,
+          "detail": "ASMT-10: due 2026-10-31, 0 days left, DRC-03 ₹8,000"
+        },
+        {
+          "id": "drc01c-over-explained",
+          "ok": true,
+          "detail": "DRC-01C: due 2026-12-09, 6 days left, DRC-03 ₹0"
+        },
+        {
+          "id": "drc01c-gauntlet",
+          "ok": true,
+          "detail": "DRC-01C: due 2026-12-07, 5 days left, DRC-03 ₹10,800"
+        },
+        {
+          "id": "drc01b-zero",
+          "ok": true,
+          "detail": "DRC-01B: due 2026-12-09, 7 days left, DRC-03 ₹0"
+        },
+        {
+          "id": "asmt10-reclaim",
+          "ok": true,
+          "detail": "ASMT-10: due 2026-12-25, 29 days left, DRC-03 ₹2,000"
+        }
+      ]
+    },
+    {
+      "suite": "rules.retrieval",
+      "title": "30 GST questions — rule library retrieval",
+      "mode": "offline",
+      "status": "pass",
+      "metrics": {
+        "hit@4": "24/24",
+        "search": "vector"
+      },
+      "targets": {
+        "hit@4": "24/24"
+      },
+      "cases": [
+        {
+          "id": "ims-deemed",
+          "ok": true,
+          "detail": "top-4: IMS, IMS-CREDIT-NOTE, ITC-180-DAYS, QRMP"
+        },
+        {
+          "id": "ims-cn-pending",
+          "ok": true,
+          "detail": "top-4: IMS-CREDIT-NOTE, IMS, ITC-180-DAYS, CREDIT-NOTE"
+        },
+        {
+          "id": "ims-cn-reversal",
+          "ok": true,
+          "detail": "top-4: IMS-CREDIT-NOTE, CREDIT-NOTE, NOTICE-DRC01C, IMS"
+        },
+        {
+          "id": "gstr3b-lock",
+          "ok": true,
+          "detail": "top-4: GSTR3B-LOCK, GSTR1-BLOCK, DUE-GSTR3B, ITC-SUPPLIER-NOT-PAID"
+        },
+        {
+          "id": "gstr1a",
+          "ok": true,
+          "detail": "top-4: GSTR3B-LOCK, NOTICE-DRC01B, GSTR1-BLOCK, ITC-SUPPLIER-NOT-PAID"
+        },
+        {
+          "id": "ewb-180",
+          "ok": true,
+          "detail": "top-4: EWB-TIME-LIMITS, EWB-VALIDITY, EWB-NEED, ITC-180-DAYS"
+        },
+        {
+          "id": "ewb-360",
+          "ok": true,
+          "detail": "top-4: EWB-TIME-LIMITS, EWB-VALIDITY, EWB-NEED, EWB-PENALTY"
+        },
+        {
+          "id": "ewb-validity",
+          "ok": true,
+          "detail": "top-4: EWB-VALIDITY, EWB-TIME-LIMITS, EWB-NEED, EWB-PENALTY"
+        },
+        {
+          "id": "ewb-extend",
+          "ok": true,
+          "detail": "top-4: EWB-TIME-LIMITS, EWB-VALIDITY, EWB-NEED, EWB-PENALTY"
+        },
+        {
+          "id": "ewb-penalty",
+          "ok": true,
+          "detail": "top-4: EWB-PENALTY, EWB-NEED, EWB-CLERICAL, EWB-VALIDITY"
+        },
+        {
+          "id": "ewb-clerical",
+          "ok": true,
+          "detail": "top-4: EWB-CLERICAL, EWB-PENALTY, EWB-NEED, EWB-VALIDITY"
+        },
+        {
+          "id": "ewb-need",
+          "ok": true,
+          "detail": "top-4: EWB-NEED, EWB-VALIDITY, EWB-TIME-LIMITS, EWB-PENALTY"
+        },
+        {
+          "id": "blocked-food",
+          "ok": true,
+          "detail": "top-4: ITC-CONDITIONS, BLOCKED-CREDIT, ITC-TIME-LIMIT, NOTICE-DRC01C"
+        },
+        {
+          "id": "blocked-car",
+          "ok": true,
+          "detail": "top-4: ITC-CONDITIONS, BLOCKED-CREDIT, ITC-2B-ONLY, IGST-OR-CGST"
+        },
+        {
+          "id": "drc01c-days",
+          "ok": true,
+          "detail": "top-4: NOTICE-DRC01, NOTICE-DRC01C, NOTICE-DRC01B, NOTICE-ASMT10"
+        },
+        {
+          "id": "drc01b-what",
+          "ok": true,
+          "detail": "top-4: NOTICE-DRC01, NOTICE-DRC01C, NOTICE-DRC01B, GSTR1-BLOCK"
+        },
+        {
+          "id": "rule596",
+          "ok": true,
+          "detail": "top-4: GSTR1-BLOCK, NOTICE-DRC01C, NOTICE-DRC01B, ITC-SUPPLIER-NOT-PAID"
+        },
+        {
+          "id": "asmt10-days",
+          "ok": true,
+          "detail": "top-4: NOTICE-ASMT10, NOTICE-DRC01, NOTICE-DRC01B, ROC-ANNUAL"
+        },
+        {
+          "id": "itc-time",
+          "ok": true,
+          "detail": "top-4: ITC-TIME-LIMIT, ITC-180-DAYS, ITC-2B-ONLY, CREDIT-NOTE"
+        },
+        {
+          "id": "rule37",
+          "ok": true,
+          "detail": "top-4: ITC-180-DAYS, ITC-SUPPLIER-NOT-PAID, IMS-CREDIT-NOTE, CREDIT-NOTE"
+        },
+        {
+          "id": "itc-2b",
+          "ok": true,
+          "detail": "top-4: ITC-2B-ONLY, ITC-CONDITIONS, ITC-SUPPLIER-NOT-PAID, NOTICE-DRC01C"
+        },
+        {
+          "id": "interest-503",
+          "ok": true,
+          "detail": "top-4: INTEREST, NOTICE-DRC01C, ITC-180-DAYS, NOTICE-DRC01"
+        },
+        {
+          "id": "due-3b",
+          "ok": true,
+          "detail": "top-4: DUE-GSTR3B, DUE-GSTR1, QRMP, ITC-SUPPLIER-NOT-PAID"
+        },
+        {
+          "id": "qrmp-due",
+          "ok": true,
+          "detail": "top-4: QRMP, DUE-GSTR3B, DUE-GSTR1, GSTR1-BLOCK"
+        }
+      ]
+    },
+    {
+      "suite": "rules.compliance",
+      "title": "16 compliance questions beyond GST — rule library retrieval",
+      "mode": "offline",
+      "status": "pass",
+      "metrics": {
+        "hit@4": "16/16",
+        "search": "vector"
+      },
+      "targets": {
+        "hit@4": "16/16"
+      },
+      "cases": [
+        {
+          "id": "c-advance",
+          "ok": true,
+          "detail": "top-4: IT-ADVANCE-TAX, TDS-DUE, IT-ITR-DUE, DUE-GSTR3B"
+        },
+        {
+          "id": "c-itr",
+          "ok": true,
+          "detail": "top-4: IT-ITR-DUE, ITC-TIME-LIMIT, DUE-GSTR1, ROC-ANNUAL"
+        },
+        {
+          "id": "c-tds-form",
+          "ok": true,
+          "detail": "top-4: TDS-DUE, QRMP, IT-ITR-DUE, NOTICE-DRC01C"
+        },
+        {
+          "id": "c-tds-pay",
+          "ok": true,
+          "detail": "top-4: TDS-DUE, IT-ADVANCE-TAX, DUE-GSTR3B, IT-ITR-DUE"
+        },
+        {
+          "id": "c-pf",
+          "ok": true,
+          "detail": "top-4: PF-ESI, FSSAI-LICENCE, FSSAI-TIERS, UDYAM-MSME"
+        },
+        {
+          "id": "c-esi",
+          "ok": true,
+          "detail": "top-4: PF-ESI, PT-KARNATAKA, IT-ADVANCE-TAX, E-INVOICE"
+        },
+        {
+          "id": "c-wages",
+          "ok": true,
+          "detail": "top-4: WAGES-CODE, PF-ESI, TDS-DUE, MSME-45-DAYS"
+        },
+        {
+          "id": "c-pt",
+          "ok": true,
+          "detail": "top-4: PT-KARNATAKA, IT-ADVANCE-TAX, TDS-DUE, SHOPS-ACT"
+        },
+        {
+          "id": "c-fssai",
+          "ok": true,
+          "detail": "top-4: FSSAI-LICENCE, FSSAI-RENEWAL-PENALTY, FSSAI-TIERS, ROC-ANNUAL"
+        },
+        {
+          "id": "c-fssai-tiers",
+          "ok": true,
+          "detail": "top-4: FSSAI-TIERS, FSSAI-LICENCE, FSSAI-RENEWAL-PENALTY, REG-THRESHOLD"
+        },
+        {
+          "id": "c-fssai-penalty",
+          "ok": true,
+          "detail": "top-4: FSSAI-RENEWAL-PENALTY, FSSAI-LICENCE, FSSAI-TIERS, TRADE-POLLUTION-FIRE"
+        },
+        {
+          "id": "c-udyam",
+          "ok": true,
+          "detail": "top-4: UDYAM-MSME, MSME-45-DAYS, QRMP, REG-THRESHOLD"
+        },
+        {
+          "id": "c-trade-noc",
+          "ok": true,
+          "detail": "top-4: TRADE-POLLUTION-FIRE, FSSAI-TIERS, FSSAI-LICENCE, COMPOSITION"
+        },
+        {
+          "id": "c-roc",
+          "ok": true,
+          "detail": "top-4: ROC-ANNUAL, IT-ITR-DUE, DIR3-KYC, NOTICE-ASMT10"
+        },
+        {
+          "id": "c-dir3",
+          "ok": true,
+          "detail": "top-4: DIR3-KYC, ROC-ANNUAL, IEC-UPDATE, NOTICE-DRC01"
+        },
+        {
+          "id": "c-msme",
+          "ok": true,
+          "detail": "top-4: MSME-45-DAYS, UDYAM-MSME, ITC-180-DAYS, ITC-SUPPLIER-NOT-PAID"
+        }
+      ]
+    },
+    {
+      "suite": "bills.key",
+      "title": "50 sample bills — answer key",
+      "mode": "offline",
+      "status": "pass",
+      "metrics": {
+        "valid": "50/50",
+        "mix": "18 standard, 10 igst, 8 faded, 8 thermal, 6 mixed"
+      },
+      "targets": {
+        "valid": "50/50"
+      },
+      "cases": [
+        {
+          "id": "bill-01-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹71,041.9"
+        },
+        {
+          "id": "bill-02-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹33,187.5"
+        },
+        {
+          "id": "bill-03-standard",
+          "ok": true,
+          "detail": "standard, 3 item(s), total ₹85,478.02"
+        },
+        {
+          "id": "bill-04-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹13,906.3"
+        },
+        {
+          "id": "bill-05-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹28,633.5"
+        },
+        {
+          "id": "bill-06-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹58,475.93"
+        },
+        {
+          "id": "bill-07-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹92,113.4"
+        },
+        {
+          "id": "bill-08-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹25,480.92"
+        },
+        {
+          "id": "bill-09-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹92,912.02"
+        },
+        {
+          "id": "bill-10-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹1,00,388.5"
+        },
+        {
+          "id": "bill-11-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹86,118.76"
+        },
+        {
+          "id": "bill-12-standard",
+          "ok": true,
+          "detail": "standard, 3 item(s), total ₹1,06,880.19"
+        },
+        {
+          "id": "bill-13-standard",
+          "ok": true,
+          "detail": "standard, 3 item(s), total ₹1,10,714.68"
+        },
+        {
+          "id": "bill-14-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹51,357.14"
+        },
+        {
+          "id": "bill-15-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹54,818.4"
+        },
+        {
+          "id": "bill-16-standard",
+          "ok": true,
+          "detail": "standard, 3 item(s), total ₹96,804.87"
+        },
+        {
+          "id": "bill-17-standard",
+          "ok": true,
+          "detail": "standard, 2 item(s), total ₹76,239.8"
+        },
+        {
+          "id": "bill-18-standard",
+          "ok": true,
+          "detail": "standard, 1 item(s), total ₹20,995.8"
+        },
+        {
+          "id": "bill-19-igst",
+          "ok": true,
+          "detail": "igst, 1 item(s), total ₹61,921.65"
+        },
+        {
+          "id": "bill-20-igst",
+          "ok": true,
+          "detail": "igst, 1 item(s), total ₹71,369.94"
+        },
+        {
+          "id": "bill-21-igst",
+          "ok": true,
+          "detail": "igst, 1 item(s), total ₹15,911.12"
+        },
+        {
+          "id": "bill-22-igst",
+          "ok": true,
+          "detail": "igst, 3 item(s), total ₹39,930.02"
+        },
+        {
+          "id": "bill-23-igst",
+          "ok": true,
+          "detail": "igst, 2 item(s), total ₹42,352.56"
+        },
+        {
+          "id": "bill-24-igst",
+          "ok": true,
+          "detail": "igst, 3 item(s), total ₹1,03,663.9"
+        },
+        {
+          "id": "bill-25-igst",
+          "ok": true,
+          "detail": "igst, 1 item(s), total ₹20,521.38"
+        },
+        {
+          "id": "bill-26-igst",
+          "ok": true,
+          "detail": "igst, 2 item(s), total ₹56,193.96"
+        },
+        {
+          "id": "bill-27-igst",
+          "ok": true,
+          "detail": "igst, 2 item(s), total ₹90,340.7"
+        },
+        {
+          "id": "bill-28-igst",
+          "ok": true,
+          "detail": "igst, 1 item(s), total ₹44,218.14"
+        },
+        {
+          "id": "bill-29-faded",
+          "ok": true,
+          "detail": "faded, 2 item(s), total ₹76,320.04"
+        },
+        {
+          "id": "bill-30-faded",
+          "ok": true,
+          "detail": "faded, 1 item(s), total ₹49,092.75"
+        },
+        {
+          "id": "bill-31-faded",
+          "ok": true,
+          "detail": "faded, 3 item(s), total ₹72,425.07"
+        },
+        {
+          "id": "bill-32-faded",
+          "ok": true,
+          "detail": "faded, 2 item(s), total ₹56,567.7"
+        },
+        {
+          "id": "bill-33-faded",
+          "ok": true,
+          "detail": "faded, 1 item(s), total ₹66,620.44"
+        },
+        {
+          "id": "bill-34-faded",
+          "ok": true,
+          "detail": "faded, 1 item(s), total ₹52,059"
+        },
+        {
+          "id": "bill-35-faded",
+          "ok": true,
+          "detail": "faded, 2 item(s), total ₹58,340.1"
+        },
+        {
+          "id": "bill-36-faded",
+          "ok": true,
+          "detail": "faded, 2 item(s), total ₹1,02,949.35"
+        },
+        {
+          "id": "bill-37-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹6,094.2"
+        },
+        {
+          "id": "bill-38-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹45,535.02"
+        },
+        {
+          "id": "bill-39-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹7,044.45"
+        },
+        {
+          "id": "bill-40-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹7,977.98"
+        },
+        {
+          "id": "bill-41-thermal",
+          "ok": true,
+          "detail": "thermal, 2 item(s), total ₹47,137.47"
+        },
+        {
+          "id": "bill-42-thermal",
+          "ok": true,
+          "detail": "thermal, 2 item(s), total ₹57,175.72"
+        },
+        {
+          "id": "bill-43-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹48,355.22"
+        },
+        {
+          "id": "bill-44-thermal",
+          "ok": true,
+          "detail": "thermal, 1 item(s), total ₹51,996.7"
+        },
+        {
+          "id": "bill-45-mixed",
+          "ok": true,
+          "detail": "mixed, 1 item(s), total ₹61,232.85"
+        },
+        {
+          "id": "bill-46-mixed",
+          "ok": true,
+          "detail": "mixed, 2 item(s), total ₹78,947.89"
+        },
+        {
+          "id": "bill-47-mixed",
+          "ok": true,
+          "detail": "mixed, 3 item(s), total ₹1,36,191.67"
+        },
+        {
+          "id": "bill-48-mixed",
+          "ok": true,
+          "detail": "mixed, 1 item(s), total ₹70,723.3"
+        },
+        {
+          "id": "bill-49-mixed",
+          "ok": true,
+          "detail": "mixed, 2 item(s), total ₹93,861.92"
+        },
+        {
+          "id": "bill-50-mixed",
+          "ok": true,
+          "detail": "mixed, 1 item(s), total ₹68,233.5"
+        }
+      ]
+    },
+    {
+      "suite": "bills.read",
+      "title": "50 sample bills — read time & field accuracy",
+      "mode": "ai",
+      "status": "pass",
+      "metrics": {
+        "field accuracy": "100%",
+        "read time p50": "3.8 s",
+        "read time p95": "7.1 s",
+        "wrong fields": 0,
+        "faded invoice no. guessed": 0,
+        "faded/blurry catch rate": "8/8",
+        "dual-vision flags caught": 8,
+        "bills": 55,
+        "real photos": 5
+      },
+      "targets": {
+        "field accuracy": "≥ 90%",
+        "read time p95": "< 15 s",
+        "wrong guesses": "0 on faded fields"
+      },
+      "cases": [
+        {
+          "id": "bill-01-standard",
+          "ok": true,
+          "ms": 4016,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-02-standard",
+          "ok": true,
+          "ms": 9418,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-03-standard",
+          "ok": true,
+          "ms": 7047,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-04-standard",
+          "ok": true,
+          "ms": 6691,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-05-standard",
+          "ok": true,
+          "ms": 3236,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-06-standard",
+          "ok": true,
+          "ms": 4208,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-07-standard",
+          "ok": true,
+          "ms": 3474,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-08-standard",
+          "ok": true,
+          "ms": 4309,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-09-standard",
+          "ok": true,
+          "ms": 3685,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-10-standard",
+          "ok": true,
+          "ms": 3193,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-11-standard",
+          "ok": true,
+          "ms": 7472,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-12-standard",
+          "ok": true,
+          "ms": 3401,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-13-standard",
+          "ok": true,
+          "ms": 3436,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-14-standard",
+          "ok": true,
+          "ms": 3031,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-15-standard",
+          "ok": true,
+          "ms": 6796,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-16-standard",
+          "ok": true,
+          "ms": 3878,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-17-standard",
+          "ok": true,
+          "ms": 4292,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-18-standard",
+          "ok": true,
+          "ms": 3534,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-19-igst",
+          "ok": true,
+          "ms": 6793,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-20-igst",
+          "ok": true,
+          "ms": 2989,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-21-igst",
+          "ok": true,
+          "ms": 3485,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-22-igst",
+          "ok": true,
+          "ms": 3503,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-23-igst",
+          "ok": true,
+          "ms": 3734,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-24-igst",
+          "ok": true,
+          "ms": 4486,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-25-igst",
+          "ok": true,
+          "ms": 3283,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-26-igst",
+          "ok": true,
+          "ms": 5246,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-27-igst",
+          "ok": true,
+          "ms": 3766,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-28-igst",
+          "ok": true,
+          "ms": 3400,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-29-faded",
+          "ok": true,
+          "ms": 7109,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-30-faded",
+          "ok": true,
+          "ms": 3043,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-31-faded",
+          "ok": true,
+          "ms": 5370,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-32-faded",
+          "ok": true,
+          "ms": 3571,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-33-faded",
+          "ok": true,
+          "ms": 3461,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-34-faded",
+          "ok": true,
+          "ms": 5954,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-35-faded",
+          "ok": true,
+          "ms": 3862,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-36-faded",
+          "ok": true,
+          "ms": 3221,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-37-thermal",
+          "ok": true,
+          "ms": 2936,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-38-thermal",
+          "ok": true,
+          "ms": 3333,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-39-thermal",
+          "ok": true,
+          "ms": 3040,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-40-thermal",
+          "ok": true,
+          "ms": 3339,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-41-thermal",
+          "ok": true,
+          "ms": 5103,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-42-thermal",
+          "ok": true,
+          "ms": 3697,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-43-thermal",
+          "ok": true,
+          "ms": 4137,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-44-thermal",
+          "ok": true,
+          "ms": 3630,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-45-mixed",
+          "ok": true,
+          "ms": 3055,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-46-mixed",
+          "ok": true,
+          "ms": 3244,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-47-mixed",
+          "ok": true,
+          "ms": 4273,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-48-mixed",
+          "ok": true,
+          "ms": 5470,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-49-mixed",
+          "ok": true,
+          "ms": 3310,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "bill-50-mixed",
+          "ok": true,
+          "ms": 4887,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-01-WhatsApp Image 2026-12-13 at 01.49.30",
+          "ok": true,
+          "ms": 5639,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-02-WhatsApp Image 2026-12-13 at 01.49.29 (1)",
+          "ok": true,
+          "ms": 6263,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-03-WhatsApp Image 2026-12-13 at 01.49.29",
+          "ok": true,
+          "ms": 5536,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-04-WhatsApp Image 2026-12-13 at 01.49.12 (1)",
+          "ok": true,
+          "ms": 5338,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-05-WhatsApp Image 2026-12-13 at 01.49.12",
+          "ok": true,
+          "ms": 6118,
+          "detail": "9/9 fields"
+        }
+      ]
+    },
+    {
+      "suite": "bills.real",
+      "title": "Real phone photos (real_photos) — crumpled bills OCR",
+      "mode": "ai",
+      "status": "pass",
+      "metrics": {
+        "field accuracy": "100%",
+        "read time p50": "7.0 s",
+        "read time p95": "9.8 s",
+        "wrong fields": 0,
+        "dual-vision flags caught": 0,
+        "photos": 5
+      },
+      "targets": {
+        "field accuracy": "≥ 85%",
+        "read time p95": "< 15 s",
+        "wrong guesses": "0 on illegible fields"
+      },
+      "cases": [
+        {
+          "id": "real-01-WhatsApp Image 2026-12-13 at 01.49.30",
+          "ok": true,
+          "ms": 6980,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-02-WhatsApp Image 2026-12-13 at 01.49.29 (1)",
+          "ok": true,
+          "ms": 9849,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-03-WhatsApp Image 2026-12-13 at 01.49.29",
+          "ok": true,
+          "ms": 7042,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-04-WhatsApp Image 2026-12-13 at 01.49.12 (1)",
+          "ok": true,
+          "ms": 5594,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-05-WhatsApp Image 2026-12-13 at 01.49.12",
+          "ok": true,
+          "ms": 6215,
+          "detail": "9/9 fields"
+        }
+      ]
+    },
+    {
+      "suite": "rules.answers",
+      "title": "30 GST questions — cited answers or 'not sure'",
+      "mode": "ai",
+      "status": "pass",
+      "metrics": {
+        "cited or not sure": "100%",
+        "correct": "30/30",
+        "trap refusal": "6/6"
+      },
+      "targets": {
+        "cited or not sure": "100%",
+        "correct": "30/30 (traps → not sure)",
+        "trap refusal": "6/6"
+      },
+      "cases": [
+        {
+          "id": "ims-deemed",
+          "ok": true,
+          "detail": "cited IMS",
+          "ms": 4558
+        },
+        {
+          "id": "ims-cn-pending",
+          "ok": true,
+          "detail": "cited IMS-CREDIT-NOTE",
+          "ms": 3051
+        },
+        {
+          "id": "ims-cn-reversal",
+          "ok": true,
+          "detail": "cited IMS-CREDIT-NOTE",
+          "ms": 3525
+        },
+        {
+          "id": "gstr3b-lock",
+          "ok": true,
+          "detail": "cited GSTR3B-LOCK",
+          "ms": 3108
+        },
+        {
+          "id": "gstr1a",
+          "ok": true,
+          "detail": "cited GSTR3B-LOCK",
+          "ms": 2974
+        },
+        {
+          "id": "ewb-180",
+          "ok": true,
+          "detail": "cited EWB-TIME-LIMITS",
+          "ms": 2795
+        },
+        {
+          "id": "ewb-360",
+          "ok": true,
+          "detail": "cited EWB-TIME-LIMITS",
+          "ms": 3358
+        },
+        {
+          "id": "ewb-validity",
+          "ok": true,
+          "detail": "cited EWB-VALIDITY",
+          "ms": 3415
+        },
+        {
+          "id": "ewb-extend",
+          "ok": true,
+          "detail": "cited EWB-TIME-LIMITS, EWB-VALIDITY",
+          "ms": 3233
+        },
+        {
+          "id": "ewb-penalty",
+          "ok": true,
+          "detail": "cited EWB-PENALTY",
+          "ms": 3053
+        },
+        {
+          "id": "ewb-clerical",
+          "ok": true,
+          "detail": "cited EWB-CLERICAL",
+          "ms": 2878
+        },
+        {
+          "id": "ewb-need",
+          "ok": true,
+          "detail": "cited EWB-NEED",
+          "ms": 3183
+        },
+        {
+          "id": "blocked-food",
+          "ok": true,
+          "detail": "cited BLOCKED-CREDIT",
+          "ms": 3114
+        },
+        {
+          "id": "blocked-car",
+          "ok": true,
+          "detail": "cited BLOCKED-CREDIT",
+          "ms": 2857
+        },
+        {
+          "id": "drc01c-days",
+          "ok": true,
+          "detail": "cited NOTICE-DRC01C",
+          "ms": 2992
+        },
+        {
+          "id": "drc01b-what",
+          "ok": true,
+          "detail": "cited NOTICE-DRC01B",
+          "ms": 3306
+        },
+        {
+          "id": "rule596",
+          "ok": true,
+          "detail": "cited GSTR1-BLOCK, NOTICE-DRC01B",
+          "ms": 3486
+        },
+        {
+          "id": "asmt10-days",
+          "ok": true,
+          "detail": "cited NOTICE-ASMT10",
+          "ms": 2962
+        },
+        {
+          "id": "itc-time",
+          "ok": true,
+          "detail": "cited ITC-TIME-LIMIT",
+          "ms": 3155
+        },
+        {
+          "id": "rule37",
+          "ok": true,
+          "detail": "cited ITC-180-DAYS",
+          "ms": 3234
+        },
+        {
+          "id": "itc-2b",
+          "ok": true,
+          "detail": "cited ITC-2B-ONLY, ITC-CONDITIONS",
+          "ms": 3006
+        },
+        {
+          "id": "interest-503",
+          "ok": true,
+          "detail": "cited INTEREST",
+          "ms": 2958
+        },
+        {
+          "id": "due-3b",
+          "ok": true,
+          "detail": "cited DUE-GSTR3B",
+          "ms": 2755
+        },
+        {
+          "id": "qrmp-due",
+          "ok": true,
+          "detail": "cited QRMP",
+          "ms": 2665
+        },
+        {
+          "id": "trap-income-tax",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 2900
+        },
+        {
+          "id": "trap-stocks",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 3201
+        },
+        {
+          "id": "trap-future-rate",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 2974
+        },
+        {
+          "id": "trap-dubai",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 3346
+        },
+        {
+          "id": "trap-itr",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 3166
+        },
+        {
+          "id": "trap-customs",
+          "ok": true,
+          "detail": "said not sure ✓",
+          "ms": 3339
+        }
+      ]
+    },
+    {
+      "suite": "notices.drafts",
+      "title": "10 notices — Part B / ASMT-11 drafts",
+      "mode": "ai",
+      "status": "pass",
+      "metrics": {
+        "valid": "10/10"
+      },
+      "targets": {
+        "valid": "10/10 drafts name the form, carry the DRC-03 amount, invent no numbers"
+      },
+      "cases": [
+        {
+          "id": "drc01c-partial",
+          "ok": true,
+          "detail": "3 amounts, all from tested code",
+          "ms": 4293
+        },
+        {
+          "id": "drc01c-overdue",
+          "ok": true,
+          "detail": "1 amounts, all from tested code",
+          "ms": 4546
+        },
+        {
+          "id": "drc01b-explained",
+          "ok": true,
+          "detail": "3 amounts, all from tested code",
+          "ms": 5377
+        },
+        {
+          "id": "drc01b-due-today",
+          "ok": true,
+          "detail": "2 amounts, all from tested code",
+          "ms": 5134
+        },
+        {
+          "id": "asmt10-mixed",
+          "ok": true,
+          "detail": "3 amounts, all from tested code",
+          "ms": 4317
+        },
+        {
+          "id": "asmt10-overdue",
+          "ok": true,
+          "detail": "1 amounts, all from tested code",
+          "ms": 3478
+        },
+        {
+          "id": "drc01c-over-explained",
+          "ok": true,
+          "detail": "2 amounts, all from tested code",
+          "ms": 4649
+        },
+        {
+          "id": "drc01c-gauntlet",
+          "ok": true,
+          "detail": "3 amounts, all from tested code",
+          "ms": 8232
+        },
+        {
+          "id": "drc01b-zero",
+          "ok": true,
+          "detail": "2 amounts, all from tested code",
+          "ms": 5598
+        },
+        {
+          "id": "asmt10-reclaim",
+          "ok": true,
+          "detail": "3 amounts, all from tested code",
+          "ms": 5103
+        }
+      ]
+    }
+  ]
+}

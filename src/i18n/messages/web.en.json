@@ -838,7 +838,7 @@
     "lead": "WhatsApp integration is built and waiting on Meta review (test access is currently capped).",
     "end": "The same Lekha assistant is live on Telegram and in your browser today.",
     "details_label": "Meta verification details",
-    "details_body": "Public WhatsApp Cloud API access requires Meta Business Verification, an approved display name, pre-approved templates, and 2026 AI-bot checks. Code stays ready behind WHATSAPP_ENABLED=on."
+    "details_body": "Public WhatsApp Cloud API access requires Meta Business Verification, an approved display name, pre-approved templates, and 2026 AI-bot checks."
   },
   "judge": {
     "title": "Try Lekha",
