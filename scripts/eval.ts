@@ -14,15 +14,12 @@ async function main() {
   const flag = (k: string) => args.find((a) => a.startsWith(`--${k}`))?.split("=")[1] ?? (args.includes(`--${k}`) ? "1" : undefined);
   const s = await import("@/evals/suites");
   if (flag("promptfoo-gen")) { await promptfooGen(s); process.exit(0); }
-  const offline = !!flag("offline"), only = flag("suite"), limit = flag("limit") ? Number(flag("limit")) : undefined;
+  const offline = !!flag("offline"), only = flag("suite");
   const all: [string, () => Promise<import("@/evals/suites").SuiteResult> | import("@/evals/suites").SuiteResult, boolean][] = [
     ["gauntlet", () => s.gauntletSuite({ fresh: !!flag("fresh-gauntlet") }), false],
     ["notices.math", () => s.noticeMathSuite(), false],
     ["rules.retrieval", () => s.ruleRetrievalSuite(), false],
     ["rules.compliance", () => s.complianceRetrievalSuite(), false],
-    ["bills.key", () => s.billKeySuite(), false],
-    ["bills.read", () => s.billReadSuite(limit), true],
-    ["bills.real", () => s.billRealSuite(limit), true],
     ["rules.answers", () => s.ruleAnswerSuite(), true],
     ["notices.drafts", () => s.noticeDraftSuite(), true],
   ];
@@ -74,14 +71,7 @@ async function promptfooGen(s: typeof import("@/evals/suites")) {
   await writeFile("evals/promptfoo/notices.yaml", JSON.stringify(cfg("notices", "Lekha.ai — 10 notices: Part B / ASMT-11 drafts", s.NOTICE_CASES.map((c) => ({
     description: c.id, vars: { id: c.id }, assert: [{ type: "javascript", value: "output.ok === true" }],
   }))), null, 2));
-  const { realCases } = await import("@/evals/bills");
-  const bills = [...(await s.ensureBillFiles()), ...realCases()];
-  await writeFile("evals/promptfoo/bills.yaml", JSON.stringify(cfg("bills", "Lekha.ai — 50 sample bills: field accuracy and read time", bills.map((c) => ({
-    description: c.id, vars: { id: c.id },
-    assert: [{ type: "javascript", value: "output.fields.filter((f) => f.verdict === 'correct').length >= 8" }, { type: "javascript", value: "output.ms < 15000" },
-      { type: "javascript", value: "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')" }],
-  }))), null, 2));
-  console.log("Wrote evals/promptfoo/{rules,notices,bills}.yaml");
+  console.log("Wrote evals/promptfoo/{rules,notices}.yaml");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

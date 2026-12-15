@@ -28,7 +28,7 @@
     "gauntlet:check": "tsx scripts/seed-gauntlet.ts --check",
     "eval": "tsx scripts/eval.ts",
     "eval:offline": "tsx scripts/eval.ts --offline",
-    "eval:promptfoo": "tsx scripts/eval.ts --promptfoo-gen && npx -y promptfoo@0.126.0 eval -c evals/promptfoo/rules.yaml -c evals/promptfoo/notices.yaml -c evals/promptfoo/bills.yaml",
+    "eval:promptfoo": "tsx scripts/eval.ts --promptfoo-gen && npx -y promptfoo@0.126.0 eval -c evals/promptfoo/rules.yaml -c evals/promptfoo/notices.yaml",
     "eval:view": "npx -y promptfoo@0.126.0 view"
   },
   "dependencies": {

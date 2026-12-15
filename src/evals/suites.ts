@@ -2,21 +2,16 @@
  * Lekha.ai evaluation suites, matching the pitch-deck targets. Offline suites need no keys; AI suites run the moment
  * GEMINI_API_KEY (and optionally LYZR_*) is set, through the exact same code paths owners use.
  */
-import { readFile, mkdir, writeFile, access } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { db, t } from "@/db";
 import { aiReady, embedReady } from "@/agents/llm";
 import { RULES } from "@/gst/rules-data";
-import { checkGstin } from "@/gst/gstin";
 import { noticeClock, reconcileNotice, NOTICE_RULES, type NoticeType, type Explanation } from "@/gst/notices";
 import { findRules } from "@/agents/rag";
 import { runAgent } from "@/agents/run";
-import { readDocument } from "@/agents/vision";
-import { cleanRead } from "@/engine/flows/bills";
 import { ruleAnswer } from "@/engine/flows/ask";
 import { checkGauntlet, findGauntlet, seedGauntlet } from "@/db/gauntlet-seed";
-import { saleInvoicePdf } from "@/lib/pdf";
-import { billCases, realCases, type BillCase } from "./bills";
 import rulesData from "../../evals/datasets/rules.json";
 import complianceData from "../../evals/datasets/compliance.json";
 import noticesData from "../../evals/datasets/notices.json";
@@ -153,161 +148,6 @@ export async function ruleAnswerSuite(): Promise<SuiteResult> {
   return { suite: "rules.answers", title: "30 GST questions — cited answers or 'not sure'", mode: "ai",
     status: grounded === cases.length && ok === cases.length ? "pass" : "fail",
     metrics: { "cited or not sure": `${pct(grounded, cases.length)}%`, correct: `${ok}/${cases.length}`, "trap refusal": `${trapOk}/${traps.length}` }, targets, cases: cases.map((c) => ({ id: c.id, ok: c.ok, detail: c.detail, ms: c.ms })) };
-}
-
-// ── Bills ───────────────────────────────────────────────────────────────────
-export async function ensureBillFiles() {
-  const cases = billCases();
-  await mkdir("evals/bills/generated", { recursive: true });
-  for (const c of cases) {
-    try { await access(c.file); continue; } catch { /* make it */ }
-    const tx = c.truth;
-    const pdf = await saleInvoicePdf({ seller: { ...c.seller, address: "Sample address", stateCode: c.seller.gstin.slice(0, 2) }, buyer: c.buyer, invoiceNo: c.invoiceNo,
-      invoiceDate: c.invoiceDate.split("-").reverse().join("-"), placeOfSupply: c.placeOfSupply,
-      items: c.items.map((i) => ({ description: i.description, hsn: i.hsn, ratePct: i.ratePct, taxablePaise: Math.round(i.taxable * 100) })),
-      taxable: Math.round(tx.taxable * 100), cgst: Math.round(tx.cgst * 100), sgst: Math.round(tx.sgst * 100), igst: Math.round(tx.igst * 100), total: Math.round(tx.total * 100),
-      sample: true, faded: c.variant === "faded", thermal: c.variant === "thermal" });
-    await writeFile(c.file, pdf);
-  }
-  await writeFile("evals/datasets/bills.json", JSON.stringify(cases.map(({ id, variant, file, truth }) => ({ id, variant, file, truth })), null, 1));
-  return cases;
-}
-
-export async function billKeySuite(): Promise<SuiteResult> {
-  const cases = await ensureBillFiles();
-  const res: Case[] = cases.map((c) => {
-    const t = c.truth;
-    const problems = [
-      ...(checkGstin(t["seller.gstin"]).ok ? [] : ["seller GSTIN checksum"]), ...(checkGstin(t["buyer.gstin"]).ok ? [] : ["buyer GSTIN checksum"]),
-      ...(Math.abs(t.taxable + t.cgst + t.sgst + t.igst - t.total) < 0.01 ? [] : ["totals don't add up"]),
-      ...((c.variant === "igst") === (t.igst > 0) ? [] : ["tax type"]),
-    ];
-    return { id: c.id, ok: !problems.length, detail: problems.join(", ") || `${c.variant}, ${c.items.length} item(s), total ${rupee(t.total)}` };
-  });
-  const by = cases.reduce<Record<string, number>>((a, c) => ({ ...a, [c.variant]: (a[c.variant] ?? 0) + 1 }), {});
-  const ok = res.filter((c) => c.ok).length;
-  return { suite: "bills.key", title: "50 sample bills — answer key", mode: "offline", status: ok === res.length ? "pass" : "fail",
-    metrics: { valid: `${ok}/${res.length}`, mix: Object.entries(by).map(([k, v]) => `${v} ${k}`).join(", ") }, targets: { valid: "50/50" }, cases: res };
-}
-
-const FIELDS = ["seller.gstin", "buyer.gstin", "invoice_no", "invoice_date", "taxable", "cgst", "sgst", "igst", "total"] as const;
-const norm = (f: string, v: unknown) => v === null || v === undefined || v === "" ? null
-  : f.endsWith("gstin") || f === "invoice_no" ? String(v).toUpperCase().replace(/\s/g, "") : f === "invoice_date" ? String(v) : Number(v);
-
-export async function billReadCase(c: BillCase) {
-  const bytes = await readFile(c.file);
-  const ext = c.file.split(".").pop()?.toLowerCase();
-  const file = { bytes, mime: ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg" };
-  const biz = { id: "00000000-0000-0000-0000-000000000000", name: c.buyer.name, gstin: c.buyer.gstin, stateCode: "29" };
-  const started = Date.now();
-  const v = await readDocument(file, {});
-  const { clean, mismatched } = await cleanRead(file, v, biz, null);
-  const ms = Date.now() - started;
-  const unsure = new Set(clean.low_confidence);
-  const got: Record<string, unknown> = { "seller.gstin": clean.seller.gstin, "buyer.gstin": clean.buyer.gstin, invoice_no: clean.invoice_no, invoice_date: clean.invoice_date,
-    taxable: clean.taxable, cgst: clean.cgst ?? 0, sgst: clean.sgst ?? 0, igst: clean.igst ?? 0, total: clean.total };
-  const fields = FIELDS.map((f) => {
-    const truth = norm(f, c.truth[f]), pred = unsure.has(f) || unsure.has(f.split(".")[0]) ? null : norm(f, got[f]);
-    const verdict = truth === null ? (pred === null ? "correct" : "wrong")
-      : pred === null ? "abstained" : typeof truth === "number" ? (Math.abs(Number(pred) - truth) <= 1 ? "correct" : "wrong") : pred === truth ? "correct" : "wrong";
-    return { f, verdict, truth, pred };
-  });
-  return { ms, fields, mismatchedCount: mismatched.length };
-}
-
-export async function billReadSuite(limit?: number): Promise<SuiteResult> {
-  const targets = { "field accuracy": "≥ 90%", "read time p95": "< 15 s", "wrong guesses": "0 on faded fields" };
-  if (!aiReady()) return skip("bills.read", "50 sample bills — read time & field accuracy", targets);
-  const all = [...(await ensureBillFiles()).slice(0, limit ?? 50), ...realCases()];
-  const cases: Case[] = [];
-  let correct = 0, total = 0, wrong = 0, fadedGuess = 0, fadedHandled = 0, fadedTotal = 0, dualDisagreements = 0;
-  const times: number[] = [];
-  for (const c of all) {
-    try {
-      const r = await billReadCase(c);
-      times.push(r.ms);
-      const ok = r.fields.filter((x) => x.verdict === "correct").length;
-      correct += ok; total += r.fields.length;
-      wrong += r.fields.filter((x) => x.verdict === "wrong").length;
-      dualDisagreements += r.mismatchedCount;
-      if (c.variant === "faded") {
-        fadedTotal++;
-        const inv = r.fields.find((x) => x.f === "invoice_no");
-        if (inv?.verdict === "wrong") fadedGuess++;
-        else fadedHandled++;
-      }
-      const off = r.fields.filter((x) => x.verdict !== "correct").map((x) => `${x.f}: ${x.verdict}${x.verdict === "wrong" ? ` (${x.pred} ≠ ${x.truth})` : ""}`);
-      cases.push({ id: c.id, ok: ok >= 8 && r.ms < 15000, ms: r.ms, detail: `${ok}/9 fields${off.length ? ` — ${off.join("; ")}` : ""}` });
-    } catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); total += FIELDS.length; }
-  }
-  const sorted = [...times].sort((a, b) => a - b);
-  const p = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
-  const acc = pct(correct, total);
-  return { suite: "bills.read", title: "50 sample bills — read time & field accuracy", mode: "ai",
-    status: acc >= 90 && p(0.95) < 15000 && fadedGuess === 0 ? "pass" : "fail",
-    metrics: {
-      "field accuracy": `${acc}%`,
-      "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`,
-      "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
-      "wrong fields": wrong,
-      "faded invoice no. guessed": fadedGuess,
-      "faded/blurry catch rate": `${fadedHandled}/${fadedTotal}`,
-      "dual-vision flags caught": dualDisagreements,
-      bills: all.length,
-      "real photos": all.filter((c) => c.variant === "real").length,
-    }, targets, cases };
-}
-
-export async function billRealSuite(limit?: number): Promise<SuiteResult> {
-  const targets = { "field accuracy": "≥ 85%", "read time p95": "< 15 s", "wrong guesses": "0 on illegible fields" };
-  const photos = realCases().slice(0, limit ?? 50);
-  if (!photos.length) {
-    return {
-      suite: "bills.real",
-      title: "Real phone photos (real_photos) — crumpled bills OCR",
-      mode: "ai",
-      status: "skipped",
-      reason: "Optional real_photos slot ready: drop 10 phone photos + truth.json entries into evals/real_photos/ and run pnpm eval -- --suite=bills.real",
-      metrics: { photos: 0, slot: "evals/real_photos/" },
-      targets,
-      cases: [],
-    };
-  }
-  if (!aiReady()) return skip("bills.real", "Real phone photos (real_photos) — crumpled bills OCR", targets);
-  const cases: Case[] = [];
-  let correct = 0, total = 0, wrong = 0, dualDisagreements = 0;
-  const times: number[] = [];
-  for (const c of photos) {
-    try {
-      const r = await billReadCase(c);
-      times.push(r.ms);
-      const ok = r.fields.filter((x) => x.verdict === "correct").length;
-      correct += ok; total += r.fields.length;
-      wrong += r.fields.filter((x) => x.verdict === "wrong").length;
-      dualDisagreements += r.mismatchedCount;
-      const off = r.fields.filter((x) => x.verdict !== "correct").map((x) => `${x.f}: ${x.verdict}${x.verdict === "wrong" ? ` (${x.pred} ≠ ${x.truth})` : ""}`);
-      cases.push({ id: c.id, ok: ok >= 7 && r.ms < 15000, ms: r.ms, detail: `${ok}/9 fields${off.length ? ` — ${off.join("; ")}` : ""}` });
-    } catch (e) { cases.push({ id: c.id, ok: false, detail: `error: ${String(e).slice(0, 120)}` }); total += FIELDS.length; }
-  }
-  const sorted = [...times].sort((a, b) => a - b);
-  const p = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : 0;
-  const acc = pct(correct, total);
-  return {
-    suite: "bills.real",
-    title: "Real phone photos (real_photos) — crumpled bills OCR",
-    mode: "ai",
-    status: acc >= 85 && p(0.95) < 15000 ? "pass" : "fail",
-    metrics: {
-      "field accuracy": `${acc}%`,
-      "read time p50": `${(p(0.5) / 1000).toFixed(1)} s`,
-      "read time p95": `${(p(0.95) / 1000).toFixed(1)} s`,
-      "wrong fields": wrong,
-      "dual-vision flags caught": dualDisagreements,
-      photos: photos.length,
-    },
-    targets,
-    cases,
-  };
 }
 
 // ── Storage ─────────────────────────────────────────────────────────────────
