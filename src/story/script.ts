@@ -163,9 +163,9 @@ export const CHAPTERS: Chapter[] = [
     lines: [
       { text: "Lekha sells directly to Indian small businesses rather than charging referral commissions. Free covers up to ten bills a month with deadline calendars and cited Q and A." },
       { text: "Lekha Pro is ₹400 a month, or ₹350 a month billed yearly, for unlimited bills, three-language voice, email forwarding, credit and e-way tracking, and clean accountant exports." },
-      { text: "At roughly fifty bills a month, modeled core AI, voice, and storage costs run ₹50 per shop—about an eighty-five percent core margin—plus ₹25 for payment gateway, WhatsApp API, and support (~₹75 loaded, ~78% loaded margin), versus ₹1,500 to ₹3,000 per manual return." },
+      { text: "At one hundred fifty bills a month, modeled costs for AI reading, voice, cloud storage, licensed GSP API fees, gateway, and support run around ₹140 per shop—about a sixty percent loaded margin versus ₹1,500 to ₹3,000 per manual return." },
     ],
-    fine: "Direct MSME pricing (₹0 CA commissions). Per-shop COGS (~₹50 core / ~₹75 loaded) is modeled at 50 bills/mo; payments are simulated in this demo.",
+    fine: "Direct MSME pricing (₹0 CA commissions). Per-shop COGS (~₹140/mo incl. licensed GSP API fees) is modeled at 150 bills/mo; payments are simulated in this demo.",
   },
   {
     id: "business", act: "next", title: "Try a demo business",

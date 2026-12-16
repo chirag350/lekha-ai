@@ -24,7 +24,7 @@ Next.js 16 (App Router) + TypeScript, Tailwind CSS v4, Motion, next-intl. Postgr
 
 ## Positioning
 
-WhatsApp-first (built and tested, gated behind `WHATSAPP_ENABLED=on` while waiting on Meta review; live today on Telegram and web chat), in the owner's own language, by photo, PDF, forwarded email, or voice note, with no forms. Billing apps (Vyapar, Tally) make the owner type everything; Lekha.ai reads whatever the owner sends, warns early (money at risk, trucks that could be held, MSME 43B(h) & FSSAI/TDS deadlines) instead of showing static reports, answers only from a dated, cited 49-rule library, and never files anything without a person's approval.
+WhatsApp-first (Meta Cloud API sandbox live for test users; live today on Telegram and web chat), in the owner's own language, by photo, PDF, forwarded email, or voice note, with no forms. Billing apps (Vyapar, Zoho Books, Tally) make the owner type everything; Lekha.ai reads whatever the owner sends, warns early (money at risk, trucks that could be held, MSME 43B(h) & FSSAI/TDS deadlines) instead of showing static reports, answers only from a dated, cited 49-rule library, and never files anything without a person's approval.
 
 ## Operating Context
 
@@ -48,7 +48,7 @@ Owner chats with the bot (Telegram, web chat, or WhatsApp when enabled) and uses
 ## Evidence on Hand
 
 - Labelled Demo Businesses: *Vijaya Precision Works* (flagship demo & default `/demo`: 20 bills + 6-mistake gauntlet, `scripts/seed-gauntlet.ts`) and *Annapoorna Canteen & Mess* (annual FoSCoS fee & deemed suspension risk, 12-staff ESI, Section 43B(h), `scripts/seed.ts`); sample bills at `public/samples/`. (*Manjunath Hardware* stays only as an internal test/compatibility fixture behind `?as=hardware`.)
-- Measured eval results (`evals/results/latest.json`, `2026-12-12`, published on `/evals` and `/story#evals`): 55-bill `bills.read` (50 synthetic + 5 real photos) 100% field accuracy, p50 3.8 s / p95 7.1 s, 8/8 faded/blurry caught with 0 wrong faded guesses; `bills.real` (5 real crumpled phone photos) 100% field accuracy, p50 7.0 s / p95 9.8 s; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50.
+- Measured eval results (`evals/results/latest.json`, `2026-12-16`, published on `/evals` and `/story#evals`): `bills.read` (62 bills: 50 synthetic + 12 real photos) 99.5% field accuracy (555/558), p50 4.1 s / p95 8.7 s, 8/8 faded caught with 0 faded guesses; `bills.real` (12 real handwritten, B2B & B2C photos) 96.3% field accuracy, p50 7.7 s / p95 14.6 s; `rules.answers` 30/30 (100% cited-or-"not sure", 6/6 trap refusal); `rules.compliance.answers` 18/18 (16 non-GST laws + 2 traps); `inbox.eval` 6/6 (pre-filter, extraction & injection safety); `rules.retrieval` 24/24; `rules.compliance` 16/16; `notices.math` 10/10; `notices.drafts` 10/10; `gauntlet` 6/6; `bills.key` 50/50; `voice.sarvam` 6/6 (EN/HI/KN STT + routing, all 12/12 eval suites passing).
 - No customers, testimonials, logos of partners or press exist. Never fabricate them.
 
 ## Product Principles

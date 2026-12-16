@@ -558,15 +558,15 @@ function PricingScene({ step }: SceneProps) {
       </div>
       <Rv on={step >= 2} className="flex-1 rounded-2xl bg-card p-4 shadow-[var(--shadow-sm)] ring-1 ring-line">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[0.86rem] font-semibold">Modeled Unit Economics (50 bills/mo)</span>
-          <Chip tone="safe">~78% loaded (~85% core)</Chip>
+          <span className="text-[0.86rem] font-semibold">Modeled Unit Economics (150 bills/mo)</span>
+          <Chip tone="safe">~60% loaded margin</Chip>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">Pro ARPU</div><div className="amount mt-0.5 text-[1.2rem]">₹350–400</div></div>
-          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">Loaded COGS (₹50 core)</div><div className="amount mt-0.5 text-[1.2rem] text-amber">~₹75</div></div>
+          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">AI, Voice, GSP + Ops</div><div className="amount mt-0.5 text-[1.2rem] text-amber">~₹140</div></div>
           <div className="rounded-xl bg-safe-soft p-2.5"><div className="text-[0.68rem] text-safe">Manual CA return</div><div className="amount mt-0.5 text-[1.2rem] text-safe">₹1.5k–3k</div></div>
         </div>
-        <div className="mt-2.5 text-[0.72rem] text-ink-3">Direct MSME subscription (₹0 CA commissions; ₹50 core AI/voice/infra + ₹25 gateway/WA/support). Works with your CA via 1-click Tally/Excel/GST exports.</div>
+        <div className="mt-2.5 text-[0.72rem] text-ink-3">Direct MSME subscription (₹0 CA commissions; LLM/OCR ₹50, voice ₹25, Cloud/DB ₹15, licensed GSP API ₹25, gateway/WA/support ₹25 at 150 bills/mo).</div>
       </Rv>
     </div>
   );

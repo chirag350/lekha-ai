@@ -24,7 +24,10 @@ async function main() {
     ["bills.read", () => s.billReadSuite(limit), true],
     ["bills.real", () => s.billRealSuite(limit), true],
     ["rules.answers", () => s.ruleAnswerSuite(), true],
+    ["rules.compliance.answers", () => s.complianceAnswerSuite(), true],
     ["notices.drafts", () => s.noticeDraftSuite(), true],
+    ["inbox.eval", () => s.inboxEvalSuite(), true],
+    ["voice.sarvam", () => s.voiceSarvamSuite(), true],
   ];
   const results = [];
   for (const [name, run, ai] of all) {

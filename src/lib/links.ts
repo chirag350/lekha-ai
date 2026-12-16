@@ -1,7 +1,8 @@
 import { env } from "./env";
 
-/** WhatsApp bot is off unless WHATSAPP_ENABLED=on (see docs/judge-access.md). */
-export const whatsappOn = env.WHATSAPP_ENABLED === "on";
+/** WhatsApp is live when Meta credentials are present (5-user sandbox or verified number), unless disabled via WHATSAPP_ENABLED=off. */
+export const whatsappOn =
+  env.WHATSAPP_ENABLED !== "off" && Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_DISPLAY_NUMBER);
 
 /** wa.me link to Lekha's own WhatsApp number with `text` typed in, or null while WhatsApp is off. */
 export const waStart = (text: string) =>

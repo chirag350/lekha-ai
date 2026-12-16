@@ -67,13 +67,22 @@ export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: V
   ]);
   const repairedSet = new Set(repairedFields.filter((x): x is string => !!x));
   let mismatched = rawMismatched.filter((f) => !repairedSet.has(f));
+  const taxSum = (repaired.cgst ?? 0) + (repaired.sgst ?? 0) + (repaired.igst ?? 0) + (repaired.cess ?? 0);
+  const mathMismatch = taxSum > 0 && repaired.taxable != null && repaired.total != null
+    && Math.abs((repaired.taxable + taxSum) - repaired.total) > 2;
+
   const confirmStr = mismatched.filter(
     (f): f is "invoice_no" | "invoice_date" | "seller.gstin" | "buyer.gstin" =>
       (f === "invoice_no" || f === "invoice_date" || f === "seller.gstin" || f === "buyer.gstin") && !extraUnsure.has(f),
   );
-  const confirmNum = mismatched.filter(
-    (f): f is "taxable" | "total" => (f === "taxable" || f === "total") && !extraUnsure.has(f),
+  const numSet = new Set<"taxable" | "total">(
+    mismatched.filter((f): f is "taxable" | "total" => (f === "taxable" || f === "total") && !extraUnsure.has(f)),
   );
+  if (mathMismatch) {
+    if (!extraUnsure.has("taxable") && repaired.taxable != null) numSet.add("taxable");
+    if (!extraUnsure.has("total") && repaired.total != null) numSet.add("total");
+  }
+  const confirmNum = [...numSet];
   if (confirmStr.length || confirmNum.length) {
     const resolvedStr = confirmStr.map(async (field) => {
       const cur = field === "seller.gstin" ? repaired.seller.gstin : field === "buyer.gstin" ? repaired.buyer.gstin : repaired[field];
