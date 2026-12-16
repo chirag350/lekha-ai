@@ -8,7 +8,7 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { RoleCards } from "@/components/RoleCards";
 import { WhatsAppWhy } from "@/components/WhatsAppNote";
 import { TryChat } from "@/components/marketing/TryChat";
-import { channelLinks, whatsappOn } from "@/lib/links";
+import { channelLinks, whatsappPublic } from "@/lib/links";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Try Lekha · Lekha.ai" };
@@ -44,7 +44,7 @@ export default async function TryPage() {
                         className={`press inline-flex min-h-13 flex-1 items-center justify-center gap-2 rounded-full px-5 font-semibold text-white ${links.whatsapp ? "bg-wa hover:bg-wa-deep" : "bg-tg hover:bg-tg-deep"}`}>
                         <PhoneIcon className="size-5" />{links.whatsapp ? "WhatsApp" : t("tg_btn")}
                       </a>
-                      {!whatsappOn && <WhatsAppWhy />}
+                      {!whatsappPublic && <WhatsAppWhy />}
                     </div>
                   </div>
                 </div>

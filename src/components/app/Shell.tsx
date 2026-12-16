@@ -9,7 +9,7 @@ import { DemoBanner } from "./DemoBanner";
 import { SendBillButton } from "./DropZone";
 import { SidebarFrame } from "./SidebarFrame";
 import { WhatsAppWhy } from "@/components/WhatsAppNote";
-import { whatsappOn } from "@/lib/links";
+import { whatsappPublic } from "@/lib/links";
 import { logout } from "@/app/app/actions";
 
 // Hidden when the sidebar is folded to icons.
@@ -37,7 +37,7 @@ export async function Shell({ children, business, demo }: { children: React.Reac
       <div className="mt-auto space-y-3">
         <AskCard title={t("ask")} sub={t("ask_side_d")} />
         <div className="space-y-2 border-t border-line pt-4">
-          {!whatsappOn && <div className={`px-1 ${wide}`}><WhatsAppWhy id="app-wa-why" trigger="link" className="text-[0.84rem]" /></div>}
+          {!whatsappPublic && <div className={`px-1 ${wide}`}><WhatsAppWhy id="app-wa-why" trigger="link" className="text-[0.84rem]" /></div>}
           <div className={wide}><LangSwitch /></div>
           <form action={logout}>
             <button title={t("logout")} className="inline-flex min-h-10 w-full items-center gap-2 whitespace-nowrap rounded-full px-3 text-[0.92rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-ground hover:text-ink group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:px-0">

@@ -1,12 +1,16 @@
 import { env } from "./env";
 
-/** WhatsApp is live when Meta credentials are present (5-user sandbox or verified number), unless disabled via WHATSAPP_ENABLED=off. */
+/** WhatsApp backend is live when Meta credentials are present (5-user sandbox or verified number), unless disabled via WHATSAPP_ENABLED=off. */
 export const whatsappOn =
-  env.WHATSAPP_ENABLED !== "off" && Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_DISPLAY_NUMBER);
+  env.WHATSAPP_ENABLED !== "off" &&
+  (env.WHATSAPP_ENABLED === "on" || Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID));
 
-/** wa.me link to Lekha's own WhatsApp number with `text` typed in, or null while WhatsApp is off. */
+/** Public WhatsApp UI (hero CTA, QR codes, login button, WhatsAppWhy visibility) stays off until WHATSAPP_PUBLIC=on. */
+export const whatsappPublic = whatsappOn && env.WHATSAPP_PUBLIC === "on";
+
+/** wa.me link to Lekha's own WhatsApp number with `text` typed in, or null while WhatsApp is not public. */
 export const waStart = (text: string) =>
-  whatsappOn && env.WHATSAPP_DISPLAY_NUMBER ? `https://wa.me/${env.WHATSAPP_DISPLAY_NUMBER}?text=${encodeURIComponent(text)}` : null;
+  whatsappPublic && env.WHATSAPP_DISPLAY_NUMBER ? `https://wa.me/${env.WHATSAPP_DISPLAY_NUMBER}?text=${encodeURIComponent(text)}` : null;
 
 /** t.me link to Lekha's Telegram bot, with an optional /start payload. */
 export const tgStart = (param?: string) =>

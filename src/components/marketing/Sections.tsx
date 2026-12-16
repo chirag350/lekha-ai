@@ -5,7 +5,7 @@ import { ArrowRight, BadgeCheck, Camera, Check, CheckCheck, Globe, ScanSearch } 
 import { LogoMark, TelegramIcon, WhatsAppIcon, Wordmark } from "@/components/brand";
 import { TryChat } from "./TryChat";
 import { RoleCards } from "@/components/RoleCards";
-import { channelLinks, whatsappOn } from "@/lib/links";
+import { channelLinks, whatsappPublic } from "@/lib/links";
 import { Bangs } from "./Bangs";
 import { Reveal } from "./Reveal";
 
@@ -92,7 +92,7 @@ export async function Channels() {
         <ul className="flex flex-wrap gap-2">
           {where.map(({ k, icon }) => (
             <li key={k} title={t(`where.${k}d`)} className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[0.95rem] font-medium ring-1 ring-line">
-              {icon}{t(`where.${k}`)}{k === "wa" && !whatsappOn && <span className="rounded-full bg-mark px-2 py-0.5 text-[0.75rem] font-semibold">{t("where.soon")}</span>}
+              {icon}{t(`where.${k}`)}{k === "wa" && !whatsappPublic && <span className="rounded-full bg-mark px-2 py-0.5 text-[0.75rem] font-semibold">{t("where.soon")}</span>}
             </li>
           ))}
         </ul>

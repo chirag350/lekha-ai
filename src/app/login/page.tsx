@@ -10,7 +10,7 @@ import { RoleCards } from "@/components/RoleCards";
 import { LoginCode } from "./LoginCode";
 import { Wordmark } from "@/components/brand";
 import { WhatsAppWhy } from "@/components/WhatsAppNote";
-import { whatsappOn } from "@/lib/links";
+import { whatsappPublic } from "@/lib/links";
 
 export default async function Login({ searchParams }: { searchParams: Promise<{ as?: string; setup?: string; expired?: string }> }) {
   const t = await getTranslations();
@@ -32,7 +32,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
               </li>
             ))}
           </ol>
-          {!whatsappOn && (
+          {!whatsappPublic && (
             <WhatsAppWhy trigger="link" className="mt-6" />
           )}</div>
           <div className="mt-12 max-lg:mt-0 border-t border-line pt-8">

@@ -4,7 +4,7 @@ import type { Lang } from "@/db/schema";
 import { checkGstin } from "@/gst/gstin";
 import { audit, type Ctx } from "../ctx";
 import { showMenu } from "../menus";
-import { whatsappOn } from "@/lib/links";
+import { whatsappPublic } from "@/lib/links";
 import { KEYWORDS } from "../i18n";
 
 /** Every step of setup. While one is set, messages go to setup, even when consent and a business exist (after Start over). */
@@ -35,8 +35,8 @@ export async function onboarding(ctx: Ctx): Promise<void> {
   if (btn.startsWith("lang:")) {
     const lang = btn.slice(5) as Lang;
     [ctx.user] = await db.update(t.users).set({ lang, role: "owner" }).where(eq(t.users.id, ctx.user.id)).returning();
-    // Linking a Telegram chat to a WhatsApp account only makes sense while WhatsApp is on.
-    if (ctx.channel === "telegram" && !ctx.user.phone && whatsappOn)
+    // Linking a Telegram chat to a WhatsApp account only makes sense while WhatsApp is open to the public.
+    if (ctx.channel === "telegram" && !ctx.user.phone && whatsappPublic)
       ctx.push({ type: "contact_request", text: ctx.t("tg_link"), label: ctx.t("tg_link_btn") });
     await ctx.setState({ ...keep(ctx), step: "consent" });
     ctx.buttons(ctx.t("consent"), [{ id: "consent:yes", title: ctx.t("consent_yes") }, { id: "consent:no", title: ctx.t("consent_no") }]);

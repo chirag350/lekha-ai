@@ -61,8 +61,10 @@ const schema = z.object({
   SARVAM_API_KEY: opt,
   SARVAM_STT_MODEL: z.string().default("saaras:v4"),
   SARVAM_TTS_MODEL: z.string().default("bulbul:v4-flash"),
-  /** "on" turns the WhatsApp bot on. Off by default: Meta's approval process is closed to us (docs/judge-access.md). */
+  /** "off" disables the WhatsApp backend webhook/delivery; otherwise enabled when Meta credentials are present (or "on"). */
   WHATSAPP_ENABLED: opt,
+  /** "on" shows WhatsApp as the public entry point in the UI; leave unset while in Meta sandbox so public traffic uses Telegram. */
+  WHATSAPP_PUBLIC: opt,
   WHATSAPP_TOKEN: opt,
   WHATSAPP_PHONE_NUMBER_ID: opt,
   WHATSAPP_VERIFY_TOKEN: opt,
