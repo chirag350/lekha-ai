@@ -13,7 +13,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!verifySignature(raw, req.headers.get("x-hub-signature-256"))) return new Response("Bad signature", { status: 401 });
-  // WhatsApp is switched off (docs/judge-access.md): say "ok" so Meta stops retrying, and do nothing.
+  // When WhatsApp is turned off, say "ok" so Meta stops retrying and do nothing.
   if (!whatsappOn) return new Response("ok");
   for (const inb of parseWebhook(JSON.parse(raw))) await enqueueInbound(inb);
   return new Response("ok");

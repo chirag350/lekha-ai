@@ -96,16 +96,16 @@ export async function recheckGstin(
   field: "seller.gstin" | "buyer.gstin",
   previous: string,
   ctx: { businessId?: string | null },
-  expectedCheckChar?: string | null,
+  shapeOk = false,
 ): Promise<string | null> {
-  const hint = expectedCheckChar
-    ? ` By mod-36 checksum on its first 14 chars, the 15th char should be "${expectedCheckChar}" (not "${previous[14]}"). Visually check 0 vs O, 1 vs I, 5 vs S, 8 vs B, and E vs F closely on the document.`
-    : " Check carefully for doubled letters (like AA, BB, SS) or 0 vs O / E vs F / missed characters.";
-  const prompt = `Inspect ONLY ${field} on this Indian GST document. Previous read "${previous}" (${previous.length} chars) failed 15-character GSTIN validation (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + checksum).${hint} Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`;
+  // Never reveal an expected check character: sample/mock bills and vendor typos must preserve the printed ink, not fabricate a checksum match.
+  const prompt = shapeOk
+    ? `Inspect ONLY ${field} on this Indian GST document. Read the exact 15 characters visibly printed (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + check character). Check closely for confusable ink/thermal characters (0 vs O/D/Q, 1 vs I/L, 5 vs S, 8 vs B, E vs F, 2 vs Z) and return ONLY what is actually printed — never alter a clearly printed character to satisfy a checksum. Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`
+    : `Inspect ONLY ${field} on this Indian GST document. Previous read "${previous}" (${previous.length} chars) failed 15-character GSTIN format validation (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + check character). Check carefully for doubled letters (AA, BB, SS, 00), 0 vs O / E vs F, or missed characters, returning only characters visibly printed. Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`;
   try {
     const schema = z.toJSONSchema(gstinRecheckSchema);
     const text = await generate({
-      system: "You read ONE 15-character Indian GSTIN from an image/PDF at full detail. Never guess unreadable characters.",
+      system: "You read ONE 15-character Indian GSTIN from an image/PDF at full detail. Copy printed ink verbatim; never invent or alter characters to satisfy a checksum.",
       parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: prompt }],
       jsonSchema: schema,
       temperature: 0,

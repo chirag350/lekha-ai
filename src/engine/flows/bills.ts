@@ -42,7 +42,7 @@ export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: V
     const checksumOk = !!expectedChar && expectedChar === norm![14];
     if (shapeOk && checksumOk) return null;
 
-    const fixed = await recheckGstin(file, `${role}.gstin`, raw, ctx, shapeOk ? expectedChar : null);
+    const fixed = await recheckGstin(file, `${role}.gstin`, raw, ctx, shapeOk);
     const fixedNorm = normalizeGstin(fixed);
     const fixedShapeOk = checkGstin(fixedNorm).ok;
     const fixedChecksumOk = !!fixedNorm && fixedNorm.length === 15 && gstinCheckChar(fixedNorm.slice(0, 14)) === fixedNorm[14];
@@ -53,7 +53,7 @@ export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: V
       extraUnsure.add(`${role}.gstin`);
       return null;
     }
-    if (fixedShapeOk && fixedChecksumOk && fixedNorm) {
+    if (fixedShapeOk && fixedChecksumOk && fixedNorm && fixedNorm !== norm) {
       repaired[role].gstin = fixedNorm;
       return `${role}.gstin`;
     }
