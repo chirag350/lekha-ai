@@ -192,19 +192,19 @@
    "t": "Every rupee, GST rate, bill decision, e-way check, and 34 statutory obligations run in tested TypeScript code, never in a prompt."
   },
   "architecture.2": {
-   "src": "/story/voice/e08beb462157.mp3",
-   "ms": 11776,
-   "t": "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while OpenRouter stays an emergency fallback."
+   "src": "/story/voice/beeb71dafb06.mp3",
+   "ms": 13063,
+   "t": "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while Gemini or an OpenAI-compatible LLM stays ready as a direct fallback."
   },
   "evals.0": {
-   "src": "/story/voice/0c10b45ccdd7.mp3",
-   "ms": 7921,
-   "t": "We evaluate Lekha across fifty sample bills, thirty GST questions, and ten notice reconciliations."
+   "src": "/story/voice/3668e27fd5d6.mp3",
+   "ms": 12427,
+   "t": "We evaluate Lekha across fifty sample bills, twelve real shop bills, thirty GST questions, sixteen non-GST compliance rules, and ten notice reconciliations."
   },
   "evals.1": {
-   "src": "/story/voice/8121d3298bc7.mp3",
-   "ms": 11307,
-   "t": "On the recorded run, bill reading reached one hundred percent field accuracy with a median time under six seconds, catching all eight faded bills without guessing."
+   "src": "/story/voice/8eb85fd60956.mp3",
+   "ms": 12171,
+   "t": "On the recorded run, bill reading reached ninety-nine point five percent field accuracy with a median time of four point one seconds, catching all eight faded bills without guessing."
   },
   "evals.2": {
    "src": "/story/voice/7d4068561915.mp3",
@@ -222,9 +222,9 @@
    "t": "Lekha Pro is ₹400 a month, or ₹350 a month billed yearly, for unlimited bills, three-language voice, email forwarding, credit and e-way tracking, and clean accountant exports."
   },
   "pricing.2": {
-   "src": "/story/voice/c5b70cab61ed.mp3",
-   "ms": 14519,
-   "t": "At roughly fifty bills a month, modeled AI, voice, and storage costs run ₹40 to ₹60 per shop—about an eighty-five percent gross margin, versus ₹1,500 to ₹3,000 per manual return."
+   "src": "/story/voice/c8f774f1a840.mp3",
+   "ms": 25762,
+   "t": "At roughly fifty bills a month, modeled core AI, voice, and storage costs run ₹50 per shop—about an eighty-five percent core margin—plus ₹25 for payment gateway, WhatsApp API, and support (~₹75 loaded, ~78% loaded margin), versus ₹1,500 to ₹3,000 per manual return."
   },
   "business.0": {
    "src": "/story/voice/ff6131a431b8.mp3",

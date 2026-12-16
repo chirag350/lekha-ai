@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
 import { portalGuide, portalGuideMessages } from "../portalguide";
+import { hashPin, checkPin } from "@/lib/pin";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, t } from "@/db";
 import { buildGstr1, buildGstr3b, gstr1PortalJson, type ReturnBill, type Reversal } from "@/gst/returns";
@@ -232,9 +232,6 @@ export async function fileGstr1Only(returnId: string, actorId: string) {
   await audit(r.businessId, actorId, "gstr1.filed_simulated", { returnId: r.id, ref: g.ref }, { verification: "pin" });
   return done;
 }
-
-const hashPin = (pin: string, salt = crypto.randomBytes(8).toString("hex")) => `${salt}:${crypto.scryptSync(pin, salt, 32).toString("hex")}`;
-const checkPin = (pin: string, stored: string) => { const [salt] = stored.split(":"); return crypto.timingSafeEqual(Buffer.from(hashPin(pin, salt)), Buffer.from(stored)); };
 
 export async function returnButton(ctx: Ctx, action: string, args: string[]): Promise<boolean> {
   const r = await db.query.gstReturns.findFirst({ where: eq(t.gstReturns.id, args[0]) });

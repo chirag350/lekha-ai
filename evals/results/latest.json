@@ -1,5 +1,5 @@
 {
-  "runId": "2026-12-12T21:02:19.399Z",
+  "runId": "2026-12-16T01:05:09.003Z",
   "results": [
     {
       "suite": "gauntlet",
@@ -31,7 +31,7 @@
         {
           "id": "mistake-4",
           "ok": true,
-          "detail": "190-day-old challan blocked by the 180-day e-way bill rule — 192 days old, e-way bill blocked"
+          "detail": "190-day-old challan blocked by the 180-day e-way bill rule — 190 days old, e-way bill blocked"
         },
         {
           "id": "mistake-5",
@@ -41,7 +41,7 @@
         {
           "id": "mistake-6",
           "ok": true,
-          "detail": "DRC-01C reconciled into a ready Part B draft — ₹30,800 in notice, ₹20,000 explained (rcm + timing), ₹10,800 via DRC-03, 3 days left"
+          "detail": "DRC-01C reconciled into a ready Part B draft — ₹30,800 in notice, ₹20,000 explained (rcm + timing), ₹10,800 via DRC-03, 5 days left"
         },
         {
           "id": "mistake-7",
@@ -611,19 +611,19 @@
     },
     {
       "suite": "bills.read",
-      "title": "50 sample bills — read time & field accuracy",
+      "title": "50 sample bills + 12 real photos — read time & field accuracy",
       "mode": "ai",
       "status": "pass",
       "metrics": {
-        "field accuracy": "100%",
-        "read time p50": "3.8 s",
-        "read time p95": "7.1 s",
-        "wrong fields": 0,
+        "field accuracy": "99.5%",
+        "read time p50": "4.1 s",
+        "read time p95": "8.7 s",
+        "wrong fields": 2,
         "faded invoice no. guessed": 0,
         "faded/blurry catch rate": "8/8",
         "dual-vision flags caught": 8,
-        "bills": 55,
-        "real photos": 5
+        "bills": 62,
+        "real photos": 12
       },
       "targets": {
         "field accuracy": "≥ 90%",
@@ -634,331 +634,373 @@
         {
           "id": "bill-01-standard",
           "ok": true,
-          "ms": 4016,
+          "ms": 4766,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-02-standard",
           "ok": true,
-          "ms": 9418,
+          "ms": 3743,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-03-standard",
           "ok": true,
-          "ms": 7047,
+          "ms": 4902,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-04-standard",
           "ok": true,
-          "ms": 6691,
+          "ms": 4063,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-05-standard",
           "ok": true,
-          "ms": 3236,
+          "ms": 5710,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-06-standard",
           "ok": true,
-          "ms": 4208,
+          "ms": 4862,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-07-standard",
           "ok": true,
-          "ms": 3474,
+          "ms": 4835,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-08-standard",
           "ok": true,
-          "ms": 4309,
+          "ms": 3654,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-09-standard",
           "ok": true,
-          "ms": 3685,
+          "ms": 2749,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-10-standard",
           "ok": true,
-          "ms": 3193,
+          "ms": 3372,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-11-standard",
           "ok": true,
-          "ms": 7472,
+          "ms": 3958,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-12-standard",
           "ok": true,
-          "ms": 3401,
+          "ms": 3590,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-13-standard",
           "ok": true,
-          "ms": 3436,
+          "ms": 3328,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-14-standard",
           "ok": true,
-          "ms": 3031,
+          "ms": 5661,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-15-standard",
           "ok": true,
-          "ms": 6796,
+          "ms": 4722,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-16-standard",
           "ok": true,
-          "ms": 3878,
+          "ms": 3672,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-17-standard",
           "ok": true,
-          "ms": 4292,
+          "ms": 4065,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-18-standard",
           "ok": true,
-          "ms": 3534,
+          "ms": 4074,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-19-igst",
           "ok": true,
-          "ms": 6793,
+          "ms": 3554,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-20-igst",
           "ok": true,
-          "ms": 2989,
+          "ms": 3620,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-21-igst",
           "ok": true,
-          "ms": 3485,
+          "ms": 3142,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-22-igst",
           "ok": true,
-          "ms": 3503,
+          "ms": 3698,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-23-igst",
           "ok": true,
-          "ms": 3734,
+          "ms": 4778,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-24-igst",
           "ok": true,
-          "ms": 4486,
+          "ms": 3656,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-25-igst",
           "ok": true,
-          "ms": 3283,
+          "ms": 3328,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-26-igst",
           "ok": true,
-          "ms": 5246,
+          "ms": 3469,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-27-igst",
           "ok": true,
-          "ms": 3766,
+          "ms": 3708,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-28-igst",
           "ok": true,
-          "ms": 3400,
+          "ms": 3615,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-29-faded",
           "ok": true,
-          "ms": 7109,
+          "ms": 4671,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-30-faded",
           "ok": true,
-          "ms": 3043,
+          "ms": 3166,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-31-faded",
           "ok": true,
-          "ms": 5370,
+          "ms": 3693,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-32-faded",
           "ok": true,
-          "ms": 3571,
+          "ms": 3056,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-33-faded",
           "ok": true,
-          "ms": 3461,
+          "ms": 3020,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-34-faded",
           "ok": true,
-          "ms": 5954,
+          "ms": 3073,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-35-faded",
           "ok": true,
-          "ms": 3862,
+          "ms": 4179,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-36-faded",
           "ok": true,
-          "ms": 3221,
+          "ms": 3663,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-37-thermal",
           "ok": true,
-          "ms": 2936,
+          "ms": 3473,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-38-thermal",
           "ok": true,
-          "ms": 3333,
+          "ms": 4548,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-39-thermal",
           "ok": true,
-          "ms": 3040,
+          "ms": 3084,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-40-thermal",
           "ok": true,
-          "ms": 3339,
+          "ms": 3273,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-41-thermal",
           "ok": true,
-          "ms": 5103,
+          "ms": 4185,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-42-thermal",
           "ok": true,
-          "ms": 3697,
+          "ms": 3812,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-43-thermal",
           "ok": true,
-          "ms": 4137,
+          "ms": 3194,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-44-thermal",
           "ok": true,
-          "ms": 3630,
+          "ms": 4481,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-45-mixed",
           "ok": true,
-          "ms": 3055,
+          "ms": 4061,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-46-mixed",
           "ok": true,
-          "ms": 3244,
+          "ms": 6955,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-47-mixed",
           "ok": true,
-          "ms": 4273,
+          "ms": 6966,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-48-mixed",
           "ok": true,
-          "ms": 5470,
+          "ms": 3576,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-49-mixed",
           "ok": true,
-          "ms": 3310,
+          "ms": 3604,
           "detail": "9/9 fields"
         },
         {
           "id": "bill-50-mixed",
           "ok": true,
-          "ms": 4887,
+          "ms": 3456,
           "detail": "9/9 fields"
         },
         {
           "id": "real-01-WhatsApp Image 2026-12-13 at 01.49.30",
           "ok": true,
-          "ms": 5639,
+          "ms": 5696,
           "detail": "9/9 fields"
         },
         {
           "id": "real-02-WhatsApp Image 2026-12-13 at 01.49.29 (1)",
           "ok": true,
-          "ms": 6263,
+          "ms": 10051,
           "detail": "9/9 fields"
         },
         {
           "id": "real-03-WhatsApp Image 2026-12-13 at 01.49.29",
           "ok": true,
-          "ms": 5536,
+          "ms": 6635,
           "detail": "9/9 fields"
         },
         {
           "id": "real-04-WhatsApp Image 2026-12-13 at 01.49.12 (1)",
           "ok": true,
-          "ms": 5338,
+          "ms": 5059,
           "detail": "9/9 fields"
         },
         {
           "id": "real-05-WhatsApp Image 2026-12-13 at 01.49.12",
           "ok": true,
-          "ms": 6118,
+          "ms": 6426,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-06-image_8f2410",
+          "ok": true,
+          "ms": 6586,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-07-image_8f274e",
+          "ok": true,
+          "ms": 5641,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-08-image_8f2794",
+          "ok": true,
+          "ms": 8498,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-09-image_8f27ca",
+          "ok": false,
+          "ms": 11524,
+          "detail": "7/9 fields — buyer.gstin: wrong (09AAECE3342M1ZG ≠ 09AAFCE3342M1ZF); invoice_date: abstained"
+        },
+        {
+          "id": "real-10-image_8f27d3",
+          "ok": true,
+          "ms": 11664,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-11-image_8f2b2f",
+          "ok": true,
+          "ms": 8718,
+          "detail": "8/9 fields — taxable: wrong (800 ≠ 880)"
+        },
+        {
+          "id": "real-12-20190124_203546_06022019080028",
+          "ok": true,
+          "ms": 5528,
           "detail": "9/9 fields"
         }
       ]
@@ -969,12 +1011,12 @@
       "mode": "ai",
       "status": "pass",
       "metrics": {
-        "field accuracy": "100%",
-        "read time p50": "7.0 s",
-        "read time p95": "9.8 s",
-        "wrong fields": 0,
+        "field accuracy": "99.1%",
+        "read time p50": "8.7 s",
+        "read time p95": "14.2 s",
+        "wrong fields": 1,
         "dual-vision flags caught": 0,
-        "photos": 5
+        "photos": 12
       },
       "targets": {
         "field accuracy": "≥ 85%",
@@ -985,31 +1027,73 @@
         {
           "id": "real-01-WhatsApp Image 2026-12-13 at 01.49.30",
           "ok": true,
-          "ms": 6980,
+          "ms": 8689,
           "detail": "9/9 fields"
         },
         {
           "id": "real-02-WhatsApp Image 2026-12-13 at 01.49.29 (1)",
           "ok": true,
-          "ms": 9849,
+          "ms": 13433,
           "detail": "9/9 fields"
         },
         {
           "id": "real-03-WhatsApp Image 2026-12-13 at 01.49.29",
           "ok": true,
-          "ms": 7042,
+          "ms": 7177,
           "detail": "9/9 fields"
         },
         {
           "id": "real-04-WhatsApp Image 2026-12-13 at 01.49.12 (1)",
           "ok": true,
-          "ms": 5594,
+          "ms": 4976,
           "detail": "9/9 fields"
         },
         {
           "id": "real-05-WhatsApp Image 2026-12-13 at 01.49.12",
           "ok": true,
-          "ms": 6215,
+          "ms": 7334,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-06-image_8f2410",
+          "ok": true,
+          "ms": 6103,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-07-image_8f274e",
+          "ok": true,
+          "ms": 5831,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-08-image_8f2794",
+          "ok": true,
+          "ms": 8927,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-09-image_8f27ca",
+          "ok": true,
+          "ms": 14212,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-10-image_8f27d3",
+          "ok": true,
+          "ms": 10445,
+          "detail": "9/9 fields"
+        },
+        {
+          "id": "real-11-image_8f2b2f",
+          "ok": true,
+          "ms": 9087,
+          "detail": "8/9 fields — taxable: wrong (800 ≠ 880)"
+        },
+        {
+          "id": "real-12-20190124_203546_06022019080028",
+          "ok": true,
+          "ms": 6145,
           "detail": "9/9 fields"
         }
       ]

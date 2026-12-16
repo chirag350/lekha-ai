@@ -1,0 +1,1027 @@
+{
+  "description": "Lekha.ai — 50 sample bills: field accuracy and read time",
+  "prompts": [
+    "{{id}}"
+  ],
+  "providers": [
+    {
+      "id": "https",
+      "label": "lekha-bills",
+      "config": {
+        "url": "http://localhost:3000/api/eval/bills",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer {{env.CRON_SECRET}}"
+        },
+        "body": {
+          "id": "{{prompt}}"
+        },
+        "transformResponse": "json"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "description": "bill-01-standard",
+      "vars": {
+        "id": "bill-01-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-02-standard",
+      "vars": {
+        "id": "bill-02-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-03-standard",
+      "vars": {
+        "id": "bill-03-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-04-standard",
+      "vars": {
+        "id": "bill-04-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-05-standard",
+      "vars": {
+        "id": "bill-05-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-06-standard",
+      "vars": {
+        "id": "bill-06-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-07-standard",
+      "vars": {
+        "id": "bill-07-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-08-standard",
+      "vars": {
+        "id": "bill-08-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-09-standard",
+      "vars": {
+        "id": "bill-09-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-10-standard",
+      "vars": {
+        "id": "bill-10-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-11-standard",
+      "vars": {
+        "id": "bill-11-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-12-standard",
+      "vars": {
+        "id": "bill-12-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-13-standard",
+      "vars": {
+        "id": "bill-13-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-14-standard",
+      "vars": {
+        "id": "bill-14-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-15-standard",
+      "vars": {
+        "id": "bill-15-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-16-standard",
+      "vars": {
+        "id": "bill-16-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-17-standard",
+      "vars": {
+        "id": "bill-17-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-18-standard",
+      "vars": {
+        "id": "bill-18-standard"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-19-igst",
+      "vars": {
+        "id": "bill-19-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-20-igst",
+      "vars": {
+        "id": "bill-20-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-21-igst",
+      "vars": {
+        "id": "bill-21-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-22-igst",
+      "vars": {
+        "id": "bill-22-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-23-igst",
+      "vars": {
+        "id": "bill-23-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-24-igst",
+      "vars": {
+        "id": "bill-24-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-25-igst",
+      "vars": {
+        "id": "bill-25-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-26-igst",
+      "vars": {
+        "id": "bill-26-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-27-igst",
+      "vars": {
+        "id": "bill-27-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-28-igst",
+      "vars": {
+        "id": "bill-28-igst"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-29-faded",
+      "vars": {
+        "id": "bill-29-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-30-faded",
+      "vars": {
+        "id": "bill-30-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-31-faded",
+      "vars": {
+        "id": "bill-31-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-32-faded",
+      "vars": {
+        "id": "bill-32-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-33-faded",
+      "vars": {
+        "id": "bill-33-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-34-faded",
+      "vars": {
+        "id": "bill-34-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-35-faded",
+      "vars": {
+        "id": "bill-35-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-36-faded",
+      "vars": {
+        "id": "bill-36-faded"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-37-thermal",
+      "vars": {
+        "id": "bill-37-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-38-thermal",
+      "vars": {
+        "id": "bill-38-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-39-thermal",
+      "vars": {
+        "id": "bill-39-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-40-thermal",
+      "vars": {
+        "id": "bill-40-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-41-thermal",
+      "vars": {
+        "id": "bill-41-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-42-thermal",
+      "vars": {
+        "id": "bill-42-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-43-thermal",
+      "vars": {
+        "id": "bill-43-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-44-thermal",
+      "vars": {
+        "id": "bill-44-thermal"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-45-mixed",
+      "vars": {
+        "id": "bill-45-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-46-mixed",
+      "vars": {
+        "id": "bill-46-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-47-mixed",
+      "vars": {
+        "id": "bill-47-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-48-mixed",
+      "vars": {
+        "id": "bill-48-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-49-mixed",
+      "vars": {
+        "id": "bill-49-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    },
+    {
+      "description": "bill-50-mixed",
+      "vars": {
+        "id": "bill-50-mixed"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "output.fields.filter((f) => f.verdict === 'correct').length >= 8"
+        },
+        {
+          "type": "javascript",
+          "value": "output.ms < 15000"
+        },
+        {
+          "type": "javascript",
+          "value": "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')"
+        }
+      ]
+    }
+  ],
+  "outputPath": "evals/results/promptfoo-bills.json"
+}

@@ -14,12 +14,15 @@ async function main() {
   const flag = (k: string) => args.find((a) => a.startsWith(`--${k}`))?.split("=")[1] ?? (args.includes(`--${k}`) ? "1" : undefined);
   const s = await import("@/evals/suites");
   if (flag("promptfoo-gen")) { await promptfooGen(s); process.exit(0); }
-  const offline = !!flag("offline"), only = flag("suite");
+  const offline = !!flag("offline"), only = flag("suite"), limit = flag("limit") ? Number(flag("limit")) : undefined;
   const all: [string, () => Promise<import("@/evals/suites").SuiteResult> | import("@/evals/suites").SuiteResult, boolean][] = [
     ["gauntlet", () => s.gauntletSuite({ fresh: !!flag("fresh-gauntlet") }), false],
     ["notices.math", () => s.noticeMathSuite(), false],
     ["rules.retrieval", () => s.ruleRetrievalSuite(), false],
     ["rules.compliance", () => s.complianceRetrievalSuite(), false],
+    ["bills.key", () => s.billKeySuite(), false],
+    ["bills.read", () => s.billReadSuite(limit), true],
+    ["bills.real", () => s.billRealSuite(limit), true],
     ["rules.answers", () => s.ruleAnswerSuite(), true],
     ["notices.drafts", () => s.noticeDraftSuite(), true],
   ];
@@ -37,16 +40,20 @@ async function main() {
     for (const [k, v] of Object.entries(r.metrics)) console.log(`   ${k}: ${v}${r.targets[k] ? `   (target ${r.targets[k]})` : ""}`);
     for (const c of r.cases.filter((x) => !x.ok).slice(0, 8)) console.log(`   ✗ ${c.id}: ${c.detail}`);
   }
-  if (only || offline) {
-    const { readFile } = await import("node:fs/promises");
-    try {
-      const prev = JSON.parse(await readFile("evals/results/latest.json", "utf8")) as { results: import("@/evals/suites").SuiteResult[] };
-      const by = new Map(results.map((r) => [r.suite, r]));
-      const merged = prev.results.map((r) => by.get(r.suite) ?? r);
-      for (const r of results) if (!merged.some((m) => m.suite === r.suite)) merged.push(r);
-      results.splice(0, results.length, ...merged);
-    } catch { /* no previous run */ }
-  }
+  const { readFile } = await import("node:fs/promises");
+  try {
+    const prev = JSON.parse(await readFile("evals/results/latest.json", "utf8")) as { results: import("@/evals/suites").SuiteResult[] };
+    const by = new Map(results.map((r) => [r.suite, r]));
+    // Keep previously measured pass/fail suites if the current run omitted or skipped them.
+    const merged = prev.results.map((r) => {
+      const cur = by.get(r.suite);
+      if (!cur) return r;
+      if (cur.status === "skipped" && r.status !== "skipped") return r;
+      return cur;
+    });
+    for (const r of results) if (!merged.some((m) => m.suite === r.suite)) merged.push(r);
+    results.splice(0, results.length, ...merged);
+  } catch { /* no previous run */ }
   const runId = await s.saveRun(results);
   const failed = results.filter((r) => r.status === "fail");
   console.log(`\nRun ${runId}: ${results.filter((r) => r.status === "pass").length} pass, ${failed.length} fail, ${results.filter((r) => r.status === "skipped").length} skipped.`);
@@ -71,7 +78,14 @@ async function promptfooGen(s: typeof import("@/evals/suites")) {
   await writeFile("evals/promptfoo/notices.yaml", JSON.stringify(cfg("notices", "Lekha.ai — 10 notices: Part B / ASMT-11 drafts", s.NOTICE_CASES.map((c) => ({
     description: c.id, vars: { id: c.id }, assert: [{ type: "javascript", value: "output.ok === true" }],
   }))), null, 2));
-  console.log("Wrote evals/promptfoo/{rules,notices}.yaml");
+  const { realCases } = await import("@/evals/bills");
+  const bills = [...(await s.ensureBillFiles()), ...realCases()];
+  await writeFile("evals/promptfoo/bills.yaml", JSON.stringify(cfg("bills", "Lekha.ai — 50 sample bills: field accuracy and read time", bills.map((c) => ({
+    description: c.id, vars: { id: c.id },
+    assert: [{ type: "javascript", value: "output.fields.filter((f) => f.verdict === 'correct').length >= 8" }, { type: "javascript", value: "output.ms < 15000" },
+      { type: "javascript", value: "!output.fields.some((f) => f.truth === null && f.verdict === 'wrong')" }],
+  }))), null, 2));
+  console.log("Wrote evals/promptfoo/{rules,notices,bills}.yaml");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -3,7 +3,7 @@ import { env } from "@/lib/env";
 import { generate, llmProvider } from "./llm";
 import { extractJson, lyzrChat, lyzrDeleteAsset, lyzrUpload } from "./lyzr";
 import { log } from "./run";
-import { confirmFieldSchema, crossSchema, gstinRecheckSchema, READER_SYSTEM, VERIFIER_SYSTEM, visionSchema, type Vision } from "./reader-defs";
+import { confirmAmountSchema, confirmFieldSchema, crossSchema, gstinRecheckSchema, READER_SYSTEM, VERIFIER_SYSTEM, visionSchema, type Vision } from "./reader-defs";
 
 export { CHECKED_FIELDS, visionSchema, type Vision } from "./reader-defs";
 
@@ -45,10 +45,10 @@ async function ask<T>(opts: {
       const assetId = await assetFor(opts.file);
       const text = await lyzrChat({ agentId: opts.agentId, userId: "system", sessionId: `${opts.agentId}-${crypto.randomUUID()}`, message: opts.message, assets: [assetId] });
       const out = opts.schema.parse(extractJson(text));
-      await log(opts.agent, "lyzr", true, started, { ...opts.ctx, summary: opts.summary(out) });
+      void log(opts.agent, "lyzr", true, started, { ...opts.ctx, summary: opts.summary(out) });
       return out;
     } catch (e) {
-      await log(opts.agent, "lyzr", false, started, { ...opts.ctx, summary: String(e).slice(0, 200) });
+      void log(opts.agent, "lyzr", false, started, { ...opts.ctx, summary: String(e).slice(0, 200) });
     }
   }
   const started = Date.now();
@@ -59,10 +59,10 @@ async function ask<T>(opts: {
       jsonSchema: z.toJSONSchema(opts.schema), temperature: 0, task: "vision",
     });
     const out = opts.schema.parse(extractJson(text));
-    await log(opts.agent, llmProvider(), true, started, { ...opts.ctx, summary: opts.summary(out) });
+    void log(opts.agent, llmProvider(), true, started, { ...opts.ctx, summary: opts.summary(out) });
     return out;
   } catch (e) {
-    await log(opts.agent, llmProvider(), false, started, { ...opts.ctx, summary: String(e).slice(0, 200) });
+    void log(opts.agent, llmProvider(), false, started, { ...opts.ctx, summary: String(e).slice(0, 200) });
     throw e;
   }
 }
@@ -96,8 +96,12 @@ export async function recheckGstin(
   field: "seller.gstin" | "buyer.gstin",
   previous: string,
   ctx: { businessId?: string | null },
+  expectedCheckChar?: string | null,
 ): Promise<string | null> {
-  const prompt = `Inspect ONLY ${field} on this Indian GST document. Previous read "${previous}" (${previous.length} chars) failed 15-character GSTIN format validation (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + checksum). Check carefully for doubled letters (like AA, BB, SS) or missed characters. Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`;
+  const hint = expectedCheckChar
+    ? ` By mod-36 checksum on its first 14 chars, the 15th char should be "${expectedCheckChar}" (not "${previous[14]}"). Visually check 0 vs O, 1 vs I, 5 vs S, 8 vs B, and E vs F closely on the document.`
+    : " Check carefully for doubled letters (like AA, BB, SS) or 0 vs O / E vs F / missed characters.";
+  const prompt = `Inspect ONLY ${field} on this Indian GST document. Previous read "${previous}" (${previous.length} chars) failed 15-character GSTIN validation (2-digit state + 5 PAN letters + 4 digits + 1 letter + entity + Z + checksum).${hint} Return JSON {"gstin": "<exact 15-char GSTIN>"} or {"gstin": null} if unclear.`;
   try {
     const schema = z.toJSONSchema(gstinRecheckSchema);
     const text = await generate({
@@ -138,9 +142,38 @@ export async function confirmPrintedField(
       maxTokens: 256,
     });
     const out = confirmFieldSchema.parse(extractJson(text));
-    await log("intake.verify", llmProvider(), true, started, { ...ctx, summary: `tie-break ${field}: ${out.clearly_printed ? "confirmed" : "unsure"}` });
+    void log("intake.verify", llmProvider(), true, started, { ...ctx, summary: `tie-break ${field}: ${out.clearly_printed ? "confirmed" : "unsure"}` });
     return out;
   } catch {
     return { clearly_printed: false, exact_value: null };
+  }
+}
+
+/** High-detail numeric tie-breaker for flagged taxable/total amounts; cross-checks Rupees-in-Words when printed. */
+export async function confirmPrintedAmount(
+  file: File,
+  field: "taxable" | "total",
+  value: number,
+  ctx: { businessId?: string | null },
+): Promise<{ clearly_printed: boolean; exact_amount: number | null }> {
+  const started = Date.now();
+  const meaning = field === "total"
+    ? `final payable "Grand Total" / "Total Amount After Tax" (including any disbursements, freight, GST, or post-discount net amount; verify against any "Amount in Words" / "Rupees in Words" line)`
+    : `printed pre-tax "Taxable Value" / "Total Before GST" (post-discount net before GST, or net Total when all GST lines are 0)`;
+  const prompt = `Inspect ONLY "${field}" (${meaning}) on this Indian invoice. First reader read ${value}. Is that printed amount completely legible without guessing? Reply ONLY with JSON {"clearly_printed": boolean, "exact_amount": number|null}.`;
+  try {
+    const text = await generate({
+      system: "You verify ONE printed rupee amount at full detail, matching printed totals and any Rupees-in-Words line. Never guess blurry or obscured digits.",
+      parts: [{ inlineData: { mimeType: file.mime, data: file.bytes.toString("base64") } }, { text: prompt }],
+      jsonSchema: z.toJSONSchema(confirmAmountSchema),
+      temperature: 0,
+      task: "vision",
+      maxTokens: 256,
+    });
+    const out = confirmAmountSchema.parse(extractJson(text));
+    void log("intake.verify", llmProvider(), true, started, { ...ctx, summary: `tie-break ${field}: ${out.clearly_printed ? "confirmed" : "unsure"}` });
+    return out;
+  } catch {
+    return { clearly_printed: false, exact_amount: null };
   }
 }

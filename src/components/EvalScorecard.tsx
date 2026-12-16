@@ -20,8 +20,7 @@ export async function EvalScorecard({ compact = false }: { compact?: boolean }) 
   if (!snap) {
     return (
       <div className="rounded-2xl border border-line bg-card p-6 text-ink-2">
-        No recorded eval run found at <code className="mono text-ink">evals/results/latest.json</code>. Run{" "}
-        <code className="mono text-ink">pnpm eval</code> to record metrics.
+        No recorded evaluation results are available yet.
       </div>
     );
   }

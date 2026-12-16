@@ -1,0 +1,170 @@
+[
+  {
+    "file": "WhatsApp Image 2026-12-13 at 01.49.30.jpeg",
+    "truth": {
+      "seller.gstin": "09AACCT0730F1ZO",
+      "buyer.gstin": null,
+      "invoice_no": "FS86INV-00085709",
+      "invoice_date": "2024-10-31",
+      "taxable": 640,
+      "cgst": 16,
+      "sgst": 16,
+      "igst": 0,
+      "total": 672
+    }
+  },
+  {
+    "file": "WhatsApp Image 2026-12-13 at 01.49.29 (1).jpeg",
+    "truth": {
+      "seller.gstin": "09AAFCA0665B1Z2",
+      "buyer.gstin": null,
+      "invoice_no": "543/2425/264039",
+      "invoice_date": "2024-10-31",
+      "taxable": 1096.19,
+      "cgst": 27.4,
+      "sgst": 27.4,
+      "igst": 0,
+      "total": 1151
+    }
+  },
+  {
+    "file": "WhatsApp Image 2026-12-13 at 01.49.29.jpeg",
+    "truth": {
+      "seller.gstin": "09AAFCA0665B1Z2",
+      "buyer.gstin": null,
+      "invoice_no": "543/2425/264050",
+      "invoice_date": "2024-10-31",
+      "taxable": 1218.09,
+      "cgst": 30.45,
+      "sgst": 30.45,
+      "igst": 0,
+      "total": 1279
+    }
+  },
+  {
+    "file": "WhatsApp Image 2026-12-13 at 01.49.12 (1).jpeg",
+    "truth": {
+      "seller.gstin": "09AABCU6553A1ZH",
+      "buyer.gstin": null,
+      "invoice_no": "IP0104216",
+      "invoice_date": "2024-02-22",
+      "taxable": 790,
+      "cgst": 19.75,
+      "sgst": 19.75,
+      "igst": 0,
+      "total": 830
+    }
+  },
+  {
+    "file": "WhatsApp Image 2026-12-13 at 01.49.12.jpeg",
+    "truth": {
+      "seller.gstin": "09AAGCB6282L1Z6",
+      "buyer.gstin": null,
+      "invoice_no": "HFU006633-24",
+      "invoice_date": "2024-10-15",
+      "taxable": 3687.16,
+      "cgst": 96.82,
+      "sgst": 96.82,
+      "igst": 0,
+      "total": 4065
+    }
+  },
+  {
+    "file": "image_8f2410.jpg",
+    "truth": {
+      "seller.gstin": "07AAGPN2913H1ZU",
+      "buyer.gstin": null,
+      "invoice_no": "345",
+      "invoice_date": "2024-12-04",
+      "taxable": 2700,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 486,
+      "total": 3186
+    }
+  },
+  {
+    "file": "image_8f274e.jpg",
+    "truth": {
+      "seller.gstin": null,
+      "buyer.gstin": null,
+      "invoice_no": "287",
+      "invoice_date": "2024-10-28",
+      "taxable": 7226,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 0,
+      "total": 7226
+    }
+  },
+  {
+    "file": "image_8f2794.jpg",
+    "truth": {
+      "seller.gstin": "33AAUCS4702J1Z3",
+      "buyer.gstin": "33AAECN3422C1Z4",
+      "invoice_no": "18-19-AMB-LR-37568",
+      "invoice_date": "2019-02-26",
+      "taxable": 1400,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 0,
+      "total": 1400
+    }
+  },
+  {
+    "file": "image_8f27ca.png",
+    "truth": {
+      "seller.gstin": "09GBVPS8212J1ZP",
+      "buyer.gstin": "09AAFCE3342M1ZF",
+      "invoice_no": "004",
+      "invoice_date": "2024-01-15",
+      "taxable": 6935,
+      "cgst": 625,
+      "sgst": 625,
+      "igst": 0,
+      "total": 32345
+    }
+  },
+  {
+    "file": "image_8f27d3.jpg",
+    "truth": {
+      "seller.gstin": "29AAFFG2668B1ZH",
+      "buyer.gstin": "29AARCM0248C1ZF",
+      "invoice_no": "3894",
+      "invoice_date": "2025-03-18",
+      "taxable": 11396,
+      "cgst": 1025.5,
+      "sgst": 1025.5,
+      "igst": 0,
+      "total": 13447
+    }
+  },
+  {
+    "file": "image_8f2b2f.jpg",
+    "truth": {
+      "seller.gstin": "29AADCB2606F1Z0",
+      "buyer.gstin": null,
+      "invoice_no": "00000T2711000010619",
+      "invoice_date": "2025-01-04",
+      "taxable": 880,
+      "cgst": 22.01,
+      "sgst": 22.01,
+      "igst": 0,
+      "total": 924.02
+    }
+  },
+  {
+    "file": "20190124_203546_06022019080028.jpg",
+    "truth": {
+      "seller.gstin": "23ABFPH4867C1ZY",
+      "buyer.gstin": "27AAACS8577K2ZO",
+      "invoice_no": "129",
+      "invoice_date": "2018-11-05",
+      "taxable": 44000,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 0,
+      "total": 44000
+    }
+  }
+]

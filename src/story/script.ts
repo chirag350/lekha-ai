@@ -145,27 +145,27 @@ export const CHAPTERS: Chapter[] = [
     lines: [
       { text: "Lekha separates language and document reading from tax math. Seven Lyzr agents handle routing, OCR, cross-checking, rule search, notices, and forwarded mail—with zero data stored by the model and uploaded images deleted right after reading." },
       { text: "Every rupee, GST rate, bill decision, e-way check, and 34 statutory obligations run in tested TypeScript code, never in a prompt." },
-      { text: "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while OpenRouter stays an emergency fallback." },
+      { text: "Pre-LLM filters drop unmatched senders, OTPs, and bulk marketing before AI runs, while Gemini or an OpenAI-compatible LLM stays ready as a direct fallback." },
     ],
-    fine: "7 Lyzr agents (Router, Reader, Verifier, Intake, Compliance Rules, Notice Triage, Compliance Inbox) · Deterministic engine in src/gst/ and src/compliance/.",
+    fine: "7 Lyzr agents (Router, Reader, Verifier, Intake, Compliance Rules, Notice Triage, Compliance Inbox) · Deterministic GST & compliance engine.",
   },
   {
     id: "evals", act: "judges", title: "Measured eval results",
     lines: [
-      { text: "We evaluate Lekha across fifty sample bills, thirty GST questions, and ten notice reconciliations." },
-      { text: "On the recorded run, bill reading reached one hundred percent field accuracy with a median time under six seconds, catching all eight faded bills without guessing." },
+      { text: "We evaluate Lekha across fifty sample bills, twelve real shop bills, thirty GST questions, sixteen non-GST compliance rules, and ten notice reconciliations." },
+      { text: "On the recorded run, bill reading reached ninety-nine point five percent field accuracy with a median time of four point one seconds, catching all eight faded bills without guessing." },
       { text: "All thirty rule questions were cited or refused when unsupported, and all ten notice drafts invented zero numbers." },
     ],
-    fineLink: { prefix: "More detailed evaluation statistics on ", label: "/evals", href: "/evals" },
+    fineLink: { prefix: "Explore the ", label: "full evaluation scorecard", href: "/evals" },
   },
   {
     id: "pricing", act: "judges", title: "Pricing and unit economics",
     lines: [
       { text: "Lekha sells directly to Indian small businesses rather than charging referral commissions. Free covers up to ten bills a month with deadline calendars and cited Q and A." },
       { text: "Lekha Pro is ₹400 a month, or ₹350 a month billed yearly, for unlimited bills, three-language voice, email forwarding, credit and e-way tracking, and clean accountant exports." },
-      { text: "At roughly fifty bills a month, modeled AI, voice, and storage costs run ₹40 to ₹60 per shop—about an eighty-five percent gross margin, versus ₹1,500 to ₹3,000 per manual return." },
+      { text: "At roughly fifty bills a month, modeled core AI, voice, and storage costs run ₹50 per shop—about an eighty-five percent core margin—plus ₹25 for payment gateway, WhatsApp API, and support (~₹75 loaded, ~78% loaded margin), versus ₹1,500 to ₹3,000 per manual return." },
     ],
-    fine: "Direct MSME pricing. Per-shop COGS (₹40–60/mo) is modeled at 50 bills/mo; payments are simulated in this demo.",
+    fine: "Direct MSME pricing (₹0 CA commissions). Per-shop COGS (~₹50 core / ~₹75 loaded) is modeled at 50 bills/mo; payments are simulated in this demo.",
   },
   {
     id: "business", act: "next", title: "Try a demo business",

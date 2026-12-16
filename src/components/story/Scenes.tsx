@@ -488,7 +488,7 @@ function Architecture({ step }: SceneProps) {
         </Rv>
       </div>
       <Rv on={step >= 2} className="flex items-center justify-between gap-2 rounded-2xl bg-band px-4 py-2.5 text-[0.76rem] text-band-ink">
-        <span>Lyzr stores no data · assets deleted after read · OpenRouter fallback</span>
+        <span>Lyzr stores no data · assets deleted after read · Gemini / LLM fallback</span>
         <SimBadge />
       </Rv>
     </div>
@@ -498,7 +498,7 @@ function Architecture({ step }: SceneProps) {
 /* ---------------------------------------------------------------- 11. Recorded Evals (For Judges) */
 function EvalsScene({ step, evals }: SceneProps) {
   const cards = [
-    { k: "Bill reading (50 bills)", v: evals?.fieldAccuracy ?? "—", s: evals ? `p50 ${evals.readP50} · p95 ${evals.readP95}` : "Measured run" },
+    { k: "Bill reading (62 bills)", v: evals?.fieldAccuracy ?? "—", s: evals ? `p50 ${evals.readP50} · p95 ${evals.readP95}` : "Measured run" },
     { k: "Faded bills flagged", v: evals?.fadedCatch ?? "—", s: "0 wrong faded guesses" },
     { k: "Rule answers & traps", v: evals?.rulesCorrect ?? "—", s: `${evals?.trapRefusal ?? "—"} trap refusal` },
     { k: "Notices & gauntlet", v: evals?.noticesDrafts ?? "—", s: `Math ${evals?.noticesMath ?? "—"} · Gauntlet ${evals?.gauntlet ?? "—"}` },
@@ -508,7 +508,7 @@ function EvalsScene({ step, evals }: SceneProps) {
       <Rv on={step >= 0} className="flex items-center justify-between rounded-2xl bg-band px-4 py-3 text-band-ink">
         <div>
           <div className="text-[0.88rem] font-semibold">Recorded Eval Snapshot</div>
-          <div className="font-mono text-[0.7rem] text-band-ink/65">{evals?.runDate ?? "evals/results/latest.json"}</div>
+          <div className="font-mono text-[0.7rem] text-band-ink/65">{evals?.runDate ?? "Recorded benchmark run"}</div>
         </div>
         <Chip tone="safe">{evals ? `${evals.passedSuites}/${evals.totalSuites} suites pass` : "Measured"}</Chip>
       </Rv>
@@ -524,7 +524,7 @@ function EvalsScene({ step, evals }: SceneProps) {
       <Rv on={step >= 2} className="flex items-center justify-between rounded-2xl bg-card px-4 py-3 ring-1 ring-line">
         <span className="text-[0.82rem] text-ink-2">Inspect every bill, rule & notice case</span>
         <a href="/evals" className="press inline-flex items-center gap-1.5 rounded-full bg-mark px-3.5 py-1.5 text-[0.82rem] font-semibold text-ink">
-          Open /evals <ArrowRight className="size-3.5" />
+          View test results <ArrowRight className="size-3.5" />
         </a>
       </Rv>
     </div>
@@ -559,14 +559,14 @@ function PricingScene({ step }: SceneProps) {
       <Rv on={step >= 2} className="flex-1 rounded-2xl bg-card p-4 shadow-[var(--shadow-sm)] ring-1 ring-line">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[0.86rem] font-semibold">Modeled Unit Economics (50 bills/mo)</span>
-          <Chip tone="safe">~85% gross margin</Chip>
+          <Chip tone="safe">~78% loaded (~85% core)</Chip>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">Pro ARPU</div><div className="amount mt-0.5 text-[1.2rem]">₹350–400</div></div>
-          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">AI + Voice + Infra</div><div className="amount mt-0.5 text-[1.2rem] text-amber">~₹40–60</div></div>
+          <div className="rounded-xl bg-ground p-2.5"><div className="text-[0.68rem] text-ink-3">Loaded COGS (₹50 core)</div><div className="amount mt-0.5 text-[1.2rem] text-amber">~₹75</div></div>
           <div className="rounded-xl bg-safe-soft p-2.5"><div className="text-[0.68rem] text-safe">Manual CA return</div><div className="amount mt-0.5 text-[1.2rem] text-safe">₹1.5k–3k</div></div>
         </div>
-        <div className="mt-2.5 text-[0.72rem] text-ink-3">Direct MSME subscription (no CA referral commissions). Works with your CA via 1-click Tally/Excel/GST exports.</div>
+        <div className="mt-2.5 text-[0.72rem] text-ink-3">Direct MSME subscription (₹0 CA commissions; ₹50 core AI/voice/infra + ₹25 gateway/WA/support). Works with your CA via 1-click Tally/Excel/GST exports.</div>
       </Rv>
     </div>
   );

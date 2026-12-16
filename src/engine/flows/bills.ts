@@ -2,7 +2,7 @@ import { stage } from "@/lib/progress";
 import { and, eq, ne, inArray } from "drizzle-orm";
 import { db, t } from "@/db";
 import type { BillItem, BillIssue, DocType } from "@/db/schema";
-import { readDocument, crossCheck, recheckGstin, confirmPrintedField, type Vision } from "@/agents/vision";
+import { readDocument, crossCheck, recheckGstin, confirmPrintedField, confirmPrintedAmount, type Vision } from "@/agents/vision";
 import { checkBill, missingFields, type BillFacts } from "@/gst/billcheck";
 import { checkGstin, gstinCheckChar, normalizeGstin } from "@/gst/gstin";
 import { toPaise } from "@/gst/money";
@@ -33,52 +33,75 @@ export async function cleanRead(file: { bytes: Buffer; mime: string }, vision: V
   const repaired: Vision = { ...vision, seller: { ...vision.seller }, buyer: { ...vision.buyer } };
   const extraUnsure = new Set<string>(vision.low_confidence);
 
-  for (const role of ["seller", "buyer"] as const) {
+  const gstinRechecks = (["seller", "buyer"] as const).map(async (role) => {
     const raw = repaired[role].gstin;
-    if (!raw || extraUnsure.has(`${role}.gstin`)) continue;
+    if (!raw || extraUnsure.has(`${role}.gstin`)) return null;
     const norm = normalizeGstin(raw);
     const shapeOk = checkGstin(norm).ok;
-    const checksumOk = !!norm && norm.length === 15 && gstinCheckChar(norm.slice(0, 14)) === norm[14];
-    if (shapeOk && checksumOk) continue;
+    const expectedChar = norm && norm.length === 15 ? gstinCheckChar(norm.slice(0, 14)) : null;
+    const checksumOk = !!expectedChar && expectedChar === norm![14];
+    if (shapeOk && checksumOk) return null;
 
-    const fixed = await recheckGstin(file, `${role}.gstin`, raw, ctx);
+    const fixed = await recheckGstin(file, `${role}.gstin`, raw, ctx, shapeOk ? expectedChar : null);
     const fixedNorm = normalizeGstin(fixed);
     const fixedShapeOk = checkGstin(fixedNorm).ok;
     const fixedChecksumOk = !!fixedNorm && fixedNorm.length === 15 && gstinCheckChar(fixedNorm.slice(0, 14)) === fixedNorm[14];
 
     if (!shapeOk) {
-      if (fixedShapeOk && fixedNorm) repaired[role].gstin = fixedNorm;
-      else { repaired[role].gstin = null; extraUnsure.add(`${role}.gstin`); }
-    } else if (fixedShapeOk && fixedChecksumOk && fixedNorm) {
-      repaired[role].gstin = fixedNorm;
+      if (fixedShapeOk && fixedNorm) { repaired[role].gstin = fixedNorm; return `${role}.gstin`; }
+      repaired[role].gstin = null;
+      extraUnsure.add(`${role}.gstin`);
+      return null;
     }
-  }
+    if (fixedShapeOk && fixedChecksumOk && fixedNorm) {
+      repaired[role].gstin = fixedNorm;
+      return `${role}.gstin`;
+    }
+    return null;
+  });
 
-  let mismatched = await crossCheck(file, repaired, ctx);
-  const confirmable = mismatched.filter(
+  // Run GSTIN repairs concurrently with the independent Verifier pass to keep total read latency under 15s.
+  const [repairedFields, rawMismatched] = await Promise.all([
+    Promise.all(gstinRechecks),
+    crossCheck(file, repaired, ctx),
+  ]);
+  const repairedSet = new Set(repairedFields.filter((x): x is string => !!x));
+  let mismatched = rawMismatched.filter((f) => !repairedSet.has(f));
+  const confirmStr = mismatched.filter(
     (f): f is "invoice_no" | "invoice_date" | "seller.gstin" | "buyer.gstin" =>
       (f === "invoice_no" || f === "invoice_date" || f === "seller.gstin" || f === "buyer.gstin") && !extraUnsure.has(f),
   );
-  if (confirmable.length) {
-    const resolved = await Promise.all(
-      confirmable.map(async (field) => {
-        const cur = field === "seller.gstin" ? repaired.seller.gstin : field === "buyer.gstin" ? repaired.buyer.gstin : repaired[field];
-        if (!cur) return { field, ok: false, val: null as string | null };
-        const res = await confirmPrintedField(file, field, cur, ctx);
-        if (!res.clearly_printed || !res.exact_value) return { field, ok: false, val: null as string | null };
-        if (field.endsWith(".gstin")) {
-          const g = normalizeGstin(res.exact_value);
-          return checkGstin(g).ok ? { field, ok: true, val: g } : { field, ok: false, val: null };
-        }
-        return { field, ok: true, val: res.exact_value.trim() };
-      }),
-    );
+  const confirmNum = mismatched.filter(
+    (f): f is "taxable" | "total" => (f === "taxable" || f === "total") && !extraUnsure.has(f),
+  );
+  if (confirmStr.length || confirmNum.length) {
+    const resolvedStr = confirmStr.map(async (field) => {
+      const cur = field === "seller.gstin" ? repaired.seller.gstin : field === "buyer.gstin" ? repaired.buyer.gstin : repaired[field];
+      if (!cur) return { field, ok: false, val: null as string | number | null };
+      const res = await confirmPrintedField(file, field, cur, ctx);
+      if (!res.clearly_printed || !res.exact_value) return { field, ok: false, val: null as string | number | null };
+      if (field.endsWith(".gstin")) {
+        const g = normalizeGstin(res.exact_value);
+        return checkGstin(g).ok ? { field, ok: true, val: g } : { field, ok: false, val: null };
+      }
+      return { field, ok: true, val: res.exact_value.trim() };
+    });
+    const resolvedNum = confirmNum.map(async (field) => {
+      const cur = repaired[field];
+      if (cur === null || cur === undefined) return { field, ok: false, val: null as string | number | null };
+      const res = await confirmPrintedAmount(file, field, cur, ctx);
+      return res.clearly_printed && typeof res.exact_amount === "number" && res.exact_amount >= 0
+        ? { field, ok: true, val: res.exact_amount }
+        : { field, ok: false, val: null };
+    });
+    const resolved = await Promise.all([...resolvedStr, ...resolvedNum]);
     const cleared = new Set<string>();
     for (const r of resolved) {
-      if (!r.ok || !r.val) continue;
-      if (r.field === "seller.gstin") repaired.seller.gstin = r.val;
-      else if (r.field === "buyer.gstin") repaired.buyer.gstin = r.val;
-      else repaired[r.field] = r.val;
+      if (!r.ok || r.val === null) continue;
+      if (r.field === "seller.gstin") repaired.seller.gstin = String(r.val);
+      else if (r.field === "buyer.gstin") repaired.buyer.gstin = String(r.val);
+      else if (r.field === "taxable" || r.field === "total") repaired[r.field] = Number(r.val);
+      else repaired[r.field] = String(r.val);
       cleared.add(r.field);
     }
     if (cleared.size) mismatched = mismatched.filter((f) => !cleared.has(f));
